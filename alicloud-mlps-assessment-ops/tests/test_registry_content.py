@@ -2,12 +2,14 @@
 
 The production registry is the runtime source of truth for control ids, owner,
 risk and evidence specs. These tests build it from the YAML sources and assert
-the content invariants a delivery cannot silently lose: canonical ids, L2/L3
-coverage, platform ownership for physical controls, evidence wiring that passes
+the content invariants a delivery cannot silently lose: canonical ids (with or
+without a letter suffix, SPEC §6.2), L2/L3 coverage including single-sentence
+clauses, platform ownership for physical controls, evidence wiring that passes
 the registry validator, lineage (`extractor_version`), and the recorded
 knowledge-compilation decisions.
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -21,16 +23,19 @@ DATA = SKILL / "references" / "data"
 from build_registry import build_index  # noqa: E402
 from validate_registry import validate_index  # noqa: E402
 
+CONTROL_ID = re.compile(r"^GB/T 22239-2019:(\d+\.)+\d+(\.[a-z])?$")
+
 
 def _index():
     return build_index(DATA)
 
 
 def _clause_letters(index, clause):
+    prefix = "GB/T 22239-2019:%s." % clause
     return {
         control["control_id"].rsplit(".", 1)[1]
         for control in index["controls"]
-        if control["control_id"].startswith("GB/T 22239-2019:%s." % clause)
+        if control["control_id"].startswith(prefix)
     }
 
 
@@ -38,14 +43,22 @@ def test_production_registry_is_valid_and_complete():
     index = _index()
     assert validate_index(index) == []
     controls = index["controls"]
-    assert len(controls) >= 168, len(controls)
+    assert len(controls) >= 347, len(controls)
     assert {control["level"] for control in controls} == {2, 3}
     ids = [control["control_id"] for control in controls]
     assert len(ids) == len(set(ids))
-    assert all(control_id.startswith("GB/T 22239-2019:") for control_id in ids)
+    assert all(CONTROL_ID.fullmatch(control_id) for control_id in ids)
     # Both baseline levels carry real content, not a single-level corpus.
-    assert sum(1 for control in controls if control["level"] == 2) >= 90
-    assert sum(1 for control in controls if control["level"] == 3) >= 150
+    assert sum(1 for control in controls if control["level"] == 2) >= 130
+    assert sum(1 for control in controls if control["level"] == 3) >= 200
+    # Single-sentence clauses are controls too (item_id == clause_id).
+    unlettered = [
+        control for control in controls if not control["control_id"].rsplit(".", 1)[-1].isalpha()
+    ]
+    assert unlettered
+    present = {control["control_id"] for control in controls}
+    assert "GB/T 22239-2019:7.1.7.2" in present
+    assert "GB/T 22239-2019:7.1.3.1" in present
 
 
 def test_physical_controls_are_platform_owned():

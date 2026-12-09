@@ -1018,6 +1018,72 @@ def _matrix_counts(bundle_dir, results, scored):
     return scored["counts"]
 
 
+def _analysis_summary_lines(analysis):
+    summary = analysis.get("summary") or {}
+    text = summary.get("text") if isinstance(summary, dict) else None
+    if not text:
+        return []
+    return ["", "分析摘要（GCL 解释层，不改判定与分数）：%s" % str(text).replace("|", "\\|"), ""]
+
+
+def _gap_table_lines(values, results, analysis_gaps, analysis_remediation):
+    """Top gaps ordered by risk_class then control id (spec §9, section 5)."""
+    order = {"high": 0, "medium": 1, "low": 2}
+    rows = []
+    for row in values:
+        control_id = row.get("control_id")
+        gap = analysis_gaps.get(control_id) or row.get("gap")
+        if not gap:
+            continue
+        analyzed = analysis_remediation.get(control_id) or {}
+        action = analyzed.get("action") or (row.get("remediation") or {}).get("action") or ""
+        if not action:
+            continue
+        rows.append((order.get(row.get("risk_class"), 3), control_id, row, gap, action))
+    if not rows:
+        return []
+    lines = ["| 优先级 | 条款号 | 差距 | 整改动作 | 责任方 |", "|---|---|---|---|---|"]
+    for priority, control_id, row, gap, action in sorted(rows)[:20]:
+        lines.append(
+            "| %s | %s | %s | %s | %s |"
+            % (
+                row.get("risk_class") or "low",
+                control_id,
+                str(gap).replace("|", "\\|"),
+                str(action).replace("|", "\\|"),
+                row.get("owner"),
+            )
+        )
+    lines.append("")
+    return lines
+
+
+def _load_analysis(bundle_dir):
+    """Load the GCL Generator's ``analysis.json`` if present (spec §11).
+
+    The analysis layer may only refine gap wording, remediation advice, and the
+    executive summary; it never carries verdicts or scores. Missing file simply
+    means the deterministic gap/remediation text is used unchanged.
+    """
+    path = Path(bundle_dir) / "analysis.json"
+    if not path.is_file():
+        return {}
+    data = _load_json(path)
+    return data if isinstance(data, dict) else {}
+
+
+def _analysis_maps(analysis):
+    gaps = {}
+    for item in analysis.get("gaps") or []:
+        if isinstance(item, dict) and item.get("control_id") and item.get("gap"):
+            gaps[str(item["control_id"])] = str(item["gap"])
+    remediation = {}
+    for item in analysis.get("remediation") or []:
+        if isinstance(item, dict) and item.get("control_id") and item.get("action"):
+            remediation[str(item["control_id"])] = item
+    return gaps, remediation
+
+
 def render_report(bundle_dir, public=False):
     """Deterministic markdown; counts come from matrix.json, never hand-written."""
     bundle_dir = Path(bundle_dir)
@@ -1032,6 +1098,8 @@ def render_report(bundle_dir, public=False):
     assessment = {}
     if (bundle_dir / "assessment.json").is_file():
         assessment = _load_json(bundle_dir / "assessment.json")
+    analysis = _load_analysis(bundle_dir)
+    analysis_gaps, analysis_remediation = _analysis_maps(analysis)
 
     system = assessment.get("system_name") or "未命名系统"
     level = assessment.get("level") or baseline.get("level") or "?"
@@ -1073,6 +1141,7 @@ def render_report(bundle_dir, public=False):
             scored["confidence_band"],
         ),
         "",
+    ] + _analysis_summary_lines(analysis) + [
         "## 2. 范围与方法",
         "",
         "%s" % (assessment.get("scope_method") or "只读证据采集 + 确定性判定 + GCL 解释层。"),
@@ -1095,8 +1164,13 @@ def render_report(bundle_dir, public=False):
     for control_id in sorted(results):
         row = results[control_id]
         evidence_ids = ", ".join(row.get("evidence_ids") or []) or "-"
-        gap = (row.get("gap") or "").replace("|", "\\|")
-        remediation = ((row.get("remediation") or {}).get("action") or "").replace("|", "\\|")
+        gap = (analysis_gaps.get(control_id) or row.get("gap") or "").replace("|", "\\|")
+        analyzed = analysis_remediation.get(control_id) or {}
+        remediation = (
+            analyzed.get("action")
+            or (row.get("remediation") or {}).get("action")
+            or ""
+        ).replace("|", "\\|")
         lines.append(
             "| %s | %s | %s | %s | %s | %s | %s |"
             % (
@@ -1116,6 +1190,7 @@ def render_report(bundle_dir, public=False):
         "",
         "按风险等级排序的完整整改清单见 `matrix.csv` / `remediation-plan.md`。",
         "",
+    ] + _gap_table_lines(values, results, analysis_gaps, analysis_remediation) + [
         "## 6. 责任划分",
         "",
         "| 责任方 | 条款数 |",

@@ -34,6 +34,13 @@ def test_control_id_must_be_canonical():
     index["controls"][0]["control_id"] = "8.1.4.3"
     assert any("canonical" in e for e in validate_index(index))
 
+def test_single_requirement_clause_id_has_no_letter():
+    index = build_index(REG_MIN)
+    index["controls"][0]["control_id"] = "GB/T 22239-2019:7.1.7.2"
+    assert not any("canonical" in e for e in validate_index(index))
+    index["controls"][0]["control_id"] = "GB/T 22239-2019:7.1.7.2.b.c"
+    assert any("canonical" in e for e in validate_index(index))
+
 def test_duplicate_control_id_rejected():
     index = build_index(REG_MIN)
     index["controls"][1]["control_id"] = index["controls"][0]["control_id"]
@@ -272,6 +279,19 @@ def test_sub_item_predicate_requires_declared_required_items():
     assert any("required_sub_items" in e for e in errors)
 
 
+def test_clause_level_control_accepts_empty_sub_items():
+    """Single-requirement clauses have no letters: [] is valid without sub_items preds."""
+    index = build_index(REG_MIN)
+    control = index["controls"][0]
+    control["control_id"] = "GB/T 22239-2019:7.1.7.2"
+    control["required_sub_items"] = []
+    control["evidence_spec"][0]["predicate"] = "$.attested == true"
+    assert not any("required_sub_items" in e for e in validate_index(index))
+    # The same empty list is invalid as soon as a predicate relies on sub_items.
+    control["evidence_spec"][0]["predicate"] = "sub_items.all_satisfied"
+    assert any("required_sub_items" in e for e in validate_index(index))
+
+
 def test_judge_bundle_is_idempotent_and_covers_every_control(tmp_path):
     """Re-judging the same bundle yields identical bytes and the exact control set."""
     bundle = make_bundle(tmp_path)
@@ -412,6 +432,24 @@ def test_public_report_has_no_identifiers(tmp_path):
     assert not re.search(r"\bi-[a-z0-9]{8,}\b", public)
     assert not re.search(r"\b\d{16}\b", public)
     assert "evidence/" not in public
+
+
+def test_analysis_json_refines_text_but_never_verdicts(tmp_path):
+    """The GCL layer supplies wording only; verdict/score still come from the engine."""
+    bundle = make_bundle(tmp_path)
+    control_id = judge_bundle(bundle)[0]["control_id"]
+    (bundle / "analysis.json").write_text(json.dumps({
+        "gaps": [{"control_id": control_id, "gap": "ANALYSIS-GAP"}],
+        "remediation": [{"control_id": control_id, "action": "ANALYSIS-ACTION"}],
+        "summary": {"text": "ANALYSIS-SUMMARY", "cited_control_ids": [control_id]},
+    }, ensure_ascii=False))
+    report = render_report(bundle)
+    assert "ANALYSIS-GAP" in report
+    assert "ANALYSIS-ACTION" in report
+    assert "ANALYSIS-SUMMARY" in report
+    # Judgments are untouched by the analysis layer.
+    assert judge_bundle(bundle)[0]["verdict"] == "pass"
+    assert score(judge_bundle(bundle))["official_style_score"] == 100.0
 
 
 def test_summary_counts_come_from_matrix(tmp_path):

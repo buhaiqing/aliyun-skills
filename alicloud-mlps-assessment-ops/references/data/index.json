@@ -1,5 +1,5 @@
 {
-  "baseline_version": "4508e25b0e57",
+  "baseline_version": "e786bf16c65a",
   "controls": [
     {
       "applicability": {
@@ -54,6 +54,56 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:7.1.1.10",
+      "domain": "PHY",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:PHY.em-protection",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.attested == true",
+          "probe": "attest:aliyun-phy-em"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "em-protection",
+      "level": 2,
+      "owner": "alibaba-cloud",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "电源线和通信线缆应隔离铺设，避免互相干扰"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.1.2",
+      "domain": "PHY",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:PHY.physical-access",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.attested == true",
+          "probe": "attest:aliyun-phy-access"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "physical-access",
+      "level": 2,
+      "owner": "alibaba-cloud",
+      "required_sub_items": [],
+      "risk_basis": "高风险判例-物理访问控制缺失",
+      "risk_class": "high",
+      "summary": "机房出入口应安排专人值守或配置电子门禁系统，控制、鉴别和记录进入的人员"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:7.1.1.3.a",
       "domain": "PHY",
       "evidence_spec": [
@@ -96,6 +146,31 @@
       "risk_basis": "附录G-合规性判定",
       "risk_class": "medium",
       "summary": "应将通信线缆铺设在隐蔽安全处"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.1.4",
+      "domain": "PHY",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:PHY.lightning-protection",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.attested == true",
+          "probe": "attest:aliyun-phy-lightning"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "lightning-protection",
+      "level": 2,
+      "owner": "alibaba-cloud",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应将各类机柜、设施和设备等通过接地系统安全接地"
     },
     {
       "applicability": {
@@ -192,6 +267,56 @@
       "risk_basis": "附录G-合规性判定",
       "risk_class": "medium",
       "summary": "应采取措施防止机房内水蒸气结露和地下积水的转移与渗透"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.1.7",
+      "domain": "PHY",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:PHY.anti-static",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.attested == true",
+          "probe": "attest:aliyun-phy-anti-static"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "anti-static",
+      "level": 2,
+      "owner": "alibaba-cloud",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应采用防静电地板或地面并采用必要的接地防静电措施"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.1.8",
+      "domain": "PHY",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:PHY.temperature-humidity",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.attested == true",
+          "probe": "attest:aliyun-phy-temperature"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "temperature-humidity",
+      "level": 2,
+      "owner": "alibaba-cloud",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应设置温湿度自动调节设施，使机房温湿度的变化在设备运行所允许的范围之内"
     },
     {
       "applicability": {
@@ -606,6 +731,31 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:7.1.10.2",
+      "domain": "OPS",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:OPS.asset-management",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:asset-management"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "asset-management",
+      "level": 2,
+      "owner": "customer",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应编制并保存与保护对象相关的资产清单，包括资产责任部门、重要程度和所处位置等内容"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:7.1.10.3.a",
       "domain": "OPS",
       "evidence_spec": [
@@ -696,6 +846,31 @@
       "risk_basis": "附录G-合规性判定",
       "risk_class": "medium",
       "summary": "应对配套设施、软硬件维护管理做出规定，包括明确维护人员的责任、维修和服务的审批、维修过程的监督控制等"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.10.5",
+      "domain": "OPS",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:OPS.vulnerability-management",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:vulnerability-management"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "vulnerability-management",
+      "level": 2,
+      "owner": "customer",
+      "required_sub_items": [],
+      "risk_basis": "高风险判例-高危漏洞未修复",
+      "risk_class": "high",
+      "summary": "应采取必要的措施识别安全漏洞和隐患，对发现的安全漏洞和隐患及时进行修补或评估可能的影响后进行修补"
     },
     {
       "applicability": {
@@ -894,6 +1069,31 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:7.1.10.8",
+      "domain": "OPS",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:OPS.configuration-management",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:configuration-management"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "configuration-management",
+      "level": 2,
+      "owner": "customer",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "记录并保存网络设备与软件的配置信息"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:7.1.10.9.a",
       "domain": "OPS",
       "evidence_spec": [
@@ -1012,6 +1212,123 @@
       "risk_basis": "附录G-合规性判定",
       "risk_class": "medium",
       "summary": "应避免将重要网络区域部署在边界处，重要网络区域与其他网络区域之间应采取可靠的技术隔离手段"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.2.2",
+      "domain": "NET",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:NET.communication-transmission",
+          "kind": "api_response",
+          "mapping_strength": "partial",
+          "predicate": "$.compliant == true",
+          "probe": "slb:DescribeLoadBalancerHTTPSListenerAttribute"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "communication-transmission",
+      "level": 2,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应采用校验技术保证通信过程中数据的完整性"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.2.3",
+      "domain": "NET",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:NET.net-trusted-verification",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:trusted-boot-attestation"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "net-trusted-verification",
+      "level": 2,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "基于可信根验证通信设备并上报审计记录"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.3.1",
+      "domain": "BND",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:BND.boundary-protection",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:云防火墙中资产开启保护"
+        },
+        {
+          "judged_by": "rule:BND.boundary-protection",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:OSS存储空间不能为匿名账号授予任何权限"
+        },
+        {
+          "judged_by": "rule:BND.boundary-protection",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:安全组入网设置有效"
+        },
+        {
+          "judged_by": "rule:BND.boundary-protection",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:开启公网IP的RDS实例白名单未对所有来源开放"
+        },
+        {
+          "judged_by": "rule:BND.boundary-protection",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:Redis实例开启密码认证"
+        },
+        {
+          "judged_by": "rule:BND.boundary-protection",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:容器镜像服务实例白名单检测"
+        },
+        {
+          "judged_by": "rule:BND.boundary-protection",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:Elasticsearch实例未开启公网或不允许任意IP访问"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "boundary-protection",
+      "level": 2,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "高风险判例-边界访问控制失效",
+      "risk_class": "high",
+      "summary": "应保证跨越边界的访问和数据流通过边界设备提供的受控接口进行通信"
     },
     {
       "applicability": {
@@ -1177,6 +1494,98 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:7.1.3.3",
+      "domain": "BND",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:BND.intrusion-prevention",
+          "kind": "api_response",
+          "mapping_strength": "partial",
+          "predicate": "$.compliant == true",
+          "probe": "cfw:DescribeControlPolicy"
+        },
+        {
+          "judged_by": "rule:BND.intrusion-prevention",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:使用DDoS防护防止DDoS攻击风险"
+        },
+        {
+          "judged_by": "rule:BND.intrusion-prevention",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:使用云防火墙对网络边界进行安全防护"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "intrusion-prevention",
+      "level": 2,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "高风险判例-入侵行为未被发现",
+      "risk_class": "high",
+      "summary": "应在关键网络节点处监视网络攻击行为"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.3.4",
+      "domain": "BND",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:BND.malware-prevention",
+          "kind": "api_response",
+          "mapping_strength": "partial",
+          "predicate": "$.compliant == true",
+          "probe": "sas:DescribeVersionConfig"
+        },
+        {
+          "judged_by": "rule:BND.malware-prevention",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:使用云安全中心企业版"
+        },
+        {
+          "judged_by": "rule:BND.malware-prevention",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:在云安全中心开启指定类型的主动防御"
+        },
+        {
+          "judged_by": "rule:BND.malware-prevention",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:WAF3实例开启指定防护规则"
+        },
+        {
+          "judged_by": "rule:BND.malware-prevention",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:使用Web防火墙对网站或APP进行安全防护"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "malware-prevention",
+      "level": 2,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "高风险判例-恶意代码防护缺失",
+      "risk_class": "high",
+      "summary": "应在关键网络节点处对恶意代码进行检测和清除，并维护恶意代码防护机制的升级和更新"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:7.1.3.5.a",
       "domain": "BND",
       "evidence_spec": [
@@ -1278,6 +1687,31 @@
       "risk_basis": "高风险判例-安全审计缺失或记录可被篡改",
       "risk_class": "high",
       "summary": "应对审计记录进行保护，定期备份，避免受到未预期的删除、修改或覆盖等"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.3.6",
+      "domain": "BND",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:BND.boundary-trusted-verification",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:trusted-boot-attestation"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "boundary-trusted-verification",
+      "level": 2,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "基于可信根验证边界设备并上报审计记录"
     },
     {
       "applicability": {
@@ -1888,6 +2322,81 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:7.1.4.5",
+      "domain": "CMP",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.compute-malware-prevention",
+          "kind": "api_response",
+          "mapping_strength": "partial",
+          "predicate": "$.compliant == true",
+          "probe": "sas:DescribeVersionConfig"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "compute-malware-prevention",
+      "level": 2,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "高风险判例-恶意代码防护缺失",
+      "risk_class": "high",
+      "summary": "应安装防恶意代码软件或配置具有相应功能的软件，并定期进行升级和更新防恶意代码库"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.4.6",
+      "domain": "CMP",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.compute-trusted-verification",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:trusted-boot-attestation"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "compute-trusted-verification",
+      "level": 2,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "基于可信根验证计算设备并上报审计记录"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.4.7",
+      "domain": "CMP",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.data-integrity",
+          "kind": "api_response",
+          "mapping_strength": "partial",
+          "predicate": "$.compliant == true",
+          "probe": "slb:DescribeLoadBalancerHTTPSListenerAttribute"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "data-integrity",
+      "level": 2,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应采用校验技术保证重要数据在传输过程中的完整性"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:7.1.4.8.a",
       "domain": "CMP",
       "evidence_spec": [
@@ -1944,6 +2453,38 @@
       "risk_basis": "附录G-合规性判定",
       "risk_class": "medium",
       "summary": "应提供异地数据备份功能，利用通信网络将重要数据定时批量传送至备用场地"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.4.9",
+      "domain": "CMP",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.residual-information",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:data-destruction-procedure"
+        },
+        {
+          "judged_by": "rule:CMP.residual-information",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:residual-information-procedure"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "residual-information",
+      "level": 2,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应保证鉴别信息所在的存储空间被释放或重新分配前得到完全清除"
     },
     {
       "applicability": {
@@ -2046,6 +2587,31 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:7.1.6.1",
+      "domain": "POL",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:POL.security-policy",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:security-policy"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "security-policy",
+      "level": 2,
+      "owner": "customer",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应制定网络安全工作的总体方针和安全策略，阐明机构安全工作的总体目标、范围、原则和安全框架等"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:7.1.6.2.a",
       "domain": "POL",
       "evidence_spec": [
@@ -2142,6 +2708,31 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:7.1.6.4",
+      "domain": "POL",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:POL.policy-review",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:policy-review"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "policy-review",
+      "level": 2,
+      "owner": "customer",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应定期对安全管理制度的合理性和适用性进行论证和审定，对存在不足或需要改进的安全管理制度进行修订"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:7.1.7.1.a",
       "domain": "ORG",
       "evidence_spec": [
@@ -2184,6 +2775,31 @@
       "risk_basis": "附录G-合规性判定",
       "risk_class": "medium",
       "summary": "应设立系统管理员，审计管理员和安全管理员等岗位，并定义部门及各个工作岗位的职责"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.7.2",
+      "domain": "ORG",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:ORG.staffing",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:staffing"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "staffing",
+      "level": 2,
+      "owner": "customer",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应配备一定数量的系统管理员、审计管理员和安全管理员等"
     },
     {
       "applicability": {
@@ -2310,6 +2926,31 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:7.1.7.5",
+      "domain": "ORG",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:ORG.review-inspection",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:review-inspection"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "review-inspection",
+      "level": 2,
+      "owner": "customer",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应定期进行常规安全检查，检查内容包括系统日常运行、系统漏洞和数据备份等情况"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:7.1.8.1.a",
       "domain": "PER",
       "evidence_spec": [
@@ -2352,6 +2993,56 @@
       "risk_basis": "附录G-合规性判定",
       "risk_class": "medium",
       "summary": "应对被录用人员的身份、安全背景、专业资格或资质等进行审查"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.8.2",
+      "domain": "PER",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:PER.personnel-offboarding",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:personnel-offboarding"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "personnel-offboarding",
+      "level": 2,
+      "owner": "customer",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应及时终止离岗人员的所有访问权限，取回各种身份证件、钥匙、徽章等以及机构提供的软硬件设备"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:7.1.8.3",
+      "domain": "PER",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:PER.security-training",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:security-training"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "security-training",
+      "level": 2,
+      "owner": "customer",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应对各类人员进行安全意识教育和岗位技能培训，并告知相关的安全责任和惩戒措施"
     },
     {
       "applicability": {
@@ -3126,6 +3817,31 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:8.1.1.2",
+      "domain": "PHY",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:PHY.physical-access",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.attested == true",
+          "probe": "attest:aliyun-phy-access"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "physical-access",
+      "level": 3,
+      "owner": "alibaba-cloud",
+      "required_sub_items": [],
+      "risk_basis": "高风险判例-物理访问控制缺失",
+      "risk_class": "high",
+      "summary": "机房出入口应配置电子门禁系统，控制、鉴别和记录进入的人员"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:8.1.1.3.a",
       "domain": "PHY",
       "evidence_spec": [
@@ -3432,6 +4148,31 @@
       "risk_basis": "附录G-合规性判定",
       "risk_class": "medium",
       "summary": "应采取措施防止静电的产生，例如采用静电消除器、佩戴防静电手环等"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.1.8",
+      "domain": "PHY",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:PHY.temperature-humidity",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.attested == true",
+          "probe": "attest:aliyun-phy-temperature"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "temperature-humidity",
+      "level": 3,
+      "owner": "alibaba-cloud",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应设置温湿度自动调节设施，使机房温湿度的变化在设备运行所允许的范围之内"
     },
     {
       "applicability": {
@@ -4977,6 +5718,31 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:8.1.2.3",
+      "domain": "NET",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:NET.net-trusted-verification",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:trusted-boot-attestation"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "net-trusted-verification",
+      "level": 3,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "通信设备可信验证含动态验证并上报审计记录"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:8.1.3.1.a",
       "domain": "BND",
       "evidence_spec": [
@@ -5902,6 +6668,31 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:8.1.3.6",
+      "domain": "BND",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:BND.boundary-trusted-verification",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:trusted-boot-attestation"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "boundary-trusted-verification",
+      "level": 3,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "边界设备可信验证含动态验证并上报审计记录"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:8.1.4.1.a",
       "domain": "CMP",
       "evidence_spec": [
@@ -6797,6 +7588,56 @@
       "risk_basis": "高风险判例-入侵行为未被发现",
       "risk_class": "high",
       "summary": "应能够检测到对重要节点进行入侵的行为，并在发生严重入侵事件时提供报警"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.4.5",
+      "domain": "CMP",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.compute-malware-prevention",
+          "kind": "api_response",
+          "mapping_strength": "partial",
+          "predicate": "$.compliant == true",
+          "probe": "sas:DescribeVersionConfig"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "compute-malware-prevention",
+      "level": 3,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "高风险判例-恶意代码防护缺失",
+      "risk_class": "high",
+      "summary": "应采用免受恶意代码攻击的技术措施或主动免疫可信验证机制及时识别入侵和病毒行为，并将其有效阻断"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.4.6",
+      "domain": "CMP",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.compute-trusted-verification",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:trusted-boot-attestation"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "compute-trusted-verification",
+      "level": 3,
+      "owner": "shared",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "计算设备可信验证含动态验证并上报审计记录"
     },
     {
       "applicability": {
@@ -7770,6 +8611,31 @@
         "condition": "",
         "status": "applicable"
       },
+      "control_id": "GB/T 22239-2019:8.1.6.1",
+      "domain": "POL",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:POL.security-policy",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:security-policy"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "security-policy",
+      "level": 3,
+      "owner": "customer",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应制定网络安全工作的总体方针和安全策略，阐明机构安全工作的总体目标、范围、原则和安全框架等"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
       "control_id": "GB/T 22239-2019:8.1.6.2.a",
       "domain": "POL",
       "evidence_spec": [
@@ -7884,6 +8750,31 @@
       "risk_basis": "附录G-合规性判定",
       "risk_class": "medium",
       "summary": "安全管理制度应通过正式、有效的方式发布，并进行版本控制"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.6.4",
+      "domain": "POL",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:POL.policy-review",
+          "kind": "document",
+          "mapping_strength": "partial",
+          "predicate": "$.approved == true",
+          "probe": "doc:policy-review"
+        }
+      ],
+      "extractor_version": "manual@2019-clause-v1",
+      "family": "policy-review",
+      "level": 3,
+      "owner": "customer",
+      "required_sub_items": [],
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "应定期对安全管理制度的合理性和适用性进行论证和审定，对存在不足或需要改进的安全管理制度进行修订"
     },
     {
       "applicability": {

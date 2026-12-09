@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-CANONICAL_ID = re.compile(r"^GB/T 22239-2019:(\d+\.)+\d+\.[a-z]$")
+CANONICAL_ID = re.compile(r"^GB/T 22239-2019:(\d+\.)+\d+(\.[a-z])?$")
 BASELINE_VERSION = re.compile(r"^[0-9a-f]{12}$")
 
 DOMAINS = (
@@ -157,6 +157,10 @@ def validate_index(index):
                     "%s: required_sub_items is mandatory when a predicate uses "
                     "sub_items.all_satisfied" % label
                 )
+        elif required_items == [] and not uses_sub_items:
+            # Clause-level control (single requirement, no letter items): an
+            # explicit empty list is correct and must not be rejected.
+            pass
         elif not isinstance(required_items, list) or not required_items:
             errors.append("%s: required_sub_items must be a non-empty list" % label)
         else:

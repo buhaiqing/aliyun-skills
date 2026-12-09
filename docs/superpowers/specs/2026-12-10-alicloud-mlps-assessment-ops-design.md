@@ -741,7 +741,7 @@ SKILL.md ≤ 300 行（硬上限 400）：只写触发/边界、Runtime Rules、
 
 | 术语 | 英文 | 定义 |
 |---|---|---|
-| 控制项/条款 | control | 一个可判定的要求项，绑定 `GB/T 22239-2019:<clause>.<item>` |
+| 控制项/条款 | control | 一个可判定的要求项，绑定 `GB/T 22239-2019:<clause>.<item>`（单句条款 `:<clause>`） |
 | 证据 | evidence | 一次可复算的观测（API 响应、规则结果、文档、访谈、日志样本、扫描报告、截图） |
 | 覆盖状态 | coverage | 证据对条款的覆盖程度：evidenced / partial / unevidenced |
 | 证据路径 | evidence_path | 取证方式：automated / semi_automated / manual / none |

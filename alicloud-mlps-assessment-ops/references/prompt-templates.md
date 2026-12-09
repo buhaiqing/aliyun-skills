@@ -90,7 +90,7 @@ metadata:
 }
 ```
 
-字段约束：`gaps[].control_id` / `remediation[].control_id` 必须是 `GB/T 22239-2019:<clause>.<item>` 形态；
+字段约束：`gaps[].control_id` / `remediation[].control_id` 必须是 `GB/T 22239-2019:<clause>.<item>`（单句条款为 `<clause>`）形态；
 `evidence_ids` 必须是 `EV-\d{4}`；`owner ∈ {customer, alibaba-cloud, shared}`。
 `gaps` / `remediation` 允许为空列表（`null` 视为缺省，不报错），但 `summary` 必须存在且引用至少一条条款。
 

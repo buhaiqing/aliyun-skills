@@ -8,7 +8,7 @@ version: 1
 standard: GB/T 22239-2019
 corpus:
   scope: 7.1 安全通用要求（第二级）+ 8.1 安全通用要求（第三级），每个带字母分项一条
-  control_count: 315
+  control_count: 347
   compiled_artifact: references/data/index.json
   compiled_sections:
     - clause-registry.yml
