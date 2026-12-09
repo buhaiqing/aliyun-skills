@@ -173,7 +173,7 @@ python3 scripts/mlps_assess.py validate --bundle "$SESSION" # exit 0 才可继�
 | `INV-02` | NA 缺理由/批准/平台材料 | 补 `na_justification`；平台条款补 attestation |
 | `INV-03` | 无证据却有判定 | 回 Stage 3 取证 |
 | `INV-04/10` | 分数不可复算、分母错 | 重跑 `score`；禁止手改 `score.json` |
-| `INV-05` | 过期/非机器证据宣称 deterministic | 重新取证或改 `interpretive` |
+| `INV-05` | 证据无 `collected_at`/在未来/过期，或非机器证据宣称 deterministic | 重新取证；`interpretive` 也不能使用过期证据 |
 | `INV-06` | 孤儿证据（control 不在基线） | 修映射或删证据 |
 | `INV-07/08` | payload 哈希不符 / 未登记密钥 | 重新落盘并脱敏、登记 `redactions` |
 | `INV-09` | 用纯结论文件支撑 pass | 换可复算证据 |
@@ -182,6 +182,7 @@ python3 scripts/mlps_assess.py validate --bundle "$SESSION" # exit 0 才可继�
 | `INV-13` | registry spec 为 partial，config_rule 证据被抬到 pass（含自报 full） | 降回 `partial`，或补 `semantic_equivalence_justified` + `approved_by` |
 | `INV-14` | 文档 span 无法解析 | 重抽取并给 verbatim excerpt + offsets + 哈希 |
 | `INV-15` | 缺必需分项 | 补齐分项证据或降 `unknown` |
+| `INV-16` | 弱证据（screenshot/interview）被抬到 pass | 降为 `partial` 或补机器证据 |
 | `EV_MISMATCH` | 证据挂错条款 | 用正确 kind 重新取证，禁止放宽 spec |
 
 **校验**：`validate` exit 0；`score.json` 的 `counts` 与 `matrix.json` 一致；结论按

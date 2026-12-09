@@ -156,6 +156,21 @@ def make_bundle(
     elif mutate == "edited_score":
         scored["official_style_score"] = (scored["official_style_score"] or 0) + 5
         _dump(bundle / "score.json", scored)
+    elif mutate == "weak_only_pass":
+        record.update(type="interview", collected_at=mlps_assess.NOW_UTC)
+        _jsonl(bundle / "evidence" / "index.jsonl", [record])
+        results[0].update(verdict="pass", coverage="evidenced", evidence_ids=[EVIDENCE_ID], confidence="interpretive")
+        _jsonl(bundle / "controls.jsonl", results)
+    elif mutate == "stale_interpretive_pass":
+        record.update(type="api_response", collected_at="2000-01-01T00:00:00Z")
+        _jsonl(bundle / "evidence" / "index.jsonl", [record])
+        results[0].update(verdict="pass", coverage="evidenced", evidence_ids=[EVIDENCE_ID], confidence="interpretive")
+        _jsonl(bundle / "controls.jsonl", results)
+    elif mutate == "edited_score_conclusion":
+        score_path = bundle / "score.json"
+        score = json.loads(score_path.read_text())
+        score["conclusion"] = "不符合"
+        score_path.write_text(json.dumps(score, ensure_ascii=False))
     elif mutate == "missing_supersedes":
         extra = dict(results[0])
         extra["supersedes"] = "2026-01-01T00:00:00Z"

@@ -85,7 +85,7 @@
 规则：
 
 - `freshness.stale = (now - collected_at) > ttl_hours`；采集时即写死，重算不覆盖。
-- **过期证据只能降级为 interpretive**：机器证据若 `collected_at` 缺失/不可解析、落在未来（容差 5 分钟）或超过 TTL，又用于 `confidence=deterministic`，触发 INV-05。确定性 CLI 校验加日期快照时用 `MLPS_NOW_UTC=<iso8601>` 固定时钟。
+- **过期证据不得支撑任何判定**：凡用于 `pass/partial/fail` 的证据，`collected_at` 必须可解析、不在未来（容差 5 分钟）、未超过类型 TTL，否则触发 INV-05；`deterministic` 另要求机器证据类型与 `judged_by=rule:*`。降级为 `interpretive` 不能豁免新鲜度。确定性 CLI 校验加日期快照时用 `MLPS_NOW_UTC=<iso8601>` 固定时钟。
 - TTL 是设计参数，需 pilot 校准（SPEC §15）；调整必须同一 commit 改代码与本节。
 
 ## 4. 映射强度（mapping_strength）与判定封顶

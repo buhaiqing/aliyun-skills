@@ -81,4 +81,4 @@
 | 证据 schema、TTL、映射强度、span 溯源 | [evidence-mapping.md](evidence-mapping.md) | 采集与校验的唯一说明 |
 | 计分公式、结论顺序、置信带 | [coverage-scoring.md](coverage-scoring.md) | 与 `mlps_assess.score` 一一对应 |
 | 前置检查、intake、边界解析、五阶段恢复 | [assessment-workflow.md](assessment-workflow.md) | 编排入口 |
-| 不变量 INV-01…15 | `scripts/mlps_assess.py validate` + [evidence-mapping.md](evidence-mapping.md) | exit 0 才允许出报告 |
+| 不变量 INV-01…16 | `scripts/mlps_assess.py validate` + [evidence-mapping.md](evidence-mapping.md) | exit 0 才允许出报告 |

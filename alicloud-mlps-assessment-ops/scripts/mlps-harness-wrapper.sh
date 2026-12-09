@@ -25,10 +25,9 @@ fi
 
 SUBCMD="$1"; shift
 
-# Read-only gate (deny by default). Help flags carry no action to authorize.
-if [[ "$SUBCMD" != -* ]]; then
-    mlps_policy_check "$PRODUCT" "$SUBCMD"
-fi
+# Read-only gate (deny by default), position-independent: scan the whole argv
+# so a leading flag cannot smuggle the real action past the gate.
+mlps_policy_scan "$PRODUCT" "$SUBCMD" "$@"
 
 echo "[Wrapper] alicloud-mlps-assessment-ops/scripts/mlps-harness-wrapper.sh ${PRODUCT} ${SUBCMD}" >&2
 skillopt_wrap "$PRODUCT" "$SUBCMD" "$@"

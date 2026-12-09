@@ -244,7 +244,61 @@ mlps_policy_check() {
     exit 2
 }
 
+# --- MLPS argv scan (position-independent gate) ---
+# The wrapper must authorize the action no matter where it appears in argv.
+# ``mlps_policy_check`` binds to argv[1], so a caller could hide the real action
+# behind a leading flag (``config --endpoint URL DeleteConfigRules``). This scan
+# skips flags and their values, then requires every remaining positional token
+# to be a read-only allowlisted action; any write action is refused unless
+# MLPS_WRITE_CONFIRMATION carries the user's current-session confirmation.
+mlps_policy_scan() {
+    local product="$1"; shift
+    local policy="${MLPS_READ_ONLY_POLICY:-${_SKILLOPT_SKILL_ROOT}/assets/read-only-policy.json}"
+    local tok action="" write_type svc_type expect_value=0
+
+    if [[ ! -f "$policy" ]] || ! jq -e . "$policy" >/dev/null 2>&1; then
+        echo "[mlps] read-only policy missing or invalid: $policy (refusing $product)" >&2
+        exit 2
+    fi
+    write_type="$(jq -r '(.write_actions // []) | type' "$policy" 2>/dev/null)" || write_type="invalid"
+    svc_type="$(jq -r --arg p "$product" '(.services[$p] // []) | type' "$policy" 2>/dev/null)" || svc_type="invalid"
+    if [[ "$write_type" != "array" || "$svc_type" != "array" ]]; then
+        echo "[mlps] read-only policy malformed (refusing $product)" >&2
+        exit 2
+    fi
+
+    for tok in "$@"; do
+        if (( expect_value )); then
+            expect_value=0
+            continue
+        fi
+        case "$tok" in
+            -*) expect_value=1; continue ;;
+        esac
+        if jq -e --arg a "$tok" '(.write_actions // []) | index($a) != null' "$policy" >/dev/null 2>&1; then
+            if [[ -n "${MLPS_WRITE_CONFIRMATION:-}" ]]; then
+                echo "[mlps] write action $product $tok allowed by MLPS_WRITE_CONFIRMATION" >&2
+                action="$tok"
+                continue
+            fi
+            echo "[mlps] write action $product $tok requires explicit user confirmation (MLPS_WRITE_CONFIRMATION)" >&2
+            exit 2
+        fi
+        if jq -e --arg p "$product" --arg a "$tok" '(.services[$p] // []) | index($a) != null' "$policy" >/dev/null 2>&1; then
+            action="$tok"
+        else
+            echo "[mlps] action $product $tok is not in the read-only allowlist" >&2
+            exit 2
+        fi
+    done
+    if [[ -z "$action" ]]; then
+        echo "[mlps] no allowlisted action found in argv (refusing $product)" >&2
+        exit 2
+    fi
+}
+
 if [ -n "$BASH_VERSION" ]; then
+    export -f mlps_policy_scan
     export -f skillopt_init skillopt_log skillopt_is_readonly_action \
               skillopt_extract_error_code skillopt_run_aliyun skillopt_repair_error \
               skillopt_update_runtime skillopt_optimize_params \

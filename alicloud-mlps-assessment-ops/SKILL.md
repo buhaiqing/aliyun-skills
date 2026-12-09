@@ -110,7 +110,7 @@ issuance → `alicloud-kms-ops`/`alicloud-waf-ops`.
 | 1 | **Pre-flight** P1–P13: CLI version, credentials, Config enabled, MLPS pack present, region, permissions, read-only policy, output dir, disk, conversion tools | Any hard fail → HALT with actionable message | [assessment-workflow.md](references/assessment-workflow.md) |
 | 2 | **Intake** Q1–Q12 with `example-config.yaml` as default; level is customer-declared | Boundary resolved; no missing required field | [assessment-workflow.md](references/assessment-workflow.md) |
 | 3 | **Evidence** per-control read-only probes through owning wrappers, redaction, TTL, hashing, append-only bundle | Evidence index valid; no secret leaked | [evidence-mapping.md](references/evidence-mapping.md) |
-| 4 | **Judgment** `mlps_assess.py judge` → verdict caps → `score`; INV-01…15 enforced | `validate --bundle` exits 0 | [coverage-scoring.md](references/coverage-scoring.md) |
+| 4 | **Judgment** `mlps_assess.py judge` → verdict caps → `score`; INV-01…16 enforced | `validate --bundle` exits 0 | [coverage-scoring.md](references/coverage-scoring.md) |
 | 5 | **Analysis + Report** GCL writes gaps/remediation/summary; `render` builds internal report; public only after redaction + confirmation | GCL rubric pass; report contains disclaimer + coverage + confidence | [report-templates.md](references/report-templates.md) · [rubric.md](references/rubric.md) · [prompt-templates.md](references/prompt-templates.md) |
 
 **Level matrix**: L2 → §7.1.x requirement set; L3 → §8.1.x requirement set.

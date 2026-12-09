@@ -296,17 +296,18 @@ INV-01 PASS_REQUIRES_EVIDENCE       pass ⇒ coverage=evidenced ∧ evidence_ids
 INV-02 NA_REQUIRES_JUSTIFICATION    na ⇒ reason_code∈四类 ∧ text 非空 ∧ approved_by 非空 ∧ (owner=alibaba-cloud ⇒ platform_attestation=attested ∧ platform_evidence_ref 非空)
 INV-03 NO_EVIDENCE_NO_VERDICT       unevidenced ⇒ verdict∈{unknown,na}；pass/partial/fail ⇒ 有证据
 INV-04 UNKNOWN_IS_NOT_PASS          分母=非 na；分子=pass；unknown 计分母不计分子
-INV-05 DETERMINISTIC_NEEDS_MACHINE  deterministic ⇒ 证据全为 api_response/config_rule/scan_report ∧ collected_at 可解析且不在未来(容差 5min) ∧ 未过期 ∧ judged_by=rule:*
+INV-05 EVIDENCE_FRESHNESS          verdict∈{pass,partial,fail} 的证据 collected_at 可解析、不在未来(容差 5min)、未超过类型 TTL；deterministic 另需证据全为 api_response/config_rule/scan_report ∧ judged_by=rule:*
 INV-06 EVIDENCE_NOT_ORPHAN          evidence.control_ids ⊆ baseline
 INV-07 PAYLOAD_INTEGRITY           sha256(payload) 一致 ∧ 路径在 assessment 目录内
 INV-08 SECRET_REDACTION            命中必须全部登记在 redactions；payload 明文命中=0（收集即脱敏）
 INV-09 SUMMARY_IS_NOT_EVIDENCE     纯结论文件不得作为 pass 依据
-INV-10 SCORE_RECOMPUTABLE          score.json 必须存在 ∧ 重算 == score.json（1e-6）∧ 分母一致 ∧ 摘要计数由 matrix.json 全量聚合
+INV-10 SCORE_RECOMPUTABLE          score.json 必须存在 ∧ 重算 == score.json（分数/比率 1e-6；conclusion/confidence_band/counts/score_interval/high_risk_flags 全等）∧ 摘要计数由 matrix.json 全量聚合
 INV-11 OWNER_AND_REMEDIATION        partial/fail ⇒ gap、action、owner 齐全且符合责任矩阵
 INV-12 APPEND_ONLY_WITH_SUPERSEDE   修订必须指向同 control 更早记录
 INV-13 CONFIG_RULE_VERDICT_CAP      registry spec 的 mapping_strength≠full ⇒ config_rule 证据判 pass 必须带 semantic_equivalence_justified=true + approved_by；collector 自报 full 不改变该上限
 INV-14 DOC_EVIDENCE_SPAN_RESOLVES  verdict=pass 且依据含 document/interview/screenshot ⇒ 该证据 span_ref 齐全 ∧ source 文件存在 ∧ char_start<char_end≤len(source) ∧ sha256(source[char_start:char_end])=excerpt_sha256 ∧ excerpt 逐字等于切片
 INV-15 SUB_ITEM_DENOMINATOR        control 声明 required_sub_items ⇒ verdict∈{pass,partial,fail} 时 sub_items 覆盖全部必需分项；缺任一项只允许 unknown/na
+INV-16 WEAK_EVIDENCE_CAPS_PASS     verdict=pass 且全部证据类型 ⊆ {screenshot,interview} ⇒ 违规（与 judge 的 partial 封顶一致）
 ```
 
 ### 7.4 判定树
@@ -402,6 +403,8 @@ P13 在 intake 时检查，不在报告末尾。
 `resourcemanager`: `ListAccounts`。`sts`: `GetCallerIdentity`。
 
 跨产品执行路径：本 skill wrapper 只包 `config`。SAS/ActionTrail/ResourceManager 必须经对方 `alicloud-*-ops/scripts/*-harness-wrapper.sh` 调用。`sts` 在仓库无独立 ops skill，且裸调会触发 direct trace（B2）：**推荐方案 (a)** 扩展 `mlps-harness-wrapper.sh` 为按服务分发（`wrapper <product> <action> ...`，复用 `skillopt_wrap`），覆盖 sts/config；**备选 (b)** 用 `ram GetAccountAlias` 等已有 wrapper 覆盖探针替代 P4，并在自查清单记录例外。实现前必须二选一写入 PLAN/代码，禁止裸调 `aliyun sts`。
+
+策略按**整段 argv** 校验（`mlps_policy_scan`）：跳过 flag 及其取值后，剩余每个位置参数都必须是白名单动作，任一 `write_actions` 命中即拒绝（除非带当次会话确认）——防止 `config --endpoint URL DeleteConfigRules` 这类前置 flag 绕过。
 
 明确排除：`StartConfigRuleEvaluation`（写评估结果）、`StartConfigurationRecorder`、`StopConfigRules`、`DeleteConfigRules` 与一切 `Create*/Update*/Modify*/Delete*`。用户要求刷新评估时：展示规则/范围 → 当前会话显式同意 → 记录 `user_confirmation` 原话。
 
@@ -713,7 +716,7 @@ SKILL.md ≤ 300 行（硬上限 400）：只写触发/边界、Runtime Rules、
 | S6 | 密钥零泄漏 | INV-08 未登记命中=0，payload 明文命中=0 |
 | S7 | 条款全覆盖 | 报告引用的每个 canonical_ref 都命中 registry |
 | S8 | 诚实呈现 | 每份报告同时含免责、覆盖数字、置信度、未覆盖清单 |
-| S9 | 外发脱敏 | report.public.md / manifest.public.json 不含 evidence/ 路径、AK/STS、资源原始 ID |
+| S9 | 外发脱敏 | report.public.md / manifest.public.json 不含 evidence/ 路径、AK/STS、密钥模式（LTAI/AKIA/sk-/access_key_secret）、资源原始 ID（含 sg-） |
 
 ## 14. 风险与缓解
 

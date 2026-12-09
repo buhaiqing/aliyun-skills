@@ -43,6 +43,7 @@ metadata:
 | `INV-13 CONFIG_RULE_VERDICT_CAP` | HALT（渲染） | registry spec 为 partial，`config_rule` 证据却判 `pass`（含 collector 自报 `full`） | 降为 `partial`；要抬升必须 `semantic_equivalence_justified=true` + `approved_by` |
 | `INV-14 DOC_EVIDENCE_SPAN_RESOLVES` | HALT（渲染） | 文档/访谈/截图证据缺 `span_ref`，偏移非法，或 `excerpt` 与切片不逐字一致 | 重新定位 span（`char_start < char_end ≤ len(source)`）；定位不到就丢弃该 claim，该条最高 `partial` |
 | `INV-15 SUB_ITEM_DENOMINATOR` | HALT（渲染） | 条款声明 `required_sub_items`，但 `sub_items` 未覆盖全部必需分项 | 按 registry 的 `required_sub_items` 补齐分项；缺项只能 `unknown`/`na`，不得"报了两项就算 pass" |
+| `INV-16 WEAK_EVIDENCE_CAPS_PASS` | HALT（渲染） | `pass` 的全部证据都是 screenshot/interview | 补机器证据；只有弱证据最高 `partial` |
 | `INV-10 SCORE_RECOMPUTABLE` | HALT（渲染） | `score.json` 缺失、手改分数，或分母与 `matrix.json` 不一致 | 重跑 `mlps_assess.py score --bundle`；摘要计数一律从 `matrix.json` 聚合 |
 | `CRIT-04`（critic_input_sha256 不符） | HALT（该轮） | 报告与冻结输入不匹配（换稿），或未提供冻结输入 | 重新冻结输入 + 重算 canonical sha256；不允许"看着差不多"通过（fail-closed） |
 | `CRIT-07`（round_index / 历史重复） | RETRY（修契约后） | 轮次越界，或本轮 body 与历史轮完全相同（空转） | 修正轮次；若有变化但被判重复，检查是否只改了被排除的键（`round_index`/`previous_round_hashes`） |

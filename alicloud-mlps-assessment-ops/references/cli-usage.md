@@ -76,7 +76,7 @@ BUNDLE=.runtime/sessions/$SID
 
 python3 scripts/mlps_assess.py judge    --bundle "$BUNDLE"   # 判定 → controls.jsonl
 python3 scripts/mlps_assess.py score    --bundle "$BUNDLE"   # 计分 → score.json
-python3 scripts/mlps_assess.py validate --bundle "$BUNDLE"   # INV-01..15，必须 0
+python3 scripts/mlps_assess.py validate --bundle "$BUNDLE"   # INV-01..16，必须 0
 python3 scripts/mlps_assess.py render   --bundle "$BUNDLE"   # → report.md
 python3 scripts/mlps_assess.py render   --bundle "$BUNDLE" --format public-md  # → 可外发件
 ```
@@ -172,7 +172,7 @@ owner-rules + verdict-rules)[:12]` 会写进 `baseline.json`，并出现在报�
 |---|---|
 | `INV-01` / `INV-03` | 该条款是否有证据 ID；是否把 `unknown` 写成 `pass` |
 | `INV-07` / `INV-08` | payload 是否落盘、sha256 是否一致、是否含明文 AK |
-| `INV-13` / `INV-14` / `INV-15` | `mapping_strength`、`span_ref`、`required_sub_items` |
+| `INV-13` / `INV-14` / `INV-15` / `INV-16` | `mapping_strength`、`span_ref`、`required_sub_items` |
 | `CRIT-04` / `CRIT-07` | 冻结输入哈希、`round_index`、历轮 body 哈希 |
 | wrapper exit 2 | `assets/read-only-policy.json` 是否包含该 action；产品是否属主 |
 

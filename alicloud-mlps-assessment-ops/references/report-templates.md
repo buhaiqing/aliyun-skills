@@ -141,7 +141,7 @@ D5 平台侧材料以公开合规页为准；未取得材料时标为未验证�
 
 | 产物 | 默认 | 可外发 | 说明 |
 |---|---|---|---|
-| `report.public.md` | 内部 | **是** | `redact_public` 把 AK/实例 ID/VPC/VSW/16 位账号替换为 `[REDACTED]` |
+| `report.public.md` | 内部 | **是** | `redact_public` 把 AK/实例 ID/VPC/VSW/SG/16 位账号及密钥模式替换为 `[REDACTED]` |
 | `report.md` | 内部 | 否 | 全量，含证据 ID 与仓库内路径 |
 | `matrix.csv` / `matrix.json` / `matrix.xlsx` | 内部 | 否 | 含条款级判定与证据 ID |
 | `evidence/*`（含 `payload` / `params` / `index.jsonl`） | 内部 | 否 | 原始响应，含资源标识 |
@@ -157,7 +157,7 @@ D5 平台侧材料以公开合规页为准；未取得材料时标为未验证�
 
 | 项 | 契约 |
 |---|---|
-| 脱敏模式 | `LTAI[0-9A-Za-z]{12,}`、`AKIA[0-9A-Z]{16}`、`sk-[A-Za-z0-9]{20,}`、`i-/vpc-/vsw-<id>`、`\b\d{16}\b`（账号） |
+| 脱敏模式 | `LTAI[0-9A-Za-z]{12,}`、`AKIA[0-9A-Z]{16}`、`sk-[A-Za-z0-9]{20,}`、`access_key_secret=...`、`i-/vpc-/vsw-/sg-<id>`、`\b\d{16}\b`（账号） |
 | 校验 | `report.public.md` 与 `manifest.public.json` 命中上述模式 = 0；命中 `evidence/` 路径 = 0 |
 | 转换 | `docx`（pandoc 或 python-docx）/ `xlsx`（openpyxl）/ `pdf`（pandoc + xelatex + CJK 字体）；原生产物先落盘 |
 | `conversions.json` | 每次转换一条：`{source, source_sha256, target, tool, tool_version, at, status}`；失败记 `status=failed` 并标 DEGRADED |

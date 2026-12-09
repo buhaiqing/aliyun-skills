@@ -832,28 +832,33 @@ def validate_bundle(bundle_dir):
         if verdict in INV_VERDICTS_WITH_EVIDENCE and not evidence_ids:
             add("INV-03", control_id, "verdict %r without evidence" % verdict)
 
-        # INV-05
+        # INV-05: freshness applies to every evidence record that carries a
+        # verdict, not only deterministic rows (a forged interpretive flag must
+        # not excuse stale or undated evidence).
+        from datetime import timedelta
+
+        if verdict in INV_VERDICTS_WITH_EVIDENCE:
+            for evidence_id in evidence_ids:
+                record = evidence.get(evidence_id)
+                if not record:
+                    continue
+                collected = _parse_utc(record.get("collected_at"))
+                ttl = TTL_HOURS.get(record.get("type"))
+                if collected is None:
+                    add("INV-05", control_id, "evidence without a parseable collected_at")
+                elif now and ttl is not None:
+                    if collected - now > timedelta(minutes=5):
+                        add("INV-05", control_id, "evidence collected_at is in the future")
+                    elif now - collected > timedelta(hours=ttl):
+                        add("INV-05", control_id, "stale %s evidence" % record.get("type"))
         if result.get("confidence") == "deterministic":
             judged_by = result.get("judged_by")
             if not isinstance(judged_by, str) or not judged_by.startswith("rule:"):
                 add("INV-05", control_id, "deterministic without rule judged_by")
             for evidence_id in evidence_ids:
                 record = evidence.get(evidence_id)
-                if not record:
-                    continue
-                if record.get("type") not in MACHINE_EVIDENCE_TYPES:
+                if record and record.get("type") not in MACHINE_EVIDENCE_TYPES:
                     add("INV-05", control_id, "deterministic on %r evidence" % record.get("type"))
-                collected = _parse_utc(record.get("collected_at"))
-                ttl = TTL_HOURS.get(record.get("type"))
-                if collected is None:
-                    add("INV-05", control_id, "deterministic evidence without a parseable collected_at")
-                elif now and ttl is not None:
-                    from datetime import timedelta
-
-                    if collected - now > timedelta(minutes=5):
-                        add("INV-05", control_id, "evidence collected_at is in the future")
-                    elif now - collected > timedelta(hours=ttl):
-                        add("INV-05", control_id, "stale %s evidence" % record.get("type"))
 
         # INV-11
         if verdict in ("partial", "fail"):
@@ -873,6 +878,10 @@ def validate_bundle(bundle_dir):
         # INV-13 / INV-14 / INV-15
         records = [evidence[i] for i in evidence_ids if i in evidence]
         if verdict == "pass":
+            # Weak-only evidence (interview/screenshot) can never prove a pass,
+            # mirroring the judge cap (spec R3 / cap_verdict).
+            if records and {r.get("type") for r in records} <= WEAK_EVIDENCE_TYPES:
+                add("INV-16", control_id, "pass with weak-only evidence")
             # The registry spec strength is authoritative; a collector cannot
             # self-declare "full" to bypass a partial mapping (spec §7.4, R5).
             spec_full = any(
@@ -947,15 +956,29 @@ def validate_bundle(bundle_dir):
     else:
         theirs = persisted_score.get("counts") or {}
         recomputed = score(values)
-        for key in ("official_style_score", "technical_scope_score", "evidence_coverage_ratio"):
+        for key in (
+            "official_style_score",
+            "technical_scope_score",
+            "evidence_coverage_ratio",
+            "unknown_ratio",
+            "partial_ratio",
+        ):
             mine = recomputed.get(key)
             theirs_value = persisted_score.get(key)
             if mine is None and theirs_value is None:
                 continue
             if mine is None or theirs_value is None or abs(mine - theirs_value) > 1e-6:
                 add("INV-10", key, "recomputed %r != persisted %r" % (mine, theirs_value))
-        if theirs.get("effective") is not None and theirs.get("effective") != recomputed["counts"]["effective"]:
-            add("INV-10", "counts.effective", "persisted denominator differs from recompute")
+        for key in ("conclusion", "confidence_band"):
+            if persisted_score.get(key) != recomputed.get(key):
+                add("INV-10", key, "recomputed %r != persisted %r" % (recomputed.get(key), persisted_score.get(key)))
+        if sorted(persisted_score.get("high_risk_flags") or []) != sorted(recomputed.get("high_risk_flags") or []):
+            add("INV-10", "high_risk_flags", "persisted flags differ from recompute")
+        if persisted_score.get("score_interval") != recomputed.get("score_interval"):
+            add("INV-10", "score_interval", "persisted interval differs from recompute")
+        for key in ("pass", "partial", "fail", "na", "unknown", "effective"):
+            if theirs.get(key) != recomputed["counts"].get(key):
+                add("INV-10", "counts.%s" % key, "persisted count differs from recompute")
 
     if (bundle_dir / "matrix.json").is_file() and persisted_score is not None:
         matrix = _load_json(bundle_dir / "matrix.json")
@@ -1015,14 +1038,15 @@ _ID_PATTERNS = (
     re.compile(r"\bi-[a-z0-9]{8,}\b"),
     re.compile(r"\bvpc-[a-z0-9]{8,}\b"),
     re.compile(r"\bvsw-[a-z0-9]{8,}\b"),
+    re.compile(r"\bsg-[a-z0-9]{6,}\b"),
     re.compile(r"\b\d{16}\b"),
 )
 
 
 def redact_public(text, bundle=None):
-    """Replace account/resource identifiers with stable placeholders."""
+    """Replace account/resource identifiers and secrets with placeholders."""
     text = str(text or "")
-    for pattern in _ID_PATTERNS:
+    for pattern in _ID_PATTERNS + _SECRET_PATTERNS:
         text = pattern.sub("[REDACTED]", text)
     return text
 

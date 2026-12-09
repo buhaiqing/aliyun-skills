@@ -368,6 +368,9 @@ def test_conclusion_boundaries():
     ("config_rule_pass_without_justification", "INV-13"),
     ("doc_pass_with_broken_span", "INV-14"),
     ("pass_without_required_sub_item", "INV-15"),
+    ("weak_only_pass", "INV-16"),
+    ("stale_interpretive_pass", "INV-05"),
+    ("edited_score_conclusion", "INV-10"),
 ])
 def test_adversarial_invariants(tmp_path, mutate, expected_inv):
     bundle = make_bundle(tmp_path, mutate=mutate)
@@ -428,6 +431,20 @@ def test_future_collected_at_is_inv05(tmp_path):
     bundle = make_bundle(tmp_path)
     _rewrite_evidence(bundle, lambda row: row.__setitem__("collected_at", "2099-01-01T00:00:00Z"))
     assert "INV-05" in {v["inv"] for v in validate_bundle(bundle)}
+
+
+def test_public_redaction_hides_secrets_and_ids():
+    from mlps_assess import redact_public
+
+    text = (
+        "sg-abcdef123456 LTAI4Gabcdefghijklmn sk-aaaaaaaaaaaaaaaaaaaaaaaa "
+        "1234567890123456 vpc-abc12345 i-abc12345 access_key_secret=SECRET123 "
+        "AKIAABCDEFGHIJKLMNOP"
+    )
+    redacted = redact_public(text)
+    for leaked in ("sg-abcdef123456", "sk-aaaaaaaa", "access_key_secret", "AKIAABCDEFGHIJKLMNOP"):
+        assert leaked not in redacted
+    assert "[REDACTED]" in redacted
 
 
 def test_self_declared_full_cannot_bypass_partial_spec(tmp_path):
