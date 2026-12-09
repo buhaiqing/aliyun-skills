@@ -26,9 +26,8 @@ sandbox-sidecar/
 │       ├── __init__.py
 │       └── types.py         # 数据模型
 ├── requirements.txt
-├── Dockerfile
-└── config.yaml
-```markdown
+└── Dockerfile
+```
 
 ## 2. 依赖安装
 
@@ -41,7 +40,6 @@ fastapi==0.104.1
 uvicorn==0.24.0
 httpx==0.25.2
 httpx-ws==0.6.0
-pyyaml==6.0.1
 websockets==12.0
 prometheus-client==0.19.0
 structlog==23.2.0
@@ -50,11 +48,13 @@ pydantic-settings==2.1.0
 EOF
 
 pip install -r requirements.txt
-```markdown
+```
 
 ## 3. 核心实现
 
 ### 3.1 配置管理 (`app/config/settings.py`)
+
+配置只来自环境变量（`pydantic-settings` 的 `env_prefix`），不读取 YAML 或其他配置文件：
 
 ```python
 import os
@@ -91,7 +91,7 @@ class Settings(BaseSettings):
         return self.data_endpoint_template.replace("{account}", self.account_id).replace("{region}", self.region_id)
 
 settings = Settings()
-```markdown
+```
 
 ### 3.2 签名模块 (`app/auth/signer.py`)
 
@@ -102,11 +102,14 @@ import datetime
 from typing import Dict, Tuple
 
 class AgentRunSigner:
-    def __init__(self, access_key_id: str, access_key_secret: str, region: str, service: str = "agentrun"):
+    def __init__(self, access_key_id: str, access_key_secret: str, region: str,
+                 service: str = "agentrun", security_token: str = ""):
         self.access_key_id = access_key_id
         self.access_key_secret = access_key_secret
         self.region = region
         self.service = service
+        # STS 临时凭据：非空时必须同时进 canonical headers 和请求头
+        self.security_token = security_token
 
     def _sha256_hex(self, data: bytes) -> str:
         return hashlib.sha256(data).hexdigest()
@@ -122,19 +125,21 @@ class AgentRunSigner:
         return self._hmac_sha256(k_service, "aliyun_v4_request")
 
     def sign(self, method: str, path: str, query: str, body: bytes, host: str) -> Dict[str, str]:
-        now = datetime.datetime.utcnow()
+        now = datetime.datetime.now(datetime.timezone.utc)
         date_time = now.strftime("%Y%m%dT%H%M%SZ")
         date = now.strftime("%Y%m%d")
 
         body_hash = self._sha256_hex(body)
-        
-        # Headers (must be lowercase, sorted)
+
+        # Headers must be lowercase and sorted
         headers_dict = {
             "content-type": "application/json",
             "host": host,
             "x-acs-content-sha256": body_hash,
             "x-acs-date": date_time,
         }
+        if self.security_token:
+            headers_dict["x-acs-security-token"] = self.security_token
         
         sorted_keys = sorted(headers_dict.keys())
         canonical_headers = "\n".join(f"{k}:{headers_dict[k].strip()}" for k in sorted_keys) + "\n"
@@ -159,12 +164,15 @@ class AgentRunSigner:
             f"Signature={signature}"
         )
         
-        return {
+        result = {
             "Authorization": authorization,
             "X-Acs-Date": date_time,
             "X-Acs-Content-Sha256": body_hash,
         }
-```markdown
+        if self.security_token:
+            result["X-Acs-Security-Token"] = self.security_token
+        return result
+```
 
 ### 3.3 主应用 (`app/main.py`)
 
@@ -172,6 +180,7 @@ class AgentRunSigner:
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from typing import Dict, Any
+from urllib.parse import quote, urlparse
 import httpx
 import structlog
 
@@ -191,12 +200,18 @@ async def proxy_request(
     extra_headers: Dict[str, str] = None,
 ) -> Response:
     """通用代理函数：签名 + 转发 + 返回响应"""
-    from urllib.parse import urlparse
-    host = urlparse(target_url).netloc
+    parsed = urlparse(target_url)
+    host = parsed.netloc
+
+    # 入站 header 不能原样透传：host 与上游不一致、content-length 会因 httpx 重算而错位，
+    # connection 属于逐跳 header，authorization 是调用方的无效签名，accept-encoding 会让上游压缩
+    # 后被当作已解压内容返回。这五个先剔除，再由签名结果与 httpx 重新生成。
+    drop = {"host", "content-length", "connection", "authorization", "accept-encoding"}
+    forwarded = {k: v for k, v in headers.items() if k.lower() not in drop}
+
+    auth_headers = signer.sign(method, parsed.path, parsed.query, body, host)
     
-    auth_headers = signer.sign(method, urlparse(target_url).path, urlparse(target_url).query, body, host)
-    
-    all_headers = {**headers, **auth_headers, "X-Acs-Parent-Id": settings.account_id}
+    all_headers = {**forwarded, **auth_headers, "X-Acs-Parent-Id": settings.account_id}
     if extra_headers:
         all_headers.update(extra_headers)
 
@@ -275,7 +290,7 @@ async def read_file(sandbox_id: str, path: str = ""):
     body = b""
     target = f"https://{settings.data_endpoint}/sandboxes/{sandbox_id}/files"
     if path:
-        target += f"?path={path}"
+        target += "?path=" + quote(path, safe="")
     return await proxy_request("GET", target, body, {})
 
 @app.post("/api/sandbox/v1/sandboxes/{sandbox_id}/files")
@@ -305,7 +320,7 @@ if __name__ == "__main__":
         port=settings.port,
         reload=False,
     )
-```markdown
+```
 
 ### 3.4 Dockerfile
 
@@ -322,7 +337,7 @@ COPY app/ ./app/
 EXPOSE 8080
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "4"]
-```markdown
+```
 
 ## 4. 运行
 
@@ -338,7 +353,7 @@ python -m app.main
 
 # 或使用 uvicorn
 uvicorn app.main:app --host 0.0.0.0 --port 8080 --workers 4
-```markdown
+```
 
 ## 5. Go vs Python 对比
 
@@ -346,7 +361,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8080 --workers 4
 |---|---|---|
 | **性能** | 高（原生并发，低延迟） | 中（异步 IO，但 GIL 影响） |
 | **部署** | 单二进制，无需运行时 | 需要 Python 环境和依赖 |
-| **WebSocket** | 标准库支持 | 需要额外库 (websockets) |
+| **WebSocket** | 标准库支持 | 需要额外库 (websockets)，本实现未包含 TTY 路由（见 references/websocket-tty.md §3） |
 | **签名实现** | 标准库 crypto | 标准库 hashlib + hmac |
 | **开发速度** | 中等（类型检查严格） | 快（动态类型，FastAPI 成熟） |
 | **镜像大小** | <20MB (scratch/alpine) | ~150MB (python:3.9-slim) |

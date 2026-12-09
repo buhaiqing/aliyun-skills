@@ -63,9 +63,14 @@ aliyun-skills/
 
 ### 1. 安装 aliyun CLI
 
+**要求 `aliyun` CLI >= 3.3.23** —— 全仓库基线，见 [AGENTS.md §14.0](AGENTS.md)。
+
 ```bash
 # 官方一键安装（自动检测 OS + 架构）
 /bin/bash -c "$(curl -fsSL https://aliyuncli.alicdn.com/install.sh)"
+
+# 校验版本是否满足基线
+aliyun version   # 须输出 >= 3.3.23
 ```
 
 ### 2. 配置凭证
@@ -124,6 +129,8 @@ aliyun ecs DescribeInstances --InstanceIds '["i-xxx"]' \
 
 ## aliyun CLI 安装
 
+**要求 `aliyun` CLI >= 3.3.23**（全仓库基线，[AGENTS.md §14.0](AGENTS.md)）。
+
 **官方一键安装（自动检测 OS + 架构）：**
 
 ```bash
@@ -137,11 +144,19 @@ aliyun ecs DescribeInstances --InstanceIds '["i-xxx"]' \
 - **Linux ARM64**: `aliyun-cli-linux-latest-arm64.tgz`
 - 安装到 `/usr/local/bin/aliyun`
 
+**指定版本安装**（`latest` 低于 3.3.23 基线时使用）：
+
+```bash
+/bin/bash -c "$(curl -fsSL https://aliyuncli.alicdn.com/install.sh)" -- -V 3.3.23
+```
+
 **其他方式：**
 
 ```bash
 # macOS Homebrew
 brew install aliyun-cli
+# 升级到满足基线
+brew upgrade aliyun-cli
 ```markdown
 
 ## 凭证配置

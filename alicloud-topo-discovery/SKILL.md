@@ -16,7 +16,7 @@ description: >-
   NOT for resource create/modify/delete or troubleshooting — read-only discovery only.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime dependencies), valid
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime dependencies), valid
   API credentials, network access to Alibaba Cloud endpoints. Strictly limited to
   read-only operations (Describe/List/Get).
 metadata:
@@ -175,7 +175,7 @@ Before running a scan, **MUST** confirm the following options with the user:
    [input]: Patrol JSON report path (auto-overlay health status onto topology)
 
 Reply with option numbers or descriptions to confirm before scanning begins.
-```markdown
+```
 
 ## Variable Convention
 
@@ -208,7 +208,7 @@ Reply with option numbers or descriptions to confirm before scanning begins.
    ```bash
    command -v aliyun >/dev/null || { echo "ERROR: aliyun CLI not found"; exit 1; }
 
-```text
+```
 
 3. Verify read-only mode:
    - Review the list of commands planned for execution
@@ -225,14 +225,14 @@ Reply with option numbers or descriptions to confirm before scanning begins.
 
 All CLI JSON output MUST be filtered with `jq` to the minimum necessary fields to avoid token waste from full JSON dumps:
 
-```bash
+```
 # Before: full JSON output (may be 100+ lines)
 aliyun ecs DescribeInstances --RegionId $REGION_ID
 
 # After: ID + Name + Type + Status only
 aliyun ecs DescribeInstances --RegionId $REGION_ID \
   | jq '.Instances.Instance[] | {InstanceId, InstanceName, InstanceType, Status}'
-```markdown
+```
 
 Field filtering rules per API are in the JSON output path mapping in `references/execution-commands.md`.
 
@@ -243,7 +243,7 @@ For speed, run CLI commands in parallel (background).
 > **Note**: `topo-scan.sh` implements multi-VPC scanning, health status overlay, and Mermaid diagram generation.
 > The flow below is illustrative; full implementation is in `scripts/topo-scan.sh`.
 
-```bash
+```
 # VPC & VSwitch (base layer) — wait for VPC before querying VSwitch
 aliyun vpc DescribeVpcs --RegionId "$ALIBABA_CLOUD_REGION_ID" > /tmp/topo_vpcs.json &
 PID_VPC=$!
@@ -295,7 +295,7 @@ Supports **ASCII tree + Mermaid diagram** formats; selectable via pre-execution 
 
 **Single-file mode:**
 
-```markdown
+```
 # {{user.project_name}} - Network Topology & Resource Inventory
 
 > Generated: {{timestamp}}
@@ -311,7 +311,7 @@ Supports **ASCII tree + Mermaid diagram** formats; selectable via pre-execution 
 ---
 
 {{statistics_output}}
-```markdown
+```
 
 **Multi-file mode:**
 
@@ -332,7 +332,7 @@ Supports **ASCII tree + Mermaid diagram** formats; selectable via pre-execution 
    ```bash
    grep -E 'LTAI|AKIA|wJalr|SECRET|secret' report.md && { echo "WARNING: Possible credential leak"; exit 1; }
 
-```markdown
+   ```
 
 3. Verify read-only compliance (meta-check, no command execution):
    - Confirm execution log contains no write-operation commands

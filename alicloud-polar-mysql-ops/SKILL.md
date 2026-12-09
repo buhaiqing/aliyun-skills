@@ -4,7 +4,7 @@ description: >-
   Use when the user needs to deploy, configure, troubleshoot, or monitor Alibaba Cloud PolarDB MySQL clusters (云原生数据库PolarDB MySQL版) — cluster lifecycle, account management, database management, backup restoration, performance monitoring, serverless scaling, and GDN. User mentions PolarDB, PolarDB MySQL, PolarDB集群, 云原生数据库, PolarDB for MySQL, or describes cluster-specific scenarios (creation, scaling, endpoint configuration, serverless, read/write splitting) even without explicit naming. CLI: `aliyun polardb`, SDK: polardb-2022-05-30. NOT for RDS MySQL, PolarDB PostgreSQL, PolarDB Oracle-compatible (IO), Redis/Tair, MongoDB, or billing/RAM-only tasks.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
   endpoints.
 metadata:

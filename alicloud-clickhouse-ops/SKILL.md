@@ -11,7 +11,7 @@ description: >-
   VPC endpoint configuration), or related products that have their own ops skills.
 license: MIT
 compatibility: >-
-  Alibaba Cloud CLI (Enterprise Edition: `aliyun clickhouse` via plugin
+  Alibaba Cloud CLI (Enterprise Edition: `aliyun clickhouse` >= 3.3.23 via plugin
   `aliyun-cli-clickhouse`; Classic Edition: Go SDK
   `github.com/alibabacloud-go/clickhouse-20191111`), valid API credentials,
   network access to Alibaba Cloud ClickHouse endpoints.
@@ -214,7 +214,7 @@ This skill enables you to deploy, configure, troubleshoot, and monitor ApsaraDB 
 
 ### Prerequisites
 
-- [ ] `aliyun` CLI installed (v3.0.0+)
+- [ ] `aliyun` CLI installed (>= 3.3.23)
 - [ ] For Enterprise Edition: `aliyun-cli-clickhouse` plugin installed
 - [ ] For Classic Edition: Go runtime 1.21+ with ClickHouse SDK
 - [ ] Credentials configured: `ALIBABA_CLOUD_ACCESS_KEY_ID`, `ALIBABA_CLOUD_ACCESS_KEY_SECRET`
@@ -555,7 +555,7 @@ aliyun plugin install --names aliyun-cli-clickhouse
 aliyun clickhouse DescribeRegions
 
 # If plugin install fails (network issue):
-# 1. Check `aliyun version` (must be v3.0.0+)
+# 1. Check `aliyun version` (must be >= 3.3.23)
 # 2. Manually download from https://github.com/aliyun/aliyun-cli-clickhouse/releases
 ```
 

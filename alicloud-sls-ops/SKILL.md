@@ -13,7 +13,7 @@ description: >-
   ActionTrail audit logs, or pure ECS/SLB lifecycle management.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun sls`, Go binary with plugin),
+  Official Alibaba Cloud CLI (`aliyun sls` >= 3.3.23, Go binary with plugin),
   Go 1.21+ runtime (for JIT SDK fallback), valid API credentials, network
   access to Alibaba Cloud endpoints. Plugin required: `aliyun plugin install
   --names aliyun-cli-sls`.

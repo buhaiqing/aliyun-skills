@@ -86,7 +86,7 @@ export GOPROXY="https://goproxy.cn,direct"     # China CDN mirror
 |-----------|---------|------|
 | BSSOpenApi API | 2017-12-14 | — |
 | Go SDK | v3 | Latest stable |
-| aliyun CLI | 3.3.14+ | Verified 2026-05 |
+| aliyun CLI | 3.3.23+ | Verified 2026-12 |
 
 ## Security Integration
 

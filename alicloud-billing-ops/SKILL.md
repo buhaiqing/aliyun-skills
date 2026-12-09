@@ -4,7 +4,7 @@ description: >-
   Use when the user needs to query, analyze, or manage Alibaba Cloud billing, costs, orders, or account finances — account balance, bill overview/details, instance-level bills, settlement bills, orders, reservations (RI/SCU), savings plans, resource packages, transactions, prepaid cards, vouchers, cost optimization, budget alerts, resource expiration warnings. User mentions "账单", "费用", "账单明细", "账户余额", "订单", "预留实例", "RI", "存储容量包", "SCU", "储蓄计划", "Savings Plan", "资源包", "代金券", "发票", "月账单", "成本优化", "费用分析", "bssopenapi", "billing", "cost", "bill" — even without naming the product explicitly. Not for resource CRUD (delegate to product-specific skills), permissions (delegate to alicloud-ram-ops), account/resource-group management (delegate to alicloud-resourcemanager-ops), or monitoring/alerts (delegate to alicloud-cms-ops).
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
   endpoints.
 metadata:
@@ -17,7 +17,7 @@ metadata:
   api_profile: "BSSOpenApi 2017-12-14 / https://help.aliyun.com/zh/billing/developer-reference/api-bssopenapi-2017-12-14-overview"
   cli_applicability: "dual-path"
   cli_support_evidence: >-
-    Confirmed via `aliyun bssopenapi help` — 70+ operations including QueryAccountBalance, QueryBill, QueryBillOverview, QueryInstanceBill, QuerySettleBill, QueryAccountBill, QuerySplitItemBill, QueryOrders, GetOrderDetail, QueryRIUtilizationDetail, QuerySavingsPlansInstance, QuerySavingsPlansDeductLog, QueryResourcePackageInstances, QueryAccountTransactions, QueryPrepaidCards, QueryCashCoupons are all fully supported by the official aliyun CLI (v3.3.14+).
+    Confirmed via `aliyun bssopenapi help` — 70+ operations including QueryAccountBalance, QueryBill, QueryBillOverview, QueryInstanceBill, QuerySettleBill, QueryAccountBill, QuerySplitItemBill, QueryOrders, GetOrderDetail, QueryRIUtilizationDetail, QuerySavingsPlansInstance, QuerySavingsPlansDeductLog, QueryResourcePackageInstances, QueryAccountTransactions, QueryPrepaidCards, QueryCashCoupons are all fully supported by the official aliyun CLI (v3.3.23+).
   environment:
     - ALIBABA_CLOUD_ACCESS_KEY_ID
     - ALIBABA_CLOUD_ACCESS_KEY_SECRET

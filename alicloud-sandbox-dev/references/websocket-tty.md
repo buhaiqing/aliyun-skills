@@ -9,8 +9,10 @@ Sandbox 支持通过 WebSocket 进行交互式终端操作（TTY），允许用�
 ### 端点
 
 ```text
-GET {account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/processes/tty?protocol=json&tenantId={accountID}
-```markdown
+GET wss://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/processes/tty?protocol=json&tenantId={accountID}
+```
+
+> 握手必须使用 `wss://` scheme。用 `https://` 发起带 `Upgrade: websocket` 的请求会在握手阶段失败（scheme 不匹配被拒），拿不到 101 Switching Protocols。
 
 ### 连接要求
 
@@ -20,6 +22,7 @@ GET {account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/processe
 | `Upgrade` | `websocket` |
 | `Sec-WebSocket-Key` | Base64 编码的随机 16 字节 |
 | `Sec-WebSocket-Version` | `13` |
+| `Authorization` | `ACS3-HMAC-SHA256` 签名（见 `references/auth-signing.md`） |
 
 ## 2. Go 实现
 
@@ -33,7 +36,10 @@ import (
 	"net/http"
 	"sync"
 
+	"sandbox-sidecar/internal/auth"
+
 	"github.com/gorilla/websocket"
+	"go.uber.org/zap"
 )
 
 var upgrader = websocket.Upgrader{
@@ -44,9 +50,26 @@ var upgrader = websocket.Upgrader{
 	},
 }
 
+// signWebSocketHeaders 为 WS 握手生成 ACS3-HMAC-SHA256 签名 header。
+// 与 references/auth-signing.md 的 Signer.Sign 完全一致：GET + 空 body（HashedPayload = SHA256("")），
+// Sign 负责补齐 Authorization / X-Acs-Date / X-Acs-Content-Sha256。
+func signWebSocketHeaders(signer *auth.Signer, targetURL, accountID string) (http.Header, error) {
+	req, err := http.NewRequest(http.MethodGet, targetURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("X-Acs-Parent-Id", accountID)
+	if err := signer.Sign(req, nil); err != nil {
+		return nil, err
+	}
+	return req.Header, nil
+}
+
 // HandleWebSocket 代理 WebSocket TTY 连接
-func HandleWebSocket(w http.ResponseWriter, r *http.Request, targetURL, accountID string, logger *zap.Logger) {
+func HandleWebSocket(w http.ResponseWriter, r *http.Request, signer *auth.Signer, targetURL, accountID string, logger *zap.Logger) {
 	// 1. 验证 tenantId 参数，确保租户隔离
+	// targetURL 会把调用方传入的 tenantId 原样转发给上游，
+	// 因此这里必须拒绝 tenantId != 本地 accountID 的请求。
 	tenantID := r.URL.Query().Get("tenantId")
 	if tenantID == "" || tenantID != accountID {
 		logger.Warn("websocket unauthorized: invalid tenantId",
@@ -64,8 +87,18 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request, targetURL, accountI
 	}
 	defer clientConn.Close()
 
-	// 3. 连接到上游 Sandbox WebSocket 端点
-	serverConn, _, err := websocket.Dial(targetURL, nil)
+	// 3. 连接到上游 Sandbox WebSocket 端点（必须带 ACS3 签名）
+	// targetURL 由调用方构造，已包含 protocol 与 tenantId：
+	//   wss://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/processes/tty?protocol=json&tenantId={accountID}
+	// 上游必须带 Authorization / X-Acs-Date / X-Acs-Content-Sha256 / X-Acs-Parent-Id；
+	// 未签名的 Dial 会被 401 拒绝。
+	headers, err := signWebSocketHeaders(signer, targetURL, accountID)
+	if err != nil {
+		logger.Error("upstream websocket sign failed", zap.Error(err))
+		clientConn.WriteMessage(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseInternalServerErr, "sign failed"))
+		return
+	}
+	serverConn, _, err := websocket.DefaultDialer.Dial(targetURL, headers)
 	if err != nil {
 		logger.Error("upstream websocket connect failed", zap.Error(err))
 		clientConn.WriteMessage(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseInternalServerErr, "connect upstream failed"))
@@ -74,12 +107,24 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request, targetURL, accountI
 	defer serverConn.Close()
 
 	// 4. 双向代理
+	// 关键：任一侧断开后必须关闭对端，否则另一个 goroutine 会永远阻塞在
+	// ReadMessage 上，wg.Wait() 永不返回——连接残留在 Prometheus 计数里，直到进程重启。
+	var once sync.Once
+	shutdown := func() {
+		once.Do(func() {
+			clientConn.Close()
+			serverConn.Close()
+		})
+	}
+	defer shutdown()
+
 	var wg sync.WaitGroup
 	wg.Add(2)
 
 	// 客户端 → 上游
 	go func() {
 		defer wg.Done()
+		defer shutdown()
 		for {
 			msgType, msg, err := clientConn.ReadMessage()
 			if err != nil {
@@ -94,6 +139,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request, targetURL, accountI
 	// 上游 → 客户端
 	go func() {
 		defer wg.Done()
+		defer shutdown()
 		for {
 			msgType, msg, err := serverConn.ReadMessage()
 			if err != nil {
@@ -107,7 +153,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request, targetURL, accountI
 
 	wg.Wait()
 }
-```markdown
+```
 
 ### 2.2 TTY 消息格式（JSON 模式）
 
@@ -127,18 +173,33 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request, targetURL, accountI
 ### 2.3 心跳保活实现
 
 ```go
-// 客户端（业务侧）需要每 30 秒发送 ping
-go func() {
-	ticker := time.NewTicker(30 * time.Second)
-	defer ticker.Stop()
-	for range ticker.C {
-		msg := websocket.FormatCloseMessage(websocket.CloseNormalClosure, "")
-		clientConn.WriteControl(websocket.PingMessage, nil, time.Now().Add(10*time.Second))
-	}
-}()
+// keepalive 双向心跳：Sidecar 每 30s 向下游客户端发 Ping；
+// 同时给上游连接设置读超时（120s），无帧则判定死链并关闭。
+// 注意：gorilla 的 WriteControl 与 ReadMessage 不能并发调用，
+// 因此 ping 必须在独立 goroutine 里、且用 SetWriteDeadline 限时。
+func startKeepalive(clientConn, serverConn *websocket.Conn, done <-chan struct{}) {
+	go func() {
+		ticker := time.NewTicker(30 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ticker.C:
+				_ = clientConn.WriteControl(websocket.PingMessage, nil, time.Now().Add(10*time.Second))
+			case <-done:
+				return
+			}
+		}
+	}()
+	// 上游 90s 无心跳发警告、120s 断开（与 §4 的阈值一致）
+	serverConn.SetReadLimit(1 << 20)
+	_ = serverConn.SetReadDeadline(time.Now().Add(120 * time.Second))
+	serverConn.SetPongHandler(func(string) error {
+		return serverConn.SetReadDeadline(time.Now().Add(120 * time.Second))
+	})
+}
+```
 
-// 服务器 90 秒无心跳发送警告，120 秒超时关闭
-```markdown
+> 上游 90s 的“警告”由 `timeoutWarning` 消息下发（见 §2.2 消息表），不是独立定时器；Sidecar 只需在转发时原样透传该帧。
 
 ## 3. Python 实现
 
@@ -147,106 +208,92 @@ go func() {
 ```python
 import asyncio
 import websockets
+from fastapi import WebSocket, WebSocketDisconnect
 
-async def proxy_websocket(client_websocket, target_url, headers):
-    """代理 WebSocket TTY 连接"""
-    # 连接上游
-    async with websockets.connect(target_url, extra_headers=headers) as server_websocket:
-        # 双向代理
-        async def client_to_server():
+
+async def proxy_websocket(client_ws: WebSocket, target_url: str, headers: dict) -> None:
+    """代理 WebSocket TTY 连接。websockets>=12 用 additional_headers（extra_headers 已废弃）。"""
+    async with websockets.connect(target_url, additional_headers=headers) as upstream:
+        async def client_to_upstream() -> None:
             try:
-                async for message in client_websocket:
-                    await server_websocket.send(message)
+                while True:
+                    await upstream.send(await client_ws.receive_text())
+            except WebSocketDisconnect:
+                return
             except websockets.ConnectionClosed:
-                pass
+                return
 
-        async def server_to_client():
+        async def upstream_to_client() -> None:
             try:
-                async for message in server_websocket:
-                    await client_websocket.send(message)
+                async for message in upstream:
+                    await client_ws.send_text(message)
             except websockets.ConnectionClosed:
-                pass
+                return
 
-        await asyncio.gather(
-            client_to_server(),
-            server_to_client(),
-        )
+        await asyncio.gather(client_to_upstream(), upstream_to_client())
 
-# FastAPI WebSocket 端点
-from fastapi import WebSocket
 
 @app.websocket("/ws/tty/{sandbox_id}")
-async def tty_websocket(websocket: WebSocket, sandbox_id: str):
+async def tty_websocket(websocket: WebSocket, sandbox_id: str) -> None:
     await websocket.accept()
-    
-    target = f"wss://{settings.data_endpoint}/sandboxes/{sandbox_id}/processes/tty?protocol=json&tenantId={settings.account_id}"
-    
-    # 注意：websockets.connect 与 FastAPI WebSocket 不完全兼容
-    # 方案：使用 httpx WS 支持或裸 TCP + WebSocket 帧处理
-    await proxy_websocket(websocket, target, {"X-Acs-Parent-Id": settings.account_id})
-```markdown
+
+    target = (
+        f"wss://{settings.data_endpoint}/sandboxes/{sandbox_id}/processes/tty"
+        f"?protocol=json&tenantId={settings.account_id}"
+    )
+    # 握手头必须带 ACS3 签名：Authorization / X-Acs-Date / X-Acs-Content-Sha256 / X-Acs-Parent-Id。
+    # 用 python-implementation.md 的 AgentRunSigner.sign 生成，未签名的握手会被 401 拒绝。
+    headers = signer.sign("GET", f"/sandboxes/{sandbox_id}/processes/tty",
+                          "protocol=json", b"", settings.data_endpoint)
+    await proxy_websocket(websocket, target, headers)
+```
+
+> **版本约束**：`websockets.connect(..., additional_headers=...)` 需要 `websockets>=12`（本 skill requirements.txt 已钉 `12.0`）。Starlette 的 `WebSocket` 没有异步迭代器，必须用 `receive_text()` 循环——写成 `async for message in websocket` 会在运行时报 `TypeError`。
 
 ### 3.2 FastAPI + httpx-ws 完整实现
 
 ```python
-# 使用 httpx-ws 库实现完整的 WebSocket 代理
-# 安装: pip install httpx-ws
+# 备选方案：httpx-ws（pip install httpx-ws）。当上游需要 httpx 的代理/超时配置时使用。
 from fastapi import WebSocket, WebSocketDisconnect
+import asyncio
 import httpx
 from httpx_ws import aconnect_ws, WebSocketDisconnect as HttpxWsDisconnect
-import asyncio
+
 
 @app.websocket("/ws/tty/{sandbox_id}")
-async def tty_ws(websocket: WebSocket, sandbox_id: str):
+async def tty_ws(websocket: WebSocket, sandbox_id: str) -> None:
     await websocket.accept()
-    
+
     target = f"wss://{settings.data_endpoint}/sandboxes/{sandbox_id}/processes/tty"
-    params = {
-        "protocol": "json",
-        "tenantId": settings.account_id
-    }
-    headers = {
-        "X-Acs-Parent-Id": settings.account_id,
-        "Content-Type": "application/json"
-    }
-    
-    try:
-        async with aconnect_ws(
-            target,
-            httpx.AsyncClient(),
-            params=params,
-            additional_headers=headers
-        ) as upstream_ws:
-            async def forward_client():
-                """客户端 -> 上游"""
-                try:
-                    while True:
-                        data = await websocket.receive_text()
-                        await upstream_ws.send_text(data)
-                except WebSocketDisconnect:
-                    pass
+    params = {"protocol": "json", "tenantId": settings.account_id}
+    # 与 §3.1 一致：握手头必须由 signer 生成的 ACS3 签名组成，不能只带 X-Acs-Parent-Id
+    headers = signer.sign("GET", f"/sandboxes/{sandbox_id}/processes/tty",
+                          "protocol=json", b"", settings.data_endpoint)
 
-            async def forward_upstream():
-                """上游 -> 客户端"""
-                try:
-                    while True:
-                        data = await upstream_ws.receive_text()
-                        await websocket.send_text(data)
-                except HttpxWsDisconnect:
-                    pass
-
-            # 并发运行两个方向的数据转发
-            await asyncio.gather(
-                forward_client(),
-                forward_upstream(),
-            )
-    except Exception as e:
-        # 清理连接
+    async with httpx.AsyncClient(timeout=httpx.Timeout(30.0)) as http_client:
         try:
+            async with aconnect_ws(
+                target, http_client, params=params, additional_headers=headers
+            ) as upstream_ws:
+                async def forward_client() -> None:
+                    try:
+                        while True:
+                            await upstream_ws.send_text(await websocket.receive_text())
+                    except (WebSocketDisconnect, HttpxWsDisconnect):
+                        return
+
+                async def forward_upstream() -> None:
+                    try:
+                        while True:
+                            await websocket.send_text(await upstream_ws.receive_text())
+                    except (WebSocketDisconnect, HttpxWsDisconnect):
+                        return
+
+                await asyncio.gather(forward_client(), forward_upstream())
+        except Exception as exc:  # 上游握手失败等：记录后关闭客户端连接
+            logger.error("tty proxy failed", error=str(exc))
             await websocket.close()
-        except:
-            pass
-```markdown
+```
 
 ## 4. 心跳保活机制
 
@@ -264,7 +311,7 @@ async def tty_ws(websocket: WebSocket, sandbox_id: str):
 # 即使 WebSocket 断开，屏幕会话仍存活
 screen -S sandbox-session
 # 重连后: screen -r sandbox-session
-```markdown
+```
 
 ## 5. 文本模式 vs JSON 模式
 
@@ -277,7 +324,7 @@ screen -S sandbox-session
 
 ## 6. 安全注意事项
 
-1. **WebSocket 连接不经过签名**：WS 握手使用 `Sec-WebSocket-Key` 而非 ACS3 签名
-2. **tenantId 参数替代签名**：通过 `tenantId={accountID}` 进行租户识别
+1. **WebSocket 握手同样需要 ACS3 签名**：`Sec-WebSocket-Key` 只服务握手本身，请求头仍必须带 `Authorization` / `X-Acs-Date` / `X-Acs-Content-Sha256` / `X-Acs-Parent-Id`；未签名的 `Dial` 会被 401 拒绝
+2. **tenantId 是签名之外的租户隔离校验**：除签名外还必须校验 `tenantId={accountID}` 与本地账号一致，它不能替代签名
 3. **敏感命令过滤**：如需限制，可在 Sidecar 中拦截 `input` 消息并过滤危险命令
 4. **连接限制**：每个 Sandbox 的 TTY 连接数应有限制，防止资源耗尽

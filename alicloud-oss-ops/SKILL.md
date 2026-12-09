@@ -16,7 +16,7 @@ description: >-
   EBS disks, or CDN-only delivery (without OSS origin).
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), `ossutil` (recommended for data plane), valid API
   credentials, network access to Alibaba Cloud endpoints.
 metadata:

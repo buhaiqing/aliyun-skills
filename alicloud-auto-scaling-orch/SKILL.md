@@ -10,9 +10,10 @@ description: >-
   （使用 alicloud-aiops-cruise），NOT for 单个资源的手动变配。
 license: MIT
 compatibility: >-
-  aliyun CLI (Go binary) + Python 3.10+ for orchestration scripts, valid API
-  credentials, network access to Alibaba Cloud endpoints. Requires downstream
-  skills (ess-ops, cms-ops, slb-ops, ecs-ops) to be available in the skill farm.
+  aliyun CLI (`aliyun` >= 3.3.23, Go binary) + Python 3.10+ for orchestration
+  scripts, valid API credentials, network access to Alibaba Cloud endpoints.
+  Requires downstream skills (ess-ops, cms-ops, slb-ops, ecs-ops) to be available
+  in the skill farm.
 metadata:
   author: alicloud
   version: "1.0.0"

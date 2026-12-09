@@ -14,7 +14,7 @@ description: >-
   Redis on ECS, or billing/RAM-only tasks.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
   endpoints.
 metadata:
@@ -249,7 +249,7 @@ aliyun r-kvstore create-instance \
   --ChargeType "{{user.charge_type|PostPaid}}" \
   --Password "{{user.password}}" \
   --Token "{{user.token}}"
-```markdown
+```
 
 > **Note:** Output is JSON by default. Parse `InstanceId` from response.
 
@@ -264,7 +264,7 @@ aliyun r-kvstore create-instance \
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 3. On success, report `{{output.instance_id}}`, connection domain, and key fields.
 4. On terminal failure, go to **Failure Recovery**.
@@ -298,7 +298,7 @@ aliyun r-kvstore describe-instances \
 # Extract specific fields with JMESPath
 aliyun r-kvstore describe-instances --RegionId "{{user.region}}" \
   --output cols=InstanceId,InstanceStatus,InstanceClass,EngineVersion rows=Instances.KVStoreInstance[].{InstanceId,InstanceStatus,InstanceClass,EngineVersion}
-```markdown
+```
 
 #### Execution — JIT Go SDK
 
@@ -337,7 +337,7 @@ aliyun r-kvstore describe-instances --RegionId "{{user.region}}" \
 ```bash
 aliyun r-kvstore describe-instance-attribute \
   --InstanceId "{{user.instance_id}}"
-```markdown
+```
 
 #### Execution — JIT Go SDK
 
@@ -371,7 +371,7 @@ aliyun r-kvstore describe-instance-attribute \
 
 ```bash
 aliyun r-kvstore restart-instance --InstanceId "{{user.instance_id}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -383,7 +383,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -401,7 +401,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 
 ```bash
 aliyun r-kvstore delete-instance --InstanceId "{{user.instance_id}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -414,7 +414,7 @@ Poll **DescribeInstances** until instance is absent (returns empty list or
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -433,7 +433,7 @@ aliyun r-kvstore modify-instance-spec \
   --InstanceId "{{user.instance_id}}" \
   --InstanceClass "{{user.instance_class}}" \
   --OrderType "UPGRADE"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -445,7 +445,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -456,7 +456,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 ```bash
 aliyun r-kvstore describe-accounts \
   --InstanceId "{{user.instance_id}}"
-```markdown
+```
 
 #### Execution — JIT Go SDK
 
@@ -488,7 +488,7 @@ aliyun r-kvstore create-account \
   --AccountName "{{user.account_name}}" \
   --AccountPassword "{{user.account_password}}" \
   --AccountType "{{user.account_type|Normal}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -500,7 +500,7 @@ Poll until account status is `Available`:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -517,7 +517,7 @@ Poll until account status is `Available`:
 aliyun r-kvstore delete-account \
   --InstanceId "{{user.instance_id}}" \
   --AccountName "{{user.account_name}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -529,7 +529,7 @@ Poll **DescribeAccounts** until account is absent:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -547,7 +547,7 @@ aliyun r-kvstore reset-account-password \
   --InstanceId "{{user.instance_id}}" \
   --AccountName "{{user.account_name}}" \
   --AccountPassword "{{user.new_password}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -559,7 +559,7 @@ Verify account status returns to `Available`:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -578,7 +578,7 @@ aliyun r-kvstore describe-backups \
 aliyun r-kvstore describe-backups \
   --InstanceId "{{user.instance_id}}" \
   --output cols=BackupId,BackupStatus,BackupType,BackupStartTime rows=Backups.Backup[].{BackupId,BackupStatus,BackupType,BackupStartTime}
-```markdown
+```
 
 #### Execution — JIT Go SDK
 
@@ -610,7 +610,7 @@ aliyun r-kvstore describe-backups \
 ```bash
 aliyun r-kvstore create-backup \
   --InstanceId "{{user.instance_id}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -622,7 +622,7 @@ Poll **DescribeBackups** until backup status is `Success`:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -639,7 +639,7 @@ Poll **DescribeBackups** until backup status is `Success`:
 aliyun r-kvstore restore-instance \
   --InstanceId "{{user.instance_id}}" \
   --BackupId "{{user.backup_id}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -651,7 +651,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -662,7 +662,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 ```bash
 aliyun r-kvstore describe-security-ips \
   --InstanceId "{{user.instance_id}}"
-```markdown
+```
 
 #### Execution — JIT Go SDK
 
@@ -691,7 +691,7 @@ aliyun r-kvstore modify-security-ips \
   --InstanceId "{{user.instance_id}}" \
   --SecurityIps "{{user.security_ips}}" \
   --SecurityIpGroupName "{{user.security_ip_group_name|default}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -705,7 +705,7 @@ Verify whitelist updated via DescribeSecurityIps:
 aliyun r-kvstore describe-security-ips \
   --InstanceId "{{user.instance_id}}" \
   --output cols=SecurityIpList rows=SecurityIpGroups.SecurityIpGroup[?SecurityIpGroupName=='{{user.security_ip_group_name|default}}'].SecurityIpList
-```markdown
+```
 
 ---
 
@@ -716,7 +716,7 @@ aliyun r-kvstore describe-security-ips \
 ```bash
 aliyun r-kvstore describe-parameters \
   --InstanceId "{{user.instance_id}}"
-```markdown
+```
 
 #### Execution — JIT Go SDK
 
@@ -748,7 +748,7 @@ aliyun r-kvstore modify-parameter \
   --InstanceId "{{user.instance_id}}" \
   --ParameterName "{{user.parameter_name}}" \
   --ParameterValue "{{user.parameter_value}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -762,7 +762,7 @@ Verify parameter updated via DescribeParameters:
 aliyun r-kvstore describe-parameters \
   --InstanceId "{{user.instance_id}}" \
   --output cols=ParameterName,ParameterValue rows=RunningParameters.Parameter[?ParameterName=='{{user.parameter_name}}'].{ParameterName,ParameterValue}
-```markdown
+```
 
 ---
 
@@ -775,7 +775,7 @@ aliyun r-kvstore describe-slow-logs \
   --InstanceId "{{user.instance_id}}" \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}"
-```markdown
+```
 
 #### Execution — JIT Go SDK
 
@@ -803,7 +803,7 @@ aliyun r-kvstore describe-history-monitor-values \
   --MonitorKeys "{{user.monitor_keys}}" \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}"
-```markdown
+```
 
 #### Execution — JIT Go SDK
 
@@ -831,7 +831,7 @@ aliyun r-kvstore modify-instance-maintain-time \
   --InstanceId "{{user.instance_id}}" \
   --MaintainStartTime "{{user.maintain_start_time}}" \
   --MaintainEndTime "{{user.maintain_end_time}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -846,7 +846,7 @@ aliyun r-kvstore describe-instances \
   --RegionId "{{user.region}}" \
   --InstanceId "{{user.instance_id}}" \
   --output cols=MaintainStartTime,MaintainEndTime rows=Instances.KVStoreInstance[0].{MaintainStartTime,MaintainEndTime}
-```markdown
+```
 
 ---
 
@@ -863,7 +863,7 @@ aliyun r-kvstore describe-instances \
 aliyun r-kvstore modify-instance-ssl \
   --InstanceId "{{user.instance_id}}" \
   --SSLEnabled "{{user.ssl_enabled|Enable}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -875,7 +875,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -892,7 +892,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 aliyun r-kvstore modify-intranet-bandwidth \
   --InstanceId "{{user.instance_id}}" \
   --Bandwidth "{{user.bandwidth}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -906,7 +906,7 @@ Verify bandwidth updated via DescribeIntranetAttribute:
 aliyun r-kvstore describe-intranet-attribute \
   --InstanceId "{{user.instance_id}}" \
   --output cols=Bandwidth rows=Bandwidth
-```markdown
+```
 
 ---
 
@@ -924,7 +924,7 @@ aliyun r-kvstore describe-intranet-attribute \
 aliyun r-kvstore migrate-to-other-zone \
   --InstanceId "{{user.instance_id}}" \
   --ZoneId "{{user.zone_id}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -936,7 +936,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -953,7 +953,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 ```bash
 aliyun r-kvstore upgrade-minor-version \
   --InstanceId "{{user.instance_id}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -965,7 +965,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -982,7 +982,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 ```bash
 aliyun r-kvstore flush-instance \
   --InstanceId "{{user.instance_id}}"
-```text
+```
 
 #### Execution — JIT Go SDK
 
@@ -994,7 +994,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)
-```markdown
+```
 
 ---
 
@@ -1008,7 +1008,7 @@ Poll until `InstanceStatus` returns to `Normal`:
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | Instance | `./scripts/redis-harness-wrapper.sh describe-instances --InstanceId {{user.instance_id}}` | Redis/Tair，`InstanceStatus==Normal` | HALT |
-| CLI & wrapper | `aliyun version`；`test -x ../alicloud-das-ops/scripts/das-harness-wrapper.sh` | CLI ≥3.x；wrapper 可执行 | 否则退回原生 `aliyun das` |
+| CLI & wrapper | `aliyun version`（>= 3.3.23）；`test -x ../alicloud-das-ops/scripts/das-harness-wrapper.sh` | CLI ≥3.x；wrapper 可执行 | 否则退回原生 `aliyun das` |
 | DAS registration | `../alicloud-das-ops/scripts/das-harness-wrapper.sh GetInstanceInspections --InstanceId {{user.instance_id}}` | 已注册（不报 `NotFound`） | 先 `AddHDMInstance`（告知轻微开销） |
 | Minor version | `DescribeEngineVersion` / `DescribeInstanceAttribute` | 最新小版本（Top 接口硬性要求） | 建议 `UpgradeMinorVersion`，需用户确认 |
 | RAM | `hdm:DescribeHotBigKeys` / `hdm:DescribeTopBigKeys` / `hdm:CreateCacheAnalysisJob` / `hdm:DescribeCacheAnalysisJob` | 已授权 | Delegate to `alicloud-ram-ops` |
@@ -1217,7 +1217,7 @@ Based on real-world execution failures, this enhanced check addresses:
 
 ### Execution
 
-```bash
+```
 # Run enhanced pre-flight check
 bash scripts/preflight-check.sh
 
@@ -1250,7 +1250,7 @@ The script automatically:
 
 ### Output Example
 
-```text
+```
 === Enhanced Pre-flight Check for Redis/Tair Operations ===
 
 [1] Environment Detection
@@ -1258,7 +1258,7 @@ The script automatically:
 [i] Operating System: Darwin (arm64)
 
 [2] Alibaba Cloud CLI Installation
-[✓] Alibaba Cloud CLI installed: 3.0.167
+[✓] Alibaba Cloud CLI installed: 3.3.23
 
 [3] CLI Plugin Installation Check
 [✗] Redis/Tair plugin (aliyun-cli-r-kvstore) not installed
@@ -1288,7 +1288,7 @@ Recommended Execution Path: SDK Fallback (due to plugin permission issue)
 
 **Every operation MUST start with:**
 
-```bash
+```
 # Step 1: Run pre-flight check
 bash scripts/preflight-check.sh
 PREFLIGHT_STATUS=$?
@@ -1313,7 +1313,7 @@ fi
 
    ```bash
    /bin/bash -c "$(curl -fsSL https://aliyuncli.alicdn.com/install.sh)"
-```text
+```
 
 2. **Bootstrap Go runtime** (for JIT SDK fallback):
 
@@ -1342,7 +1342,7 @@ fi
    export ALIBABA_CLOUD_ACCESS_KEY_ID="{{env.ALIBABA_CLOUD_ACCESS_KEY_ID}}"
    export ALIBABA_CLOUD_ACCESS_KEY_SECRET="{{env.ALIBABA_CLOUD_ACCESS_KEY_SECRET}}"
    export ALIBABA_CLOUD_REGION_ID="{{env.ALIBABA_CLOUD_REGION_ID}}"
-```text
+```
 
    > **IMPORTANT:** When outputting the above commands to console or logs, the agent MUST replace `{{env.ALIBABA_CLOUD_ACCESS_KEY_SECRET}}` with the masking format `****` instead of the actual secret value (i.e., display as `export ALIBABA_CLOUD_ACCESS_KEY_SECRET="****"`). Never resolve `{{env.ALIBABA_CLOUD_ACCESS_KEY_SECRET}}` to its actual value in any visible output.
 
@@ -1358,14 +1358,14 @@ fi
    
    # Pre-flight check will auto-load .env file
    bash scripts/preflight-check.sh
-```text
+   ```
 
 4. **Verify Configuration** (via pre-flight check):
 
    ```bash
    # Use enhanced pre-flight check instead of manual verification
    bash scripts/preflight-check.sh
-```bash
+   ```
 
 > **Note:** The `--waiter` flag is supported by the `aliyun` CLI. See [CLI Usage](references/cli-usage.md) for details.
 
@@ -1478,7 +1478,7 @@ primary, Go SDK fallback). The trace MUST record which path was used:
     ...
   }
 }
-```markdown
+```
 
 Path selection rules (inherited from `prompt-templates.md` §1):
 

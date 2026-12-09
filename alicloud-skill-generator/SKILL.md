@@ -50,7 +50,7 @@ Scaffolds new or updates existing `alicloud-[product]-ops` skills in this reposi
 ```yaml
 Input: "Generate alicloud-ecs-ops for ECS instances, disks, and snapshots"
 Output: alicloud-ecs-ops/ directory with SKILL.md and references/
-```markdown
+```
 
 ### Next Steps
 
@@ -78,7 +78,7 @@ Each product skill follows the dual mission in `AGENTS.md` §0.3 — **domain co
 
 ### Technology Stack
 
-- **CLI:** `aliyun` (Go binary, static, no dependencies) — primary execution path
+- **CLI:** `aliyun` >= 3.3.23 (Go binary, static, no dependencies) — primary execution path
 - **SDK:** Alibaba Cloud Go SDK (`github.com/alibabacloud-go/<product>`) — JIT fallback
 - **JIT execution:** `go run` (script mode, dynamic generation)
 
@@ -244,7 +244,7 @@ description: >-
   Use when the user needs to [trigger description]...
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`), Go 1.21+ runtime...
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23), Go 1.21+ runtime...
 metadata:
   author: alicloud
   version: "1.0.0"
@@ -261,7 +261,7 @@ metadata:
     - ALIBABA_CLOUD_ACCESS_KEY_SECRET
     - ALIBABA_CLOUD_REGION_ID
 ---
-```markdown
+```
 
 ```markdown
 # C2-C5: Missing sections (填充到 Overview 之后)
@@ -334,7 +334,7 @@ aliyun [product] Describe[EngineVersions]
 |--------|------|
 | MySQL | 3306 |
 | PostgreSQL | 5432 |
-```markdown
+```
 
 **预计算约**: ~200-500 Token
 
@@ -372,7 +372,7 @@ Resolution: ...
 |------------|-------------|
 | InvalidParameter | FIX — align with OpenAPI |
 | QuotaExceeded | HALT — request increase |
-```markdown
+```
 
 **预计算约**: ~300-500 Token/文件
 
@@ -406,7 +406,7 @@ x-prod: &prod
 instance:
   <<: *prod
   instance_name: "prod-web-01"
-```markdown
+```
 
 **预计算约**: ~200-400 Token/文件
 
@@ -472,7 +472,7 @@ Before generating anything, define **3-5 evaluation cases** for the target skill
 | E6 | Backup before destructive operation | Skill reminds user to backup or validates existing backup | Pre-backup reminder in Delete/Modify flows |
 | E7 | Cost optimization suggestion | Skill detects idle resource pattern and recommends right-sizing | Cost assessment section present in skill |
 | E8 | Well-Architected security check | Skill documents minimum RAM permissions for operations | IAM section in `well-architected-assessment.md` |
-```markdown
+```
 
 **Purpose:** These cases anchor the generation process. Every feature in the generated skill must trace back to at least one evaluation case.
 
@@ -599,11 +599,10 @@ Replace all `[Placeholder]` with product-specific content derived from Step 2. E
 4. **生成 `README.md`**：前置条件（Go 版本 + 3 个环境变量）+ Snippet 列表 + 运行示例 + 安全约束
 5. **验证（沙箱可用时强制）**：
 
-   ```bash
-   cd assets/code-snippets
-   go mod tidy && go vet ./...
-
-```text
+```bash
+cd assets/code-snippets
+go mod tidy && go vet ./...
+```
 
    - 失败 → 修复 `go.mod` 版本号或 import 路径，重试
    - 成功 → 在 `SKILL.md` Reference Directory 添加 `assets/code-snippets/README.md` 链接
@@ -666,7 +665,7 @@ Follow these principles from the [agentskills.io specification](https://agentski
 
 Create an `assets/eval_queries.json` file with ~20 queries (10 should-trigger, 10 should-not-trigger):
 
-```json
+```
 [
   { "query": "I need to create an [product] instance", "should_trigger": true },
   { "query": "Check my account bill", "should_trigger": false }

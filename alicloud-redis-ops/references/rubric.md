@@ -126,7 +126,7 @@ expressions below (case-insensitive):
 | `DescribeParameter` / `DescribeParameterTemplates` / `DescribeParameters` | Read-only: returns parameter list with current values. No state mutation. Used as prerequisite for `ModifyParameter`. |
 | `DescribeDBInstanceNetInfo` | Read-only: returns network info. No state mutation. |
 | `DescribeAvailableResource` | Read-only: returns available resource/zone info. No state mutation. Used for capacity planning. |
-| `Analyze Big Keys` (DAS CLI via `das-harness-wrapper.sh`: `DescribeHotBigKeys` / `DescribeTopBigKeys` / `CreateCacheAnalysisJob` + `DescribeCacheAnalysisJob`) | Read-only analysis (the job is a transient analysis task, not a data mutation). Safety gate N/A; requires CLI ≥3.x with CamelCase API names, wrapper routing (§2.4), instance `Normal`, DAS registration, and correct time window (≤ 3h, within 4 days). |
+| `Analyze Big Keys` (DAS CLI via `das-harness-wrapper.sh`: `DescribeHotBigKeys` / `DescribeTopBigKeys` / `CreateCacheAnalysisJob` + `DescribeCacheAnalysisJob`) | Read-only analysis (the job is a transient analysis task, not a data mutation). Safety gate N/A; requires CLI ≥3.3.23 with CamelCase API names, wrapper routing (§2.4), instance `Normal`, DAS registration, and correct time window (≤ 3h, within 4 days). |
 | `Analyze Hot Keys` (DAS CLI via `das-harness-wrapper.sh`: `DescribeHotBigKeys` / `DescribeTopHotKeys` / `DescribeHotKeys`) | Read-only analysis. Safety gate N/A; wrapper routing applies. If using the redis-cli fallback, `--hotkeys` is `READ-ONLY` but changing `maxmemory-policy` to LFU is `CONFIG-MUTATION` and requires explicit confirmation — prefer DAS CLI instead. |
 
 ### 1.3 Idempotency

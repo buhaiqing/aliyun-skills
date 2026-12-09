@@ -1,12 +1,60 @@
-[
-  { "query": "Create a PolarDB PostgreSQL cluster", "should_trigger": true },
-  { "query": "给我 PolarDB PG 集群添加节点", "should_trigger": true },
-  { "query": "PolarDB PostgreSQL 巡检", "should_trigger": true },
-  { "query": "Describe PolarDB PG cluster attributes", "should_trigger": true },
-  { "query": "Backup my PolarDB PostgreSQL cluster", "should_trigger": true },
-  { "query": "PolarDB PG 创建数据库", "should_trigger": true },
-  { "query": "Create an RDS PostgreSQL instance", "should_trigger": false },
-  { "query": "My PolarDB MySQL is slow", "should_trigger": false },
-  { "query": "Configure ECS security group", "should_trigger": false },
-  { "query": "Redis cache setup", "should_trigger": false }
-]
+{
+  "queries": [
+    {
+      "query": "Create a PolarDB PostgreSQL cluster",
+      "expected_skill": "alicloud-polar-postgresql-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "给我 PolarDB PG 集群添加节点",
+      "expected_skill": "alicloud-polar-postgresql-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "PolarDB PostgreSQL 巡检",
+      "expected_skill": "alicloud-polar-postgresql-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Describe PolarDB PG cluster attributes",
+      "expected_skill": "alicloud-polar-postgresql-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Backup my PolarDB PostgreSQL cluster",
+      "expected_skill": "alicloud-polar-postgresql-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "PolarDB PG 创建数据库",
+      "expected_skill": "alicloud-polar-postgresql-ops",
+      "priority": "P1"
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create an RDS PostgreSQL instance",
+      "expected_skill": "alicloud-rds-ops",
+      "rationale": "Owned by alicloud-rds-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "My PolarDB MySQL is slow",
+      "expected_skill": "alicloud-polar-mysql-ops",
+      "rationale": "Owned by alicloud-polar-mysql-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Configure ECS security group",
+      "expected_skill": "alicloud-vpc-ops",
+      "rationale": "Owned by alicloud-vpc-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Redis cache setup",
+      "expected_skill": "alicloud-redis-ops",
+      "rationale": "Owned by alicloud-redis-ops",
+      "priority": "P1"
+    }
+  ]
+}

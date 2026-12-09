@@ -260,7 +260,7 @@ tail -f "${SKILLS_DIR}/.runtime/logs/alicloud-cms-ops/cms-skillopt-$(date +%Y%m%
 |---|---|---|
 | `bash` >= 4.x | Yes | Associative arrays, `[[ ]]` |
 | `jq` | Yes | JSON parse/validation |
-| `aliyun` CLI >= 3.3.15 | Yes | Cloud API calls |
+| `aliyun` CLI >= 3.3.23 | Yes | Cloud API calls |
 | `awk` | Yes | Float comparison in optimization |
 
 ---

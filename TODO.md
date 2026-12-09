@@ -7,6 +7,7 @@
 - ✅ Add Alibaba Cloud DNS (云解析DNS) operations skill: `alicloud-dns-ops` v1.0.0 (dual-path CLI + SDK, SkillOpt, GCL recommended)
 - ✅ Add Alibaba Cloud SSL Certificate (SSL证书) operations skill: `alicloud-cert-ops` v1.0.0
 - ✅ Add Alibaba Cloud Cloud Config (配置审计) operations skill: `alicloud-config-ops` v1.0.0 (CLI 2019-01-08 + SDK 2020-09-07 documented, Runtime Harness wrappers, GCL required)
+- ✅ Repair `alicloud-sandbox-dev` (2026-12-09): un-corrupt 155 tagged closing fences across 12 files (they made every code block swallow the rest of the doc); Go 1.22 `ServeMux` routing/`PathValue`/`/contexts/execute` mapping; `CredentialManager` wired into `Signer` (STS token signing + `req.URL.Host` instead of empty `req.Host`); single global `http.Client` + stdlib rate limiter; WebSocket upstream signed dial + deadlock-free pump + heartbeat; `PauseSandbox`/`ResumeSandbox` corrected to official `PUT` + `PAUSED` state (was `POST` + `HIBERNATED`, verified against help.aliyun.com); FC `timeout` 600→21600; dead 9090 metrics port removed; `stringData` + NetworkPolicy egress CIDRs; Python `utcnow`/`pyyaml`/undefined `host`/STS; README read-only smoke examples; `references/troubleshooting.md`; `assets/eval_queries.json`. New gates: `scripts/audit-fence-parity.py`, `scripts/fix-fence-closers.py`
 
 ## SkillOpt Integration (Self-Repair Framework)
 

@@ -1,152 +1,195 @@
-[
-  {
-    "query": "How do I use Bailian to deploy a model?",
-    "should_trigger": true,
-    "category": "model_deployment"
-  },
-  {
-    "query": "Create an AI agent with 百炼",
-    "should_trigger": true,
-    "category": "agent_creation"
-  },
-  {
-    "query": "Set up a knowledge base for RAG",
-    "should_trigger": true,
-    "category": "knowledge_base"
-  },
-  {
-    "query": "Get model info for qwen-turbo including context window and pricing",
-    "should_trigger": true,
-    "category": "model_info"
-  },
-  {
-    "query": "What's the max tokens for qwen-max?",
-    "should_trigger": true,
-    "category": "model_info"
-  },
-  {
-    "query": "How to create a Prompt template in Bailian?",
-    "should_trigger": true,
-    "category": "prompt_engineering"
-  },
-  {
-    "query": "Fine-tune a custom model on my data",
-    "should_trigger": true,
-    "category": "fine_tuning"
-  },
-  {
-    "query": "Invoke qwen-plus API with streaming",
-    "should_trigger": true,
-    "category": "model_inference"
-  },
-  {
-    "query": "Build a chatbot using 百炼大模型",
-    "should_trigger": true,
-    "category": "agent_creation"
-  },
-  {
-    "query": "Upload documents to knowledge base for semantic search",
-    "should_trigger": true,
-    "category": "knowledge_base"
-  },
-  {
-    "query": "Check my Alibaba Cloud bill",
-    "should_trigger": false,
-    "category": "billing"
-  },
-  {
-    "query": "Set up RAM permissions",
-    "should_trigger": false,
-    "category": "iam"
-  },
-  {
-    "query": "Create an ECS instance",
-    "should_trigger": false,
-    "category": "ecs"
-  },
-  {
-    "query": "Deploy a Kubernetes cluster",
-    "should_trigger": false,
-    "category": "ack"
-  },
-  {
-    "query": "How to use PAI platform for machine learning",
-    "should_trigger": false,
-    "category": "pai"
-  },
-  {
-    "query": "Check RDS MySQL performance",
-    "should_trigger": false,
-    "category": "rds"
-  },
-  {
-    "query": "Configure SLB load balancer",
-    "should_trigger": false,
-    "category": "slb"
-  },
-  {
-    "query": "Set up OSS bucket",
-    "should_trigger": false,
-    "category": "oss"
-  },
-  {
-    "query": "Create a VPC network",
-    "should_trigger": false,
-    "category": "vpc"
-  },
-  {
-    "query": "AI model deployment on Alibaba Cloud",
-    "should_trigger": true,
-    "category": "model_deployment"
-  },
-  {
-    "query": "智能客服机器人怎么搭建",
-    "should_trigger": true,
-    "category": "agent_creation"
-  },
-  {
-    "query": "百炼知识库如何上传文档",
-    "should_trigger": true,
-    "category": "knowledge_base"
-  },
-  {
-    "query": "调用大模型API",
-    "should_trigger": true,
-    "category": "model_inference"
-  },
-  {
-    "query": "Prompt engineering best practices",
-    "should_trigger": true,
-    "category": "prompt_engineering"
-  },
-  {
-    "query": "模型版本和定价查询",
-    "should_trigger": true,
-    "category": "model_info"
-  },
-  {
-    "query": "Retrieve context from KB for RAG application",
-    "should_trigger": true,
-    "category": "knowledge_base"
-  },
-  {
-    "query": "多轮对话Agent怎么实现",
-    "should_trigger": true,
-    "category": "agent_creation"
-  },
-  {
-    "query": "List all available models and their specifications",
-    "should_trigger": true,
-    "category": "model_info"
-  },
-  {
-    "query": "What is the context window size of text-embedding-v2?",
-    "should_trigger": true,
-    "category": "model_info"
-  },
-  {
-    "query": "Help me troubleshoot my Redis instance",
-    "should_trigger": false,
-    "category": "redis"
-  }
-]
+{
+  "queries": [
+    {
+      "query": "How do I use Bailian to deploy a model?",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P0",
+      "category": "model_deployment"
+    },
+    {
+      "query": "Create an AI agent with 百炼",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P0",
+      "category": "agent_creation"
+    },
+    {
+      "query": "Set up a knowledge base for RAG",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "knowledge_base"
+    },
+    {
+      "query": "Get model info for qwen-turbo including context window and pricing",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "model_info"
+    },
+    {
+      "query": "What's the max tokens for qwen-max?",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "model_info"
+    },
+    {
+      "query": "How to create a Prompt template in Bailian?",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "prompt_engineering"
+    },
+    {
+      "query": "Fine-tune a custom model on my data",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "fine_tuning"
+    },
+    {
+      "query": "Invoke qwen-plus API with streaming",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "model_inference"
+    },
+    {
+      "query": "Build a chatbot using 百炼大模型",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "agent_creation"
+    },
+    {
+      "query": "Upload documents to knowledge base for semantic search",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "knowledge_base"
+    },
+    {
+      "query": "AI model deployment on Alibaba Cloud",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "model_deployment"
+    },
+    {
+      "query": "智能客服机器人怎么搭建",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "agent_creation"
+    },
+    {
+      "query": "百炼知识库如何上传文档",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "knowledge_base"
+    },
+    {
+      "query": "调用大模型API",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "model_inference"
+    },
+    {
+      "query": "Prompt engineering best practices",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "prompt_engineering"
+    },
+    {
+      "query": "模型版本和定价查询",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "model_info"
+    },
+    {
+      "query": "Retrieve context from KB for RAG application",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "knowledge_base"
+    },
+    {
+      "query": "多轮对话Agent怎么实现",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "agent_creation"
+    },
+    {
+      "query": "List all available models and their specifications",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "model_info"
+    },
+    {
+      "query": "What is the context window size of text-embedding-v2?",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "model_info"
+    },
+    {
+      "query": "How to use PAI platform for machine learning",
+      "expected_skill": "alicloud-bailian-ops",
+      "priority": "P1",
+      "category": "pai"
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "Check my Alibaba Cloud bill",
+      "expected_skill": "alicloud-billing-ops",
+      "rationale": "Owned by alicloud-billing-ops",
+      "priority": "P1",
+      "category": "billing"
+    },
+    {
+      "query": "Set up RAM permissions",
+      "expected_skill": "alicloud-ram-ops",
+      "rationale": "Owned by alicloud-ram-ops",
+      "priority": "P1",
+      "category": "iam"
+    },
+    {
+      "query": "Create an ECS instance",
+      "expected_skill": "alicloud-ecs-ops",
+      "rationale": "Owned by alicloud-ecs-ops",
+      "priority": "P1",
+      "category": "ecs"
+    },
+    {
+      "query": "Deploy a Kubernetes cluster",
+      "expected_skill": "alicloud-ack-ops",
+      "rationale": "Owned by alicloud-ack-ops",
+      "priority": "P1",
+      "category": "ack"
+    },
+    {
+      "query": "Check RDS MySQL performance",
+      "expected_skill": "alicloud-rds-ops",
+      "rationale": "Owned by alicloud-rds-ops",
+      "priority": "P1",
+      "category": "rds"
+    },
+    {
+      "query": "Configure SLB load balancer",
+      "expected_skill": "alicloud-slb-ops",
+      "rationale": "Owned by alicloud-slb-ops",
+      "priority": "P1",
+      "category": "slb"
+    },
+    {
+      "query": "Set up OSS bucket",
+      "expected_skill": "alicloud-oss-ops",
+      "rationale": "Owned by alicloud-oss-ops",
+      "priority": "P1",
+      "category": "oss"
+    },
+    {
+      "query": "Create a VPC network",
+      "expected_skill": "alicloud-vpc-ops",
+      "rationale": "Owned by alicloud-vpc-ops",
+      "priority": "P1",
+      "category": "vpc"
+    },
+    {
+      "query": "Help me troubleshoot my Redis instance",
+      "expected_skill": "alicloud-redis-ops",
+      "rationale": "Owned by alicloud-redis-ops",
+      "priority": "P1",
+      "category": "redis"
+    }
+  ]
+}

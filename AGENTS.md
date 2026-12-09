@@ -286,6 +286,9 @@ Probe → install only if missing → execute. Use `command -v` checks before in
 # Markdown linting
 npx markdownlint-cli2 "alicloud-*/SKILL.md"
 
+# CLI version baseline check (AGENTS.md §14.0, must be >= 3.3.23)
+aliyun version
+
 # Docker sandbox
 docker compose --profile dev up -d        # Development
 docker compose --profile runtime up -d    # Minimal runtime
@@ -397,7 +400,18 @@ Cleanup: `make runtime-clean` (dry-run) / `make runtime-clean-apply` / `make mem
 
 ## 14. CLI Usage Protocol (MANDATORY)
 
-Before executing ANY unfamiliar `aliyun` CLI command: verify parameter formats via `--help`. **Never guess.**
+### 14.0 CLI Version Baseline (单一事实源)
+
+**`aliyun` CLI 最低版本：`>= 3.3.23`**
+
+| 项 | 要求 |
+|---|---|
+| **基线版本** | `3.3.23`（本仓库所有 skill 的 `compatibility` 与 preflight 判据的唯一来源） |
+| **自检** | `aliyun version` → 输出版本号（无 `阿里云CLI命令行工具` 前缀）；须 `>= 3.3.23` |
+| **不满足时** | `/bin/bash -c "$(curl -fsSL https://aliyuncli.alicdn.com/install.sh)"` 或 `brew upgrade aliyun-cli`，然后 `aliyun configure` |
+| **禁止** | 在单个 skill 内写与本节不同的版本号；需要更高版本时改本节并同步全局 |
+
+> **为什么钉一个具体版本**：版本要求散落时 Agent 无法判断某条命令是否可用——曾同时存在 `v3.0.0+`（clickhouse）、`3.3.14+`（billing）、`3.3.15`（cms）三种说法。新增字段或操作前先确认本节版本已覆盖。
 
 ### 14.1 Alibaba Cloud CLI Parameter Conventions
 

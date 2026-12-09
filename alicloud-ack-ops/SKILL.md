@@ -12,7 +12,7 @@ description: >-
   own skills.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+
   runtime (for JIT SDK fallback), valid API credentials, network access to
   Alibaba Cloud CS endpoints.
 metadata:
@@ -215,7 +215,7 @@ aliyun cs POST /clusters \
     \"service_cidr\": \"172.16.0.0/16\",
     \"pod_cidr\": \"10.0.0.0/8\"
   }"
-```markdown
+```
 
 > **Note:** ACK CreateCluster uses a **POST /clusters** REST-style API. The
 > `aliyun` CLI supports this via `POST /clusters` or `aliyun cs CreateCluster`
@@ -247,7 +247,7 @@ When CLI does not support a specific cluster parameter or new API version:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)（CreateCluster → running, 60×30s）
-```markdown
+```
 
 3. On success, report `cluster_id`, `state`, and `api_server_endpoint`.
 4. On terminal failure (`failed`, `deleting`, timeout), go to **Failure Recovery**.
@@ -273,7 +273,7 @@ aliyun cs GET /clusters/{{user.cluster_id}}
 
 # List all clusters in region
 aliyun cs GET /clusters --RegionId {{user.region}}
-```markdown
+```
 
 #### Present to User
 
@@ -312,7 +312,7 @@ aliyun cs POST /clusters/{{user.cluster_id}}/nodes \
 #   --ClusterId {{user.cluster_id}} \
 #   --Count {{user.node_count}} \
 #   --VswitchIds {{user.vswitch_ids}}
-```markdown
+```
 
 #### Validation (Scale Out Cluster (Add Nodes))
 
@@ -341,7 +341,7 @@ aliyun cs POST /clusters/{{user.cluster_id}}/nodepools \
       \"max_size\": {{user.max_size}}
     }
   }"
-```markdown
+```
 
 #### Validation (Create Node Pool)
 
@@ -366,7 +366,7 @@ aliyun cs PUT /clusters/{{user.cluster_id}}/upgrade \
     \"version\": \"{{user.target_version}}\",
     \"upgrade_mode\": \"standard\"
   }"
-```markdown
+```
 
 #### Validation (Upgrade Cluster)
 
@@ -384,7 +384,7 @@ aliyun cs GET /k8s/{{user.cluster_id}}/user_config
 # Internal endpoint kubeconfig (VPC-only access)
 aliyun cs GET /k8s/{{user.cluster_id}}/user_config \
   --PrivateIpAddress true
-```markdown
+```
 
 #### Present to User
 
@@ -394,7 +394,7 @@ Save output to `~/.kube/config` or custom path:
 aliyun cs GET /k8s/{{user.cluster_id}}/user_config > ~/.kube/ack-{{user.cluster_id}}
 export KUBECONFIG=~/.kube/ack-{{user.cluster_id}}
 kubectl get nodes
-```markdown
+```
 
 ---
 
@@ -422,7 +422,7 @@ aliyun cs PUT /clusters/{{user.cluster_id}}/nodepools/{{user.node_pool_id}} \
 # Enable auto-scaling (if supported)
 # aliyun cs PUT /clusters/{id}/nodepools/{pool_id} \
 #   --body "{\"auto_scaling\": {\"enable\": true, \"min_size\": 1, \"max_size\": 10}}"
-```markdown
+```
 
 #### Validation (Modify Node Pool)
 
@@ -445,7 +445,7 @@ size and `status.state == "active"`.
 
 ```bash
 aliyun cs DELETE /clusters/{{user.cluster_id}}/nodepools/{{user.node_pool_id}}
-```markdown
+```
 
 #### Post-execution Validation
 
@@ -483,7 +483,7 @@ aliyun cs GET /clusters/{{user.cluster_id}}/addons
 #     \"name\": \"{{user.addon_name}}\",
 #     \"version\": \"{{user.addon_version}}\"
 #   }"
-```markdown
+```
 
 **JIT Go SDK fallback:** 参见 [API & SDK Usage](references/api-sdk-usage.md)
 
@@ -507,7 +507,7 @@ aliyun cs DELETE /clusters/{{user.cluster_id}}
 
 # Force delete (when resources are still bound; use with caution)
 # aliyun cs DELETE /clusters/{{user.cluster_id}} --force true
-```markdown
+```
 
 > **Note:** Force delete may leave orphaned SLBs, disks, or PVCs. Prefer
 > cleaning up resources first.
@@ -569,7 +569,7 @@ Poll `GET /clusters/{{user.cluster_id}}` until **404** or `state == "deleted"`
 │  ├── 验证 Pod 状态恢复                                       │
 │  └── 记录修复结果                                            │
 └─────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 #### 常见 Pod 异常诊断表
 
@@ -615,7 +615,7 @@ Poll `GET /clusters/{{user.cluster_id}}` until **404** or `state == "deleted"`
 │  ├── 测试 Service DNS 解析                                   │
 │  └── 检查 Pod DNS 配置                                       │
 └─────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 #### 常见 Service 异常诊断表
 
@@ -660,7 +660,7 @@ Poll `GET /clusters/{{user.cluster_id}}` until **404** or `state == "deleted"`
 │  ├── 检查健康检查配置                                        │
 │  └── 委托 alicloud-slb-ops 处理                              │
 └─────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 #### 常见 Ingress 异常诊断表
 
@@ -705,7 +705,7 @@ Poll `GET /clusters/{{user.cluster_id}}` until **404** or `state == "deleted"`
 │  ├── 检查云盘状态和容量                                      │
 │  └── 委托 alicloud-ecs-ops 处理云盘问题                      │
 └─────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 #### 常见 PVC/PV 异常诊断表
 
@@ -745,7 +745,7 @@ Ingress 关联的 SLB lb-xxx 后端健康检查失败，请委托 alicloud-slb-o
 - LoadBalancerId: lb-xxx
 - 异常现象: 后端服务器状态异常
 - 背景: Ingress 返回 502，Service 正常
-```markdown
+```
 
 ---
 

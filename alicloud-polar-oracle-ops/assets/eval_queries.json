@@ -1,12 +1,58 @@
-[
-  { "query": "Create a PolarDB Oracle compatible cluster", "should_trigger": true },
-  { "query": "创建 PolarDB O引擎 集群", "should_trigger": true },
-  { "query": "PolarDB Oracle 巡检", "should_trigger": true },
-  { "query": "Oracle migration to PolarDB IO", "should_trigger": true },
-  { "query": "Add nodes to my PolarDB O cluster", "should_trigger": true },
-  { "query": "Describe PolarDB IO cluster attributes", "should_trigger": true },
-  { "query": "PolarDB IO backup management", "should_trigger": true },
-  { "query": "Create standalone Oracle database", "should_trigger": false },
-  { "query": "My RDS MySQL is slow", "should_trigger": false },
-  { "query": "Configure Alibaba Cloud billing", "should_trigger": false }
-]
+{
+  "queries": [
+    {
+      "query": "Create a PolarDB Oracle compatible cluster",
+      "expected_skill": "alicloud-polar-oracle-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "创建 PolarDB O引擎 集群",
+      "expected_skill": "alicloud-polar-oracle-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "PolarDB Oracle 巡检",
+      "expected_skill": "alicloud-polar-oracle-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Oracle migration to PolarDB IO",
+      "expected_skill": "alicloud-polar-oracle-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Add nodes to my PolarDB O cluster",
+      "expected_skill": "alicloud-polar-oracle-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Describe PolarDB IO cluster attributes",
+      "expected_skill": "alicloud-polar-oracle-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "PolarDB IO backup management",
+      "expected_skill": "alicloud-polar-oracle-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Create standalone Oracle database",
+      "expected_skill": "alicloud-polar-oracle-ops",
+      "priority": "P1"
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "My RDS MySQL is slow",
+      "expected_skill": "alicloud-rds-ops",
+      "rationale": "Owned by alicloud-rds-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Configure Alibaba Cloud billing",
+      "expected_skill": "alicloud-billing-ops",
+      "rationale": "Owned by alicloud-billing-ops",
+      "priority": "P1"
+    }
+  ]
+}

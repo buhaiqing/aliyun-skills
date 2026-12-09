@@ -14,23 +14,15 @@ sandbox-sidecar/
 │   │   ├── signer.go            # ACS3-HMAC-256 签名
 │   │   └── credential.go        # 凭据管理
 │   ├── config/
-│   │   └── config.go            # 配置加载
+│   │   └── config.go            # 环境变量加载
 │   ├── handler/
-│   │   ├── control_plane.go     # 控制面路由
-│   │   ├── data_plane.go        # 数据面路由
-│   │   └── proxy.go             # 代理核心
-│   ├── middleware/
-│   │   ├── logging.go           # 日志中间件
-│   │   ├── ratelimit.go         # 限流中间件
-│   │   └── recovery.go          # 错误恢复中间件
-│   ├── model/
-│   │   └── types.go             # 数据结构定义
+│   │   └── websocket.go         # WebSocket TTY 代理（源码见 websocket-tty.md §2.1）
 │   └── server/
-│       └── server.go            # HTTP 服务器
+│       └── server.go            # HTTP 服务器、路由、限流、优雅关闭
 ├── go.mod
 ├── go.sum
-└── config.yaml                  # 配置文件
-```markdown
+└── (配置来自环境变量，无 config.yaml)
+```
 
 ## 2. 初始化项目
 
@@ -38,26 +30,28 @@ sandbox-sidecar/
 mkdir sandbox-sidecar && cd sandbox-sidecar
 go mod init sandbox-sidecar
 
-# 安装依赖
+# 安装依赖（Go 1.22+）
 go get go.uber.org/zap
-go get gopkg.in/yaml.v3
 go get github.com/prometheus/client_golang/prometheus
 go get github.com/prometheus/client_golang/prometheus/promhttp
-```text
+go get github.com/gorilla/websocket@v1.5.3
+```
 
 **go.mod**:
 
-```go
+```text
 module sandbox-sidecar
 
-go 1.21
+go 1.22
 
 require (
+	github.com/gorilla/websocket v1.5.3
 	github.com/prometheus/client_golang v1.19.0
 	go.uber.org/zap v1.27.0
-	gopkg.in/yaml.v3 v3.0.1
 )
-```markdown
+```
+
+> **为什么必须 Go 1.22**：Go 1.22 是 `http.ServeMux` 支持 `"METHOD /path/{id}"` 模式的最低版本；1.21 会把 `"POST /path"` 当成字面路径注册，路由永不命中。
 
 ## 3. 核心实现
 
@@ -72,34 +66,33 @@ import (
 	"time"
 )
 
-// Config Sidecar 应用配置
+// Config Sidecar 应用配置（全部来自环境变量，无 YAML 文件）
 type Config struct {
-	Server   ServerConfig   `yaml:"server"`
-	Auth     AuthConfig     `yaml:"auth"`
-	Resilience ResilienceConfig `yaml:"resilience"`
+	Server     ServerConfig
+	Auth       AuthConfig
+	Resilience ResilienceConfig
 }
 
 type ServerConfig struct {
-	Port         int           `yaml:"port"`
-	ReadTimeout  time.Duration `yaml:"read_timeout"`
-	WriteTimeout time.Duration `yaml:"write_timeout"`
+	Port         int
+	ReadTimeout  time.Duration
+	WriteTimeout time.Duration
 }
 
 type AuthConfig struct {
-	Region         string `yaml:"region"`
-	AccountID      string `yaml:"account_id"`
-	AccessKeyID     string `yaml:"-"`
-	AccessKeySecret string `yaml:"-"`
-	ControlEndpoint string `yaml:"control_endpoint"`
-	DataEndpoint   string `yaml:"data_endpoint"`
+	Region          string
+	AccountID       string
+	AccessKeyID     string
+	AccessKeySecret string
+	ControlEndpoint string
+	DataEndpoint    string
 }
 
 type ResilienceConfig struct {
-	RateLimitRPS int `yaml:"rate_limit_rps"`
-	MaxRetries   int `yaml:"max_retries"`
+	RateLimitRPS int
 }
 
-// Load 从环境变量加载配置（支持未来扩展 YAML 加载）
+// Load 从环境变量加载配置
 func Load() (*Config, error) {
 	cfg := &Config{
 		Server: ServerConfig{
@@ -117,7 +110,6 @@ func Load() (*Config, error) {
 		},
 		Resilience: ResilienceConfig{
 			RateLimitRPS: 50,
-			MaxRetries:   3,
 		},
 	}
 
@@ -141,7 +133,7 @@ func replace(template string, auth AuthConfig) string {
 	r = strings.ReplaceAll(r, "{account}", auth.AccountID)
 	return r
 }
-```markdown
+```
 
 ### 3.2 ACS3-HMAC-256 签名 (`internal/auth/signer.go`)
 
@@ -156,25 +148,25 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"sort"
 	"strings"
 	"time"
 )
 
 // Signer 阿里云 ACS3-HMAC-SHA256 签名器
+// 凭据从 CredentialManager 实时读取，因此 STS 轮换后无需重建 Signer
 type Signer struct {
-	accessKeyID     string
-	accessKeySecret string
-	region          string
-	service         string // "agentrun"
+	creds   *CredentialManager
+	region  string
+	service string // "agentrun"
 }
 
-func NewSigner(ak, sk, region, service string) *Signer {
+func NewSigner(creds *CredentialManager, region, service string) *Signer {
 	return &Signer{
-		accessKeyID:     ak,
-		accessKeySecret: sk,
-		region:          region,
-		service:         service,
+		creds:   creds,
+		region:  region,
+		service: service,
 	}
 }
 
@@ -190,16 +182,21 @@ func (s *Signer) Sign(req *http.Request, body []byte) error {
 
 	// 2. 构建 CanonicalRequest
 	canonicalURI := req.URL.Path
-	canonicalQueryString := req.URL.Query().Encode()
-	if canonicalQueryString == "" {
-		canonicalQueryString = ""
-	}
+	canonicalQueryString := canonicalQueryString(req.URL)
 
+	ak, sk, stsToken := s.creds.GetCredentials()
+
+	// host 必须取 req.URL.Host：用 http.NewRequest 构造的请求 req.Host 为空，
+	// 签进 canonical headers 会得到 "host:" 空值，上游一律 403 SignatureDoesNotMatch
 	headers := map[string]string{
-		"host":            req.Host,
-		"content-type":    req.Header.Get("Content-Type"),
+		"host":                 req.URL.Host,
+		"content-type":         req.Header.Get("Content-Type"),
 		"x-acs-content-sha256": bodyHashHex,
-		"x-acs-date":      dateTime,
+		"x-acs-date":           dateTime,
+	}
+	// STS 临时凭据必须把 token 一并签入，否则上游无法校验凭据来源
+	if stsToken != "" {
+		headers["x-acs-security-token"] = stsToken
 	}
 
 	// 排序 header keys
@@ -240,19 +237,22 @@ func (s *Signer) Sign(req *http.Request, body []byte) error {
 		dateTime, credentialScope, crHashHex)
 
 	// 5. 计算签名
-	signingKey := s.deriveSigningKey(s.accessKeySecret, date, s.region, s.service)
+	signingKey := deriveSigningKey(sk, date, s.region, s.service)
 	signature := hmacSHA256(signingKey, stringToSign)
 	signatureHex := hex.EncodeToString(signature)
 
 	// 6. 构建 Authorization Header
 	authorization := fmt.Sprintf(
 		"ACS3-HMAC-SHA256 Credential=%s/%s, SignedHeaders=%s, Signature=%s",
-		s.accessKeyID, credentialScope, signedHeaders.String(), signatureHex,
+		ak, credentialScope, signedHeaders.String(), signatureHex,
 	)
 
 	req.Header.Set("Authorization", authorization)
 	req.Header.Set("X-Acs-Date", dateTime)
 	req.Header.Set("X-Acs-Content-Sha256", bodyHashHex)
+	if stsToken != "" {
+		req.Header.Set("X-Acs-Security-Token", stsToken)
+	}
 
 	// 重新设置 Body（因为可能已经被读取过）
 	req.Body = io.NopCloser(bytes.NewBuffer(body))
@@ -261,7 +261,7 @@ func (s *Signer) Sign(req *http.Request, body []byte) error {
 }
 
 // deriveSigningKey 派生签名密钥
-func (s *Signer) deriveSigningKey(secret, date, region, service string) []byte {
+func deriveSigningKey(secret, date, region, service string) []byte {
 	kSecret := []byte("ACS3" + secret)
 	kDate := hmacSHA256(kSecret, date)
 	kRegion := hmacSHA256(kDate, region)
@@ -269,12 +269,17 @@ func (s *Signer) deriveSigningKey(secret, date, region, service string) []byte {
 	return hmacSHA256(kService, "aliyun_v4_request")
 }
 
+// canonicalQueryString 按 key 升序拼接，值做 URL 编码
+func canonicalQueryString(u *url.URL) string {
+	return u.Query().Encode()
+}
+
 func hmacSHA256(key []byte, data string) []byte {
 	mac := hmac.New(sha256.New, key)
 	mac.Write([]byte(data))
 	return mac.Sum(nil)
 }
-```markdown
+```
 
 ### 3.3 凭据管理 (`internal/auth/credential.go`)
 
@@ -328,7 +333,7 @@ func (cm *CredentialManager) ShouldRotate() bool {
 	}
 	return time.Now().Add(5 * time.Minute).After(cm.expireAt)
 }
-```markdown
+```
 
 ### 3.4 HTTP 服务器与路由 (`internal/server/server.go`)
 
@@ -351,7 +356,6 @@ import (
 	"sandbox-sidecar/internal/auth"
 	"sandbox-sidecar/internal/config"
 	"sandbox-sidecar/internal/handler"
-	"sandbox-sidecar/internal/model"
 
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"go.uber.org/zap"
@@ -359,26 +363,29 @@ import (
 
 // Server HTTP 服务器
 type Server struct {
-	cfg    *config.Config
-	logger *zap.Logger
-	signer *auth.Signer
-	router *http.ServeMux
-	srv    *http.Server
+	cfg     *config.Config
+	logger  *zap.Logger
+	signer  *auth.Signer
+	router  *http.ServeMux
+	client  *http.Client // 全局复用，保持上游连接池
+	limiter *rateLimiter
+	srv     *http.Server
 }
 
 func New(cfg *config.Config, logger *zap.Logger) *Server {
-	signer := auth.NewSigner(
+	creds := auth.NewCredentialManager(
 		cfg.Auth.AccessKeyID,
 		cfg.Auth.AccessKeySecret,
-		cfg.Auth.Region,
-		"agentrun",
 	)
+	signer := auth.NewSigner(creds, cfg.Auth.Region, "agentrun")
 
 	s := &Server{
-		cfg:    cfg,
-		logger: logger,
-		signer: signer,
-		router: http.NewServeMux(),
+		cfg:     cfg,
+		logger:  logger,
+		signer:  signer,
+		router:  http.NewServeMux(),
+		client:  &http.Client{Timeout: 30 * time.Second},
+		limiter: newRateLimiter(cfg.Resilience.RateLimitRPS),
 	}
 
 	s.setupRoutes()
@@ -390,18 +397,25 @@ func (s *Server) setupRoutes() {
 	// 业务侧调用这些端点，Sidecar 自动处理签名和路由
 
 	// ===== 模板管理 =====
+	s.router.HandleFunc("GET /api/sandbox/v1/templates",
+		s.controlPlaneHandler("ListTemplates", "GET", "/2025-09-10/templates"))
 	s.router.HandleFunc("POST /api/sandbox/v1/templates",
 		s.controlPlaneHandler("CreateTemplate", "POST", "/2025-09-10/templates"))
 	s.router.HandleFunc("DELETE /api/sandbox/v1/templates/{id}",
-		s.controlPlaneHandler("DeleteTemplate", "DELETE", "/2025-09-10/templates"))
+		s.controlPlaneHandler("DeleteTemplate", "DELETE", "/2025-09-10/templates/{id}"))
 
 	// ===== Sandbox 实例管理 =====
 	s.router.HandleFunc("POST /api/sandbox/v1/sandboxes",
 		s.controlPlaneHandler("CreateSandbox", "POST", "/2025-09-10/sandboxes"))
 	s.router.HandleFunc("POST /api/sandbox/v1/sandboxes/{id}/stop",
-		s.controlPlaneHandler("StopSandbox", "POST", "/2025-09-10/sandboxes"))
+		s.controlPlaneHandler("StopSandbox", "POST", "/2025-09-10/sandboxes/{id}/stop"))
 	s.router.HandleFunc("DELETE /api/sandbox/v1/sandboxes/{id}",
-		s.controlPlaneHandler("DeleteSandbox", "DELETE", "/2025-09-10/sandboxes"))
+		s.controlPlaneHandler("DeleteSandbox", "DELETE", "/2025-09-10/sandboxes/{id}"))
+	// 业务侧仍用 POST（REST 友好），上游 AgentRun 要求 PUT
+	s.router.HandleFunc("POST /api/sandbox/v1/sandboxes/{id}/pause",
+		s.controlPlaneHandler("PauseSandbox", "PUT", "/2025-09-10/sandboxes/{id}/pause"))
+	s.router.HandleFunc("POST /api/sandbox/v1/sandboxes/{id}/resume",
+		s.controlPlaneHandler("ResumeSandbox", "PUT", "/2025-09-10/sandboxes/{id}/resume"))
 
 	// ===== 数据面 =====
 	s.router.HandleFunc("POST /api/sandbox/v1/sandboxes/{id}/execute",
@@ -415,9 +429,70 @@ func (s *Server) setupRoutes() {
 	s.router.HandleFunc("GET /api/sandbox/v1/sandboxes/{id}/filesystem",
 		s.dataPlaneHandler())
 
+	// ===== 交互式终端（WebSocket） =====
+	s.router.HandleFunc("GET /api/sandbox/v1/sandboxes/{id}/processes/tty",
+		s.dataPlaneHandler())
+
 	// ===== 健康与观测 =====
 	s.router.HandleFunc("/healthz", s.healthzHandler())
 	s.router.Handle("/metrics", promhttp.Handler())
+}
+
+// rateLimiter 令牌桶限流器：缓冲 channel 存令牌，ticker 匀速补充（仅标准库）
+type rateLimiter struct {
+	tokens chan struct{}
+	stop   chan struct{}
+}
+
+func newRateLimiter(rps int) *rateLimiter {
+	if rps < 1 {
+		rps = 1 // 配置缺失时退化为 1 RPS，避免 time.NewTicker 除零
+	}
+	rl := &rateLimiter{
+		tokens: make(chan struct{}, rps),
+		stop:   make(chan struct{}),
+	}
+	for i := 0; i < rps; i++ {
+		rl.tokens <- struct{}{} // 初始填满，允许短时突发
+	}
+	go func() {
+		ticker := time.NewTicker(time.Second / time.Duration(rps))
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ticker.C:
+				select {
+				case rl.tokens <- struct{}{}:
+				default: // 桶已满，丢弃本次补充
+				}
+			case <-rl.stop:
+				return
+			}
+		}
+	}()
+	return rl
+}
+
+// Allow 非阻塞取令牌，取不到即判定超限
+func (rl *rateLimiter) Allow() bool {
+	select {
+	case <-rl.tokens:
+		return true
+	default:
+		return false
+	}
+}
+
+// withRateLimit 限流中间件：超出 RateLimitRPS 返回 429
+func (s *Server) withRateLimit(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !s.limiter.Allow() {
+			w.Header().Set("Retry-After", "1")
+			s.jsonError(w, http.StatusTooManyRequests, "rate limit exceeded")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // controlPlaneHandler 控制面请求代理
@@ -425,12 +500,13 @@ func (s *Server) controlPlaneHandler(action, method, path string) http.HandlerFu
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 
-		// 构建控制面请求
+		// 构建控制面请求（用 Go 1.22 的 PathValue 替换 {id} 模板占位）
 		endpoint := s.cfg.Auth.ControlEndpoint
-		targetURL := "https://" + endpoint + path
-
-		// 替换路径参数
-		targetURL = handler.ReplacePathParams(targetURL, r, path)
+		targetPath := path
+		if id := r.PathValue("id"); id != "" {
+			targetPath = strings.ReplaceAll(targetPath, "{id}", id)
+		}
+		targetURL := "https://" + endpoint + targetPath
 
 		req, err := http.NewRequestWithContext(ctx, method, targetURL, r.Body)
 		if err != nil {
@@ -458,9 +534,8 @@ func (s *Server) controlPlaneHandler(action, method, path string) http.HandlerFu
 			return
 		}
 
-		// 发送请求
-		client := &http.Client{Timeout: 30 * time.Second}
-		resp, err := client.Do(req)
+		// 发送请求（复用全局 client，保持连接池）
+		resp, err := s.client.Do(req)
 		if err != nil {
 			s.jsonError(w, http.StatusBadGateway, err.Error())
 			return
@@ -479,15 +554,22 @@ func (s *Server) dataPlaneHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 
-		// 构建数据面 URL
-		endpoint := s.cfg.Auth.DataEndpoint
-		route := r.URL.Path                        // /api/sandbox/v1/sandboxes/{id}/xxx
-		route = strings.TrimPrefix(route, "/api/sandbox/v1") // /sandboxes/{id}/xxx
-		targetURL := "https://" + endpoint + route
+		// 数据面 canonical 路由：/sandboxes/{sandboxId}/<rest>
+		id := r.PathValue("id")
+		rest := strings.TrimPrefix(r.URL.Path, "/api/sandbox/v1/sandboxes/"+id)
+		rest = strings.TrimPrefix(rest, "/")
+		if rest == "execute" {
+			rest = "contexts/execute" // 同步执行代码的 canonical 端点
+		}
+		targetURL := "https://" + s.cfg.Auth.DataEndpoint + "/sandboxes/" + id + "/" + rest
+		if q := r.URL.RawQuery; q != "" {
+			targetURL += "?" + q // 透传 path / depth 等查询参数
+		}
 
-		// 处理 WebSocket 升级
+		// 处理 WebSocket 升级：上游必须是 wss://，并透传 protocol / tenantId 查询参数
 		if strings.HasPrefix(r.Header.Get("Upgrade"), "websocket") {
-			handler.HandleWebSocket(w, r, targetURL, s.cfg.Auth.AccountID)
+			wsURL := "wss://" + strings.TrimPrefix(targetURL, "https://")
+			handler.HandleWebSocket(w, r, s.signer, wsURL, s.cfg.Auth.AccountID, s.logger)
 			return
 		}
 
@@ -514,8 +596,8 @@ func (s *Server) dataPlaneHandler() http.HandlerFunc {
 			return
 		}
 
-		client := &http.Client{Timeout: 30 * time.Second}
-		resp, err := client.Do(req)
+		// 复用全局 client，保持上游连接池
+		resp, err := s.client.Do(req)
 		if err != nil {
 			s.jsonError(w, http.StatusBadGateway, err.Error())
 			return
@@ -549,9 +631,9 @@ func (s *Server) Start() error {
 	addr := fmt.Sprintf(":%d", s.cfg.Server.Port)
 	s.srv = &http.Server{
 		Addr:         addr,
-		Handler:      s.router,
-		ReadTimeout:  time.Duration(s.cfg.Server.ReadTimeout) * time.Millisecond,
-		WriteTimeout: time.Duration(s.cfg.Server.WriteTimeout) * time.Millisecond,
+		Handler:      s.withRateLimit(s.router),
+		ReadTimeout:  s.cfg.Server.ReadTimeout,
+		WriteTimeout: s.cfg.Server.WriteTimeout,
 	}
 
 	// 优雅关闭
@@ -565,12 +647,13 @@ func (s *Server) Start() error {
 		if err := s.srv.Shutdown(ctx); err != nil {
 			s.logger.Error("shutdown error", zap.Error(err))
 		}
+		close(s.limiter.stop)
 	}()
 
 	s.logger.Info("sidecar server starting", zap.String("addr", addr))
 	return s.srv.ListenAndServe()
 }
-```markdown
+```
 
 ### 3.5 入口 (`cmd/sidecar/main.go`)
 
@@ -606,7 +689,7 @@ func main() {
 		os.Exit(1)
 	}
 }
-```markdown
+```
 
 ## 4. 构建与运行
 
@@ -621,7 +704,7 @@ export ALIBABA_CLOUD_REGION_ID="cn-hangzhou"
 export ALIBABA_CLOUD_ACCOUNT_ID="your-account-id"
 
 ./sandbox-sidecar
-```markdown
+```
 
 ## 5. 关键实现要点
 

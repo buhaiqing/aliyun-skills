@@ -82,20 +82,7 @@ scripts/agents/perceive/       # 感知层统一入口
 │   └── audittrail.sh          # 操作事件监控/异常API调用检测 | 实时/每日
 └── advisor/                   # 顾问建议
     └── advisorscan.sh         # 健康报告 + 成本优化建议 | 每日
-```scripts/agents/perceive/       # 感知层统一入口
-├── __init__.sh                # 统一调度入口，支持 --mode 子集选择
-├── infra/                     # 基础设施巡检（AIOps 核心链路）
-│   ├── healthcruise.sh        # 全链路巡检 EIP->SLB->ECS->RDS/Redis->NAT->安全组 | 每6h
-│   ├── toposcan.sh            # 拓扑发现 VPC/ECS/RDS/SLB 资源清单 | 每日/按需
-│   └── configdrift.sh         # 配置漂移检测 对比 Topo baseline | 按需
-├── cost/                      # 成本监察
-│   └── costwatch.sh           # 费用异常/到期预警/RI覆盖率/预算跟踪 | 每日
-├── security/                  # 安全监控
-│   ├── securityscan.sh        # 漏洞扫描/AK泄漏/基线检查 | 每日
-│   └── audittrail.sh          # 操作事件监控/异常API调用检测 | 实时/每日
-└── advisor/                   # 顾问建议
-    └── advisorscan.sh         # 健康报告 + 成本优化建议 | 每日
-```markdown
+```
 
 > 每个 Agent 委托对应的底层 Skill 执行。详见 [`references/perceive-design.md`](references/perceive-design.md)。
 
@@ -213,7 +200,7 @@ scripts/agents/perceive/       # 感知层统一入口
    启用 DAS 数据库深度诊断? (Y/N，默认 Y)
    启用 CloudAssistant 内检测? (Y/N，默认 N)
 
-```markdown
+```
 
 ## Execution Flow Overview
 

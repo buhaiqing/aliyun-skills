@@ -11,7 +11,7 @@ description: >-
   messaging products (email, push notifications, IM).
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
   endpoints.
 metadata:
@@ -61,7 +61,7 @@ metadata:
 # DeleteSmsTemplate:      $.RequestId
 # ModifySmsSign:          $.RequestId
 # ModifySmsTemplate:      $.RequestId
-```markdown
+```
 
 ## Overview
 
@@ -229,7 +229,7 @@ aliyun dysmsapi SendSms \
   --SignName "阿里云" \
   --TemplateCode "SMS_123456789" \
   --TemplateParam '{"code":"1234"}'
-```markdown
+```
 
 ### Next Steps
 
@@ -349,7 +349,7 @@ aliyun dysmsapi SendBatchSms \
   --SignNameJson "{{user.sign_names_json}}" \
   --TemplateCode "{{user.template_code}}" \
   --TemplateParamJson "{{user.template_params_json}}"
-```markdown
+```
 
 > **Note:** `SignNameJson` can be a single-element array (same signature for all)
 > or per-number array. `TemplateParamJson` must match phone count.
@@ -411,7 +411,7 @@ aliyun dysmsapi QuerySendDetails \
 aliyun dysmsapi QuerySendStatistics \
   --StartDate "$(date -d "7 days ago" +%Y-%m-%d 2>/dev/null || date -v-7d +%Y-%m-%d)" \
   --EndDate "$(date +%Y-%m-%d)"
-```markdown
+```
 
 
 
@@ -473,7 +473,7 @@ aliyun dysmsapi AddSmsSign \
 ```bash
 # Query signature status
 aliyun dysmsapi QuerySmsSign --SignName "{{user.sign_name}}"
-```markdown
+```
 
 
 
@@ -525,7 +525,7 @@ aliyun dysmsapi ModifySmsSign \
   --SignName "{{user.sign_name}}" \
   --SignSource "{{user.sign_source}}" \
   --MoreData '["file://{{user.sign_file}}"]'
-```markdown
+```
 
 
 
@@ -594,7 +594,7 @@ aliyun dysmsapi AddSmsTemplate \
 ```bash
 # Query template status
 aliyun dysmsapi QuerySmsTemplate --TemplateCode "{{user.template_code}}"
-```markdown
+```
 
 
 
@@ -650,7 +650,7 @@ aliyun dysmsapi ModifySmsTemplate \
   --TemplateType "{{user.template_type}}" \
   --TemplateContent "{{user.template_content}}" \
   --Remark "{{user.remark}}"
-```markdown
+```
 
 
 
@@ -747,7 +747,7 @@ Use API commands instead of hardcoding version/port/quota tables.
 ```markdown
 aliyun dysmsapi QuerySendStatistics
 | Date | Send Count | Success Count |
-```markdown
+```
 
 ### TE-2: No docstrings in code
 
@@ -841,7 +841,7 @@ This policy grants full access to all SMS Service APIs for a specific RAM user:
     }
   ]
 }
-```markdown
+```
 
 ### Restricted Least-Privilege Policy
 
@@ -886,4 +886,4 @@ This policy restricts access to specific SMS signatures and templates:
     }
   ]
 }
-```text
+```

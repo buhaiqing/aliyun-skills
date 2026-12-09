@@ -198,7 +198,7 @@ If any step fails, see [Troubleshooting](troubleshooting.md).
 
 Before declaring the integration ready:
 
-- [ ] `aliyun --version` returns >= 3.3.0
+- [ ] `aliyun version` returns >= 3.3.23
 - [ ] `aliyun advisor version` returns plugin version
 - [ ] `get-product-list` returns non-empty list
 - [ ] `DescribeAdvices` returns JSON with `RequestId` field

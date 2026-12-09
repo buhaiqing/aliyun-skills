@@ -107,9 +107,14 @@ aliyun-skills/
 
 ### 1. Install aliyun CLI
 
+**Requires `aliyun` CLI >= 3.3.23** — the repo-wide baseline, see [AGENTS.md §14.0](AGENTS.md).
+
 ```bash
 # Official one-click install (auto-detects OS + architecture)
 /bin/bash -c "$(curl -fsSL https://aliyuncli.alicdn.com/install.sh)"
+
+# Verify the version meets the baseline
+aliyun version   # must print >= 3.3.23
 ```
 
 ### 2. Configure Credentials
@@ -168,6 +173,8 @@ aliyun ecs DescribeInstances --InstanceIds '["i-xxx"]' \
 
 ## Installing aliyun CLI
 
+**Requires `aliyun` CLI >= 3.3.23** (repo baseline, [AGENTS.md §14.0](AGENTS.md)).
+
 **Official one-click install (auto-detects OS + architecture):**
 
 ```bash
@@ -181,11 +188,19 @@ aliyun ecs DescribeInstances --InstanceIds '["i-xxx"]' \
 - **Linux ARM64**: `aliyun-cli-linux-latest-arm64.tgz`
 - Installs to `/usr/local/bin/aliyun`
 
+**Pin a specific version** (needed when `latest` is older than the 3.3.23 baseline):
+
+```bash
+/bin/bash -c "$(curl -fsSL https://aliyuncli.alicdn.com/install.sh)" -- -V 3.3.23
+```
+
 **Alternative methods:**
 
 ```bash
 # macOS Homebrew
 brew install aliyun-cli
+# Upgrade to meet the baseline
+brew upgrade aliyun-cli
 ```
 
 ## Credential Configuration

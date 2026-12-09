@@ -48,7 +48,7 @@
 
 ## 3. 方法一：阿里云 CLI（首选）
 
-本地 `aliyun` CLI 3.3.14 已内置 DAS 2020-01-16 API。使用 **CamelCase API 名**
+本地 `aliyun` CLI 3.3.23 已内置 DAS 2020-01-16 API。使用 **CamelCase API 名**
 （`aliyun das DescribeHotBigKeys`）；kebab-case（`describe-hot-big-keys`）需额外安装
 `aliyun-cli-das` 插件。所有 DAS CLI 调用优先走
 [`alicloud-das-ops/scripts/das-harness-wrapper.sh`](../../alicloud-das-ops/scripts/das-harness-wrapper.sh)

@@ -1,27 +1,140 @@
-[
-  { "query": "Create an ALB instance for my web app", "should_trigger": true },
-  { "query": "帮我创建一个应用型负载均衡实例", "should_trigger": true },
-  { "query": "Add a listener on port 443 for my ALB", "should_trigger": true },
-  { "query": "Check the health status of my ALB backend servers", "should_trigger": true },
-  { "query": "Delete ALB instance lb-abc123", "should_trigger": true },
-  { "query": "Create a server group for ALB backend", "should_trigger": true },
-  { "query": "Update ALB forwarding rules for canary deployment", "should_trigger": true },
-  { "query": "Enable access log for my ALB", "should_trigger": true },
-  { "query": "Configure WAF protection on my ALB", "should_trigger": true },
-  { "query": "Associate an ACL with my ALB listener", "should_trigger": true },
-  { "query": "升级ALB到标准版", "should_trigger": true },
-  { "query": "Create an HTTPS listener with SSL certificate on ALB", "should_trigger": true },
-  { "query": "My ALB is returning 503 errors", "should_trigger": true },
-  { "query": "ALB health check failing for backend ECS", "should_trigger": true },
-  { "query": "Add backend servers to ALB server group", "should_trigger": true },
-  { "query": "Create a CLB instance", "should_trigger": false },
-  { "query": "Check my account bill for this month", "should_trigger": false },
-  { "query": "Create a RAM user for my team", "should_trigger": false },
-  { "query": "Create an ECS instance for my application", "should_trigger": false },
-  { "query": "Set up a VPC with subnets", "should_trigger": false },
-  { "query": "Check my RDS MySQL slow queries", "should_trigger": false },
-  { "query": "I want a Network Load Balancer for TCP traffic", "should_trigger": false },
-  { "query": "Configure DNS resolution for my domain", "should_trigger": false },
-  { "query": "Upload a new SSL certificate", "should_trigger": false },
-  { "query": "Create an SLS Logstore for application logs", "should_trigger": false }
-]
+{
+  "queries": [
+    {
+      "query": "Create an ALB instance for my web app",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "帮我创建一个应用型负载均衡实例",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "Add a listener on port 443 for my ALB",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Check the health status of my ALB backend servers",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Delete ALB instance lb-abc123",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Create a server group for ALB backend",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Update ALB forwarding rules for canary deployment",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Enable access log for my ALB",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Configure WAF protection on my ALB",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Associate an ACL with my ALB listener",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "升级ALB到标准版",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Create an HTTPS listener with SSL certificate on ALB",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "My ALB is returning 503 errors",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "ALB health check failing for backend ECS",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Add backend servers to ALB server group",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "I want a Network Load Balancer for TCP traffic",
+      "expected_skill": "alicloud-alb-ops",
+      "priority": "P1"
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create a CLB instance",
+      "expected_skill": "alicloud-slb-ops",
+      "rationale": "Owned by alicloud-slb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Check my account bill for this month",
+      "expected_skill": "alicloud-billing-ops",
+      "rationale": "Owned by alicloud-billing-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Create a RAM user for my team",
+      "expected_skill": "alicloud-ram-ops",
+      "rationale": "Owned by alicloud-ram-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Create an ECS instance for my application",
+      "expected_skill": "alicloud-ecs-ops",
+      "rationale": "Owned by alicloud-ecs-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Set up a VPC with subnets",
+      "expected_skill": "alicloud-vpc-ops",
+      "rationale": "Owned by alicloud-vpc-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Check my RDS MySQL slow queries",
+      "expected_skill": "alicloud-rds-ops",
+      "rationale": "Owned by alicloud-rds-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Configure DNS resolution for my domain",
+      "expected_skill": "alicloud-dns-ops",
+      "rationale": "Owned by alicloud-dns-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Upload a new SSL certificate",
+      "expected_skill": "alicloud-cert-ops",
+      "rationale": "Owned by alicloud-cert-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Create an SLS Logstore for application logs",
+      "expected_skill": "alicloud-sls-ops",
+      "rationale": "Owned by alicloud-sls-ops",
+      "priority": "P1"
+    }
+  ]
+}

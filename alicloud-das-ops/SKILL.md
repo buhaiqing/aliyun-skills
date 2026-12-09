@@ -15,8 +15,9 @@ description: >-
 license: MIT
 compatibility: >-
   Alibaba Cloud Go SDK (github.com/alibabacloud-go/das-20200116/v5/client),
-  Go 1.21+ runtime (for JIT SDK fallback), valid AccessKey pair, network
-  access to das.cn-shanghai.aliyuncs.com (DAS is single-region service).
+  `aliyun` CLI >= 3.3.23 for the CLI-delegated paths, Go 1.21+ runtime (for JIT
+  SDK fallback), valid AccessKey pair, network access to
+  das.cn-shanghai.aliyuncs.com (DAS is single-region service).
 metadata:
   author: alicloud
   version: "1.2.0"

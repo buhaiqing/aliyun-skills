@@ -47,6 +47,18 @@ SKILLOPT_LOG_FILE="${ALIBABA_CLOUD_LOG_DIR:-${_SKILLOPT_LOGS_DIR:-$_SKILLOPT_RUN
 SKILLOPT_RUNTIME_DATA="${_SKILLOPT_METRICS_DATA_DIR:-$_SKILLOPT_RUNTIME_ROOT}/config-skillopt-runtime.json"
 # --- End shared core ---
 
+# Actions whose API requires --Region (verified with `aliyun config <Op> --help`).
+# Never inject a region for cross-region reads (ListDiscoveredResources uses
+# --Regions and defaults to all regions — adding one would silently narrow scope).
+_skillopt_config_requires_region() {
+    case "$1" in
+        DescribeDiscoveredResource|GetResourceConfigurationTimeline|GetResourceComplianceTimeline)
+            return 0 ;;
+        *)
+            return 1 ;;
+    esac
+}
+
 skillopt_repair_error() {
     local error_code="$1"; shift
     local product="$1";    shift
@@ -67,240 +79,66 @@ skillopt_repair_error() {
     local repair_failed=1
 
     case "$error_code" in
-        Throttling.User|Throttling)
-            skillopt_log "repair[Throttling]: exponential backoff + raise Period"
-            local attempt=0
-            local new_params=("${params[@]}")
-
-            local has_period=false
-            for p in "${new_params[@]}"; do
-                [[ "$p" == "--Period" ]] && has_period=true
-            done
-            $has_period || new_params+=("--Period" "300")
-
+        Throttling.User|Throttling|ServiceUnavailable|InternalError|UnknownError)
+            # Transient: retry identical parameters with bounded backoff.
+            # Never add flags — Config has no --Period / --Timeout switch.
+            skillopt_log "repair[$error_code]: bounded exponential backoff"
+            local sleep_s
             for sleep_s in "${SKILLOPT_BACKOFF[@]}"; do
-                skillopt_log "repair[Throttling]: wait ${sleep_s}s (attempt $((attempt+1)))"
+                skillopt_log "repair[$error_code]: wait ${sleep_s}s"
                 sleep "$sleep_s"
-                if skillopt_run_aliyun "$product" "$action" "${new_params[@]}"; then
-                    skillopt_log "repair[Throttling]: succeeded after ${sleep_s}s"
+                if skillopt_run_aliyun "$product" "$action" "${params[@]+"${params[@]}"}"; then
+                    skillopt_log "repair[$error_code]: succeeded after ${sleep_s}s"
                     repair_failed=0
                     break
                 fi
-                attempt=$((attempt + 1))
             done
             ;;
 
-        InvalidParameter|InvalidJSON|MissingParameter|MissingParameter.RegionId|InvalidParameter.RegionId|MissingRegionId|DataRetentionExceeded|InvalidTimeRange|TimeRangeExceeded|InvalidParameter.StartTime|InvalidParameter.TimeRange)
-            skillopt_log "repair[InvalidParam]: check RegionId, TimeRange, or JSON params"
-            local new_params=()
-            local skip_next=false
-            local modified=false
-
-            # 1. Region flag check (Config uses --Region / --Regions, not --RegionId)
-            local has_region=false
-            for p in "${params[@]}"; do
-                case "$p" in
-                    --Region|--Regions|--RegionId) has_region=true ;;
-                esac
-            done
-
-            # 2. TimeRange/DataRetention check
-            local is_retention_error=false
-            if [[ "$error_code" == "DataRetentionExceeded" || "$error_code" == "InvalidTimeRange" || "$error_code" == "TimeRangeExceeded" || "$error_code" == "InvalidParameter.StartTime" || "$error_code" == "InvalidParameter.TimeRange" ]]; then
-                is_retention_error=true
-            elif [[ "$SKILLOPT_LAST_OUTPUT" == *"retention"* || "$SKILLOPT_LAST_OUTPUT" == *"31 days"* || "$SKILLOPT_LAST_OUTPUT" == *"30 days"* || "$SKILLOPT_LAST_OUTPUT" == *"exceed"* ]]; then
-                for p in "${params[@]}"; do
-                    [[ "$p" == "--StartTime" ]] && is_retention_error=true
-                done
-            fi
-
-            local is_region_error=false
-            if [[ "$error_code" == "MissingParameter.RegionId" || "$error_code" == "InvalidParameter.RegionId" || "$error_code" == "MissingRegionId" ]]; then
-                is_region_error=true
-            elif [[ "$error_code" == "MissingParameter" ]] && ! $has_region; then
-                is_region_error=true
-            fi
-
-            if $is_region_error; then
+        MissingParameter.RegionId|InvalidParameter.RegionId|MissingRegionId|Invalid.region.Value)
+            if _skillopt_config_requires_region "$action"; then
                 local region="${ALIBABA_CLOUD_REGION_ID:-cn-hangzhou}"
-                local region_flag="--Region"
-                case "$action" in
-                    ListDiscoveredResources|ListAggregateDiscoveredResources) region_flag="--Regions" ;;
-                esac
-                skillopt_log "repair[Region]: adding $region_flag $region"
-                new_params=("${params[@]}" "$region_flag" "$region")
-                modified=true
-            elif $is_retention_error; then
-                skillopt_log "repair[TimeRange]: Data retention exceeded, shrinking StartTime to 14 days ago"
-                skillopt_get_14_days_ago() {
-                    local format_type="$1"
-                    local now_s
-                    now_s="$(date +%s)"
-                    local fourteen_days_ago_s=$((now_s - 14 * 86400))
-                    if [[ "$format_type" == "ms" ]]; then
-                        echo "$((fourteen_days_ago_s * 1000))"
-                    elif [[ "$format_type" == "s" ]]; then
-                        echo "$fourteen_days_ago_s"
-                    else
-                        if command -v python3 &>/dev/null; then
-                            python3 -c "import datetime; print((datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=14)).strftime('%Y-%m-%dT%H:%M:%SZ'))"
-                        else
-                            date -u -d '14 days ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-14d +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo "2026-06-02T00:00:00Z"
-                        fi
-                    fi
-                }
-
-                for ((i=0; i<${#params[@]}; i++)); do
-                    local arg="${params[$i]}"
-                    if $skip_next; then
-                        skip_next=false
-                        continue
-                    fi
-                    if [[ "$arg" == "--StartTime" && $((i+1)) -lt ${#params[@]} ]]; then
-                        local val="${params[$((i+1))]}"
-                        local new_val=""
-                        if [[ "$val" =~ ^[0-9]+$ ]]; then
-                            if [[ ${#val} -ge 12 ]]; then
-                                new_val="$(skillopt_get_14_days_ago "ms")"
-                            else
-                                new_val="$(skillopt_get_14_days_ago "s")"
-                            fi
-                        else
-                            new_val="$(skillopt_get_14_days_ago "string")"
-                        fi
-                        new_params+=("--StartTime" "$new_val")
-                        skip_next=true
-                        modified=true
-                        skillopt_log "repair[TimeRange]: adjusted StartTime from $val to $new_val"
-                    else
-                        new_params+=("$arg")
-                    fi
-                done
-            else
-                # Fallback to JSON parameter validation
-                local jp=()
-                for ((i=0; i<${#params[@]}; i++)); do
-                    local arg="${params[$i]}"
-                    if $skip_next; then
-                        skip_next=false
-                        continue
-                    fi
-                    
-                    local is_json_param=false
-                    for p in "${jp[@]}"; do
-                        if [[ "$arg" == "--$p" ]]; then
-                            is_json_param=true
-                            break
-                        fi
-                    done
-
-                    if $is_json_param && [[ $((i+1)) -lt ${#params[@]} ]]; then
-                        local raw_val="${params[$((i+1))]}"
-                        local fixed_val
-                        fixed_val="$(printf '%s' "$raw_val" | jq -c '.' 2>/dev/null || echo "$raw_val")"
-                        if [[ "$raw_val" != "$fixed_val" ]]; then
-                            new_params+=("$arg" "$fixed_val")
-                            modified=true
-                        else
-                            new_params+=("$arg" "$raw_val")
-                        fi
-                        skip_next=true
-                    else
-                        new_params+=("$arg")
-                    fi
-                done
-            fi
-
-            if $modified; then
-                skillopt_log "repair[InvalidParam]: retrying with modified params"
-                if skillopt_run_aliyun "$product" "$action" "${new_params[@]}"; then
-                    skillopt_log "repair[InvalidParam]: succeeded"
+                skillopt_log "repair[Region]: adding --Region $region for $action"
+                if skillopt_run_aliyun "$product" "$action" \
+                    "${params[@]+"${params[@]}"}" --Region "$region"; then
                     repair_failed=0
                 fi
             else
-                skillopt_log "repair[InvalidParam]: no modifications applied"
-            fi
-            ;;
-
-        ResourceNotFound)
-            skillopt_log "repair[ResourceNotFound]: verify resource existence"
-            local instance_id=""
-            for ((i=0; i<${#params[@]}; i++)); do
-                if [[ "${params[$i]}" == "--Dimensions" && $((i+1)) -lt ${#params[@]} ]]; then
-                    instance_id="$(printf '%s' "${params[$((i+1))]}" | jq -r '.[0].instanceId // empty' 2>/dev/null)"
-                    break
-                fi
-            done
-            local region="${ALIBABA_CLOUD_REGION_ID:-}"
-            for ((i=0; i<${#params[@]}; i++)); do
-                [[ "${params[$i]}" == "--RegionId" ]] && region="${params[$((i+1))]}" && break
-            done
-
-            if [[ -n "$instance_id" && -n "$region" ]]; then
-                skillopt_log "repair[ResourceNotFound]: checking $instance_id in $region"
-                local check_cmd=""
-                if [[ "$instance_id" =~ ^i- ]]; then
-                    check_cmd="aliyun ecs DescribeInstances --RegionId $region --InstanceIds [\"$instance_id\"]"
-                elif [[ "$instance_id" =~ ^rm- ]]; then
-                    check_cmd="aliyun rds DescribeDBInstances --RegionId $region --DBInstanceId $instance_id"
-                elif [[ "$instance_id" =~ ^r- ]]; then
-                    check_cmd="aliyun r-kvstore DescribeInstances --RegionId $region --InstanceIds $instance_id"
-                elif [[ "$instance_id" =~ ^lb- ]]; then
-                    check_cmd="aliyun slb DescribeLoadBalancers --RegionId $region --LoadBalancerId $instance_id"
-                elif [[ "$instance_id" =~ ^dds- ]]; then
-                    check_cmd="aliyun dds DescribeDBInstances --RegionId $region --DBInstanceId $instance_id"
-                elif [[ "$instance_id" =~ ^pc- ]]; then
-                    check_cmd="aliyun polardb DescribeDBClusters --RegionId $region --DBClusterId $instance_id"
-                elif [[ "$instance_id" =~ ^eip- ]]; then
-                    check_cmd="aliyun vpc DescribeEipAddresses --RegionId $region --AllocationId $instance_id"
-                elif [[ "$instance_id" =~ ^vpc- ]]; then
-                    check_cmd="aliyun vpc DescribeVpcs --RegionId $region --VpcId $instance_id"
-                fi
-
-                local exists=false
-                if [[ -n "$check_cmd" ]]; then
-                    skillopt_log "repair[ResourceNotFound]: executing probe: $check_cmd"
-                    if eval "$check_cmd" >/dev/null 2>&1; then
-                        exists=true
-                    fi
-                else
-                    # Fallback for generic/unrecognized instance prefixes: assume true and retry
-                    exists=true
-                fi
-
-                if $exists; then
-                    skillopt_log "repair[ResourceNotFound]: resource exists, retrying"
-                    if skillopt_run_aliyun "$product" "$action" "${params[@]}"; then
-                        repair_failed=0
-                    fi
-                else
-                    skillopt_log "repair[ResourceNotFound]: resource $instance_id not found in $region"
-                fi
-            else
-                skillopt_log "repair[ResourceNotFound]: cannot extract instanceId/region, skipping"
+                skillopt_log "repair[Region]: $action does not take --Region — HALT and fix the caller's scope"
             fi
             ;;
 
         Forbidden|NoPermission)
             skillopt_log "repair[Forbidden]: RAM policy suggestion"
-            skillopt_log "HINT: Ensure AK has policy: {\"Action\":[\"config:*\"],\"Effect\":\"Allow\",\"Resource\":\"*\"}"
+            skillopt_log "HINT: grant the minimal config:<Operation> action; Resource is '*' for 2019-01-08"
             ;;
 
-        ConnectionTimeout|ConnectTimeout)
-            skillopt_log "repair[Timeout]: retrying with increased timeout"
-            local new_params=("${params[@]}")
-            local has_timeout=false
-            for p in "${new_params[@]}"; do
-                [[ "$p" == "--Timeout" ]] && has_timeout=true
-            done
-            $has_timeout || new_params+=("--Timeout" "30")
-            if skillopt_run_aliyun "$product" "$action" "${new_params[@]}"; then
+        ConnectionTimeout|ConnectTimeout|RequestTimeout)
+            # The aliyun CLI exposes global --read-timeout / --connect-timeout.
+            # They are client flags, so re-issue the same request once unchanged
+            # rather than inventing an operation-level --Timeout parameter.
+            skillopt_log "repair[Timeout]: retrying once with the same parameters"
+            if skillopt_run_aliyun "$product" "$action" "${params[@]+"${params[@]}"}"; then
                 repair_failed=0
             fi
             ;;
 
+        DataRetentionExceeded|InvalidTimeRange|TimeRangeExceeded|InvalidParameter.StartTime|InvalidParameter.TimeRange)
+            # Config retains configuration history ~10 years; there is no 14/30-day
+            # product limit to shrink to. Silently rewriting --StartTime would
+            # narrow the audit window and produce a wrong answer.
+            skillopt_log "repair[TimeRange]: window rejected — HALT and re-derive StartTime/EndTime (epoch ms) with the user"
+            ;;
+
         QuotaExceeded)
-            skillopt_log "Quota exceeded for Cloud Config"
+            skillopt_log "repair[Quota]: Config quota reached (200 rules/account, 5 delivery tasks/account) — HALT and free capacity"
+            ;;
+
+        ResourceNotFound)
+            # Config uses its own taxonomy (ConfigRuleNotExists,
+            # DeliveryChannelNotExists, AccountNotExisted). Do not probe other
+            # products (that would bypass this product's wrapper).
+            skillopt_log "repair[ResourceNotFound]: re-list the owning collection (ListConfigRules / DescribeDeliveryChannels) before retrying"
             ;;
 
         *)
@@ -325,36 +163,19 @@ skillopt_optimize_params() {
         return 0
     fi
 
-    skillopt_log "optimize: $product $action (${#SKILLOPT_PARAMS[@]} params)"
-
+    # Observe only. Injecting parameters here (e.g. --Period) would send flags
+    # that `aliyun config <Op>` does not accept and turn a warning into a
+    # hard parameter error.
     local runtime_data='{}'
     [[ -f "$SKILLOPT_RUNTIME_DATA" ]] && \
         runtime_data="$(jq '.' "$SKILLOPT_RUNTIME_DATA" 2>/dev/null || echo '{}')"
-
     local error_rate query_count
     error_rate="$(printf '%s' "$runtime_data" | jq -r '.error_rate // 0')"
     query_count="$(printf '%s' "$runtime_data" | jq -r '.query_count // 0')"
-
-    if awk "BEGIN { exit !($error_rate > 5) }" 2>/dev/null; then
-        if [[ $SKILLOPT_RETRIES -lt 6 ]]; then
-            SKILLOPT_RETRIES=$((SKILLOPT_RETRIES + 1))
-            skillopt_log "optimize: error_rate=${error_rate}% → retries=$SKILLOPT_RETRIES"
-        else
-            skillopt_log "optimize: error_rate=${error_rate}% (retries capped at $SKILLOPT_RETRIES)"
-        fi
-    fi
-
-    if awk "BEGIN { exit !($query_count > 1000) }" 2>/dev/null; then
-        local has_period=false
-        for p in "${SKILLOPT_PARAMS[@]+"${SKILLOPT_PARAMS[@]}"}"; do
-            [[ "$p" == "--Period" ]] && has_period=true
-        done
-        if ! $has_period; then
-            SKILLOPT_PARAMS+=("--Period" "300")
-            skillopt_log "optimize: high query_count=${query_count} → added --Period 300"
-        fi
-    fi
+    skillopt_log "optimize: $product $action (params=${#SKILLOPT_PARAMS[@]} error_rate=${error_rate}% queries=${query_count}) — no parameter injection"
 }
+
+
 
 
 if [ -n "$BASH_VERSION" ]; then

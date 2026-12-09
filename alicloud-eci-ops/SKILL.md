@@ -13,7 +13,7 @@ description: >-
   worker-node clusters, or container image building.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+
   runtime (for JIT SDK fallback), valid API credentials, network access to
   Alibaba Cloud ECI endpoints.
 metadata:

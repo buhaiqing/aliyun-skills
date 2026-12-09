@@ -31,8 +31,8 @@ brew install jq                    # macOS
 apt install jq                     # Ubuntu/Debian
 
 # 安装 aliyun CLI
-curl -O https://aliyuncli.alicdn.com/aliyun-cli-linux-3.0.6-amd64.tgz
-tar xzf aliyun-cli-linux-3.0.6-amd64.tgz
+curl -O https://aliyuncli.alicdn.com/aliyun-cli-linux-3.3.23-amd64.tgz
+tar xzf aliyun-cli-linux-3.3.23-amd64.tgz
 sudo cp aliyun /usr/local/bin/
 
 # 配置凭证

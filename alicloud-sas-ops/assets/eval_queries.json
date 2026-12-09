@@ -1,32 +1,168 @@
-[
-  {"query": "查看云安全中心里有哪些高危资产", "should_trigger": true},
-  {"query": "Security Center agent is offline on my ECS instances", "should_trigger": true},
-  {"query": "List security alerts from SAS in the last 24 hours", "should_trigger": true},
-  {"query": "DescribeSuspEvents for suspicious process alerts", "should_trigger": true},
-  {"query": "帮我生成云安全中心 Agent 安装命令", "should_trigger": true},
-  {"query": "Query CVE vulnerabilities in Security Center", "should_trigger": true},
-  {"query": "基线检查通过率下降了，用 API 查一下", "should_trigger": true},
-  {"query": "安全评分规则怎么通过 OpenAPI 查询", "should_trigger": true},
-  {"query": "检测 AccessKey 泄露记录", "should_trigger": true},
-  {"query": "对这台服务器执行一次病毒查杀任务", "should_trigger": true},
-  {"query": "Handle security alert SuspUuid and quarantine the file", "should_trigger": true},
-  {"query": "DescribeCloudCenterInstances with riskStatus YES", "should_trigger": true},
-  {"query": "主机上有可疑进程告警，帮我排查", "should_trigger": true},
-  {"query": "卸载云安全中心客户端", "should_trigger": true},
-  {"query": "导出安全告警到文件", "should_trigger": true},
-  {"query": "防勒索策略有哪些服务器没装 agent", "should_trigger": true},
-  {"query": "容器镜像漏洞列表查一下", "should_trigger": true},
-  {"query": "开通安全中心高级版试用", "should_trigger": true},
-  {"query": "查看我的阿里云账单费用", "should_trigger": false},
-  {"query": "创建 RAM 用户并授权", "should_trigger": false},
-  {"query": "谁删除了我的 ECS？查操作审计", "should_trigger": false},
-  {"query": "配置 WAF 防护规则", "should_trigger": false},
-  {"query": "创建 KMS 密钥用于磁盘加密", "should_trigger": false},
-  {"query": "创建一个 RDS 实例", "should_trigger": false},
-  {"query": "查询 SLS 日志库里的应用日志", "should_trigger": false},
-  {"query": "配置 SLB 监听和后端服务器", "should_trigger": false},
-  {"query": "ACK 集群节点扩缩容", "should_trigger": false},
-  {"query": "生成 alicloud-ecs-ops skill", "should_trigger": false},
-  {"query": "NAT 网关 SNAT 规则配置", "should_trigger": false},
-  {"query": "PolarDB 慢 SQL 分析", "should_trigger": false}
-]
+{
+  "queries": [
+    {
+      "query": "查看云安全中心里有哪些高危资产",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "Security Center agent is offline on my ECS instances",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "List security alerts from SAS in the last 24 hours",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "DescribeSuspEvents for suspicious process alerts",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "帮我生成云安全中心 Agent 安装命令",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Query CVE vulnerabilities in Security Center",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "基线检查通过率下降了，用 API 查一下",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "安全评分规则怎么通过 OpenAPI 查询",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "检测 AccessKey 泄露记录",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "对这台服务器执行一次病毒查杀任务",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Handle security alert SuspUuid and quarantine the file",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "DescribeCloudCenterInstances with riskStatus YES",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "主机上有可疑进程告警，帮我排查",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "卸载云安全中心客户端",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "导出安全告警到文件",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "防勒索策略有哪些服务器没装 agent",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "容器镜像漏洞列表查一下",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "开通安全中心高级版试用",
+      "expected_skill": "alicloud-sas-ops",
+      "priority": "P1"
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "查看我的阿里云账单费用",
+      "expected_skill": "alicloud-billing-ops",
+      "rationale": "Owned by alicloud-billing-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "创建 RAM 用户并授权",
+      "expected_skill": "alicloud-ram-ops",
+      "rationale": "Owned by alicloud-ram-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "谁删除了我的 ECS？查操作审计",
+      "expected_skill": "alicloud-actiontrail-ops",
+      "rationale": "Owned by alicloud-actiontrail-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "配置 WAF 防护规则",
+      "expected_skill": "alicloud-waf-ops",
+      "rationale": "Owned by alicloud-waf-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "创建 KMS 密钥用于磁盘加密",
+      "expected_skill": "alicloud-kms-ops",
+      "rationale": "Owned by alicloud-kms-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "创建一个 RDS 实例",
+      "expected_skill": "alicloud-rds-ops",
+      "rationale": "Owned by alicloud-rds-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "查询 SLS 日志库里的应用日志",
+      "expected_skill": "alicloud-sls-ops",
+      "rationale": "Owned by alicloud-sls-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "配置 SLB 监听和后端服务器",
+      "expected_skill": "alicloud-slb-ops",
+      "rationale": "Owned by alicloud-slb-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "ACK 集群节点扩缩容",
+      "expected_skill": "alicloud-ack-ops",
+      "rationale": "Owned by alicloud-ack-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "生成 alicloud-ecs-ops skill",
+      "expected_skill": "alicloud-skill-generator",
+      "rationale": "Owned by alicloud-skill-generator",
+      "priority": "P1"
+    },
+    {
+      "query": "NAT 网关 SNAT 规则配置",
+      "expected_skill": "alicloud-nat-ops",
+      "rationale": "Owned by alicloud-nat-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "PolarDB 慢 SQL 分析",
+      "expected_skill": "alicloud-polar-mysql-ops",
+      "rationale": "Owned by alicloud-polar-mysql-ops",
+      "priority": "P1"
+    }
+  ]
+}

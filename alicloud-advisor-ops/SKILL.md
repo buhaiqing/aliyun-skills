@@ -12,9 +12,9 @@ description: >-
   (use the specific product skill), or real-time alerting.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+
   runtime (for JIT SDK fallback), valid API credentials, network access to
-  Alibaba Cloud endpoints. Plugin `aliyun-cli-advisor` must be installed:
+  Alibaba Cloud endpoints. Plugin `aliyun-cli-advisor` >= 3.3.23 must be installed:
   `aliyun plugin install --names aliyun-cli-advisor`.
 metadata:
   author: alicloud

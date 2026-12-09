@@ -18,7 +18,7 @@ compatibility: >-
   aliyun-cli-config`.
 metadata:
   author: alicloud
-  version: "1.0.0"
+  version: "1.1.0"
   last_updated: "2026-12-09"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   go_version_minimum: "1.21"
@@ -64,6 +64,10 @@ Key product facts that shape every flow:
 - **Monitoring scope is a resource-type allowlist.** Only resource types inside
   the recorder scope are tracked. A custom scope does **not** auto-include new
   services; the default all-type scope does.
+- **`StartConfigurationRecorder` accepts no scope list.** Its only flag is
+  `--EnterpriseEdition`; it enables collection with the **default all-type
+  scope**. A custom scope requires the deprecated `PutConfigurationRecorder
+  --ResourceTypes` (prefer 2020-09-07 `UpdateConfigurationRecorder`, SDK).
 - **10-minute recording window.** A change that is reverted inside the same
   window may be invisible; do not claim per-mutation forensics.
 - **Configuration history is retained long-term (10 years per product docs).**
@@ -378,8 +382,9 @@ explicit confirmation — trigger a rule evaluation or change rule state.
 
 ```bash
 # The wrapper passes the API name through to the CLI.
+# Normalize first: ResourceTypes may arrive as strings or as one JSON-array string.
 ./scripts/config-harness-wrapper.sh GetSupportedResourceTypes \
-  | jq '.ResourceTypes | length'
+  | jq '[.ResourceTypes[] | (fromjson? // .)] | flatten | length'
 
 # Read-only: confirms recorder status and current monitoring scope.
 ./scripts/config-harness-wrapper.sh DescribeConfigurationRecorder
@@ -422,7 +427,7 @@ END_MS=$(( $(date -u +%s) * 1000 ))
 ```
 
 > Worked examples are deliberately read-only. Side-effect operations are
-> documented only in [Execution Flows](#execution-flows-agent-readable) with
+> documented only in [execution-flows.md](references/execution-flows.md) with
 > their confirmation gates.
 
 ## Capabilities at a Glance
@@ -443,7 +448,8 @@ END_MS=$(( $(date -u +%s) * 1000 ))
 | `DescribeCompliance` | Compliance result statistics | Low | None |
 | `DescribeComplianceSummary` | Account compliance rollup | Low | None |
 | `StartConfigRuleEvaluation` | One-shot rule/pack evaluation | Medium | **Medium** — writes results |
-| `StartConfigurationRecorder` | Set monitoring scope | Medium | **High** — changes what is audited |
+| `StartConfigurationRecorder` | Enable the recorder (default all-type scope; no scope list) | Medium | **High** — changes what is audited |
+| `PutConfigurationRecorder` (deprecated) | Set a custom resource-type scope | Medium | **High** — changes what is audited |
 | `StopConfigRules` | Disable rules | Low | **High** — compliance gap |
 | `ActiveConfigRules` (deprecated) | Enable rules | Low | **High** — changes monitoring |
 | `DeleteConfigRules` | Delete rules and their history | Low | **High** — irreversible |
@@ -458,7 +464,8 @@ and records the user's confirmation in the task trace.
 | Operation | Impact | Confirmation requirement | Reversibility |
 |-----------|--------|--------------------------|---------------|
 | `StartConfigRuleEvaluation` | Invokes the rule (managed or FC custom); writes evaluation results. No resource mutation. | Show rule/pack ID, name, scope, risk level, and that an evaluation will run; require an explicit "yes". | Re-runnable; ignored results restorable with `--RevertEvaluation true`. |
-| `StartConfigurationRecorder` | Replaces the monitored resource-type scope. Only future changes are recorded; no backfill. | Show current vs requested resource types and the historical gap; require explicit confirmation. | Re-run with the previous list restores scope; the historical gap is permanent. |
+| `StartConfigurationRecorder` | Enables collection with the **default all-type scope** (the only flag is `--EnterpriseEdition`). Only future changes are recorded; no backfill. | Show current recorder status and that the default scope is all supported types plus the historical gap; require explicit confirmation. | Recorder enablement is largely irreversible from this CLI (no `StopConfigurationRecorder` in 2019-01-08); the historical gap is permanent. |
+| `PutConfigurationRecorder` (deprecated) | Replaces the custom resource-type scope. Only future changes are recorded; no backfill. | Show current vs requested resource types and the historical gap; require explicit confirmation. | Re-run with the previous list restores scope; the historical gap is permanent. |
 | `StopConfigRules` | Disables rules; no new compliance evaluation for those rules. | Enumerate rule IDs, names, and current states; require explicit confirmation. | Yes — `ActiveConfigRules` (deprecated). |
 | `ActiveConfigRules` (deprecated) | Enables rules; evaluation resumes. | Enumerate rule IDs and states; require explicit confirmation. | Yes — `StopConfigRules`. |
 | `DeleteConfigRules` | Deletes the rules; their evaluation history is no longer queryable. Compliance coverage is lost. | **Double confirmation**: (1) enumerate IDs/names and get "confirm"; (2) require the user to type `DELETE <rule-id>`. Run GCL; `Safety = 0` → ABORT. | **No** — irreversible. |
@@ -469,336 +476,24 @@ and records the user's confirmation in the task trace.
 
 ## Execution Flows (Agent-Readable)
 
-Every operation follows **Pre-flight → Execute → Validate → Recover**. Never
-skip validation. Commands are shown as CLI payloads; prefix each with
-`./scripts/config-harness-wrapper.sh` per Runtime Rules.
-
-### Operation 1: Paginated Resource Inventory
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Wrapper | `test -x ./scripts/config-harness-wrapper.sh` | Exit 0 | HALT; restore wrapper |
-| Credentials | `test -n "$ALIBABA_CLOUD_ACCESS_KEY_ID"` and secret set | Non-empty | HALT; user configures env |
-| Recorder enabled | `DescribeConfigurationRecorder` | `$.ConfigurationRecorder` is present | If empty, run Operation 5 (`StartConfigurationRecorder`) with confirmation |
-| Resource type | `GetSupportedResourceTypes` | Requested type is present | Correct the spelling; do not guess |
-| Page size | User input | 1–100 (default 100) | Clamp and notify |
-| Region scope | User input | Explicit region list | Ask once; do not silently use "all" |
-
-#### CLI Execution
-
-```bash
-page=1
-fetched=0
-total=0
-while :; do
-  page_json=$(./scripts/config-harness-wrapper.sh ListDiscoveredResources \
-    --PageNumber "$page" \
-    --PageSize 100 \
-    --ResourceTypes "ACS::ECS::Instance" \
-    --Regions "cn-hangzhou,cn-shanghai")
-  echo "$page_json" | jq -c \
-    '.DiscoveredResourceProfiles.DiscoveredResourceProfileList[] | {ResourceId, ResourceType, Region, ResourceStatus, ResourceDeleted}'
-  count=$(echo "$page_json" | jq '.DiscoveredResourceProfiles.DiscoveredResourceProfileList | length')
-  total=$(echo "$page_json" | jq '.DiscoveredResourceProfiles.TotalCount')
-  fetched=$((fetched + count))
-  [ "$count" -eq 0 ] && break
-  [ "$fetched" -ge "$total" ] && break
-  page=$((page + 1))
-done
-echo "fetched=$fetched total=$total" >&2
-```
-
-To include deleted resources, repeat with `--ResourceDeleted 0`; the default
-(1) returns retained resources only.
-
-#### Validation
-
-- `TotalCount` is stable across pages; accumulated count reaches it.
-- Stop on an empty page even if `fetched < total`; report the shortfall.
-- Every row has `ResourceId`, `ResourceType`, `Region`; `ResourceDeleted` is
-  `0` or `1`.
-- The region list in the output is a subset of the requested regions.
-- Do not claim "no resources" until at least one page returned successfully.
-
-#### Failure Recovery
-
-| Error | Action |
-|-------|--------|
-| `NoPermission` | HALT; grant `config:ListDiscoveredResources` and `config:GetSupportedResourceTypes` |
-| `Invalid.ResourceTypes.Value` | HALT; verify the resource-type spelling and `PageSize` ≤ 100 |
-| `Throttling` | Backoff 1s / 2s / 4s; reduce parallelism, not page size |
-| `ServiceUnavailable` | Retry up to 3 times, then HALT with `RequestId` |
-| Empty recorder | Do not silently start recording; run Operation 5 with confirmation |
-
-### Operation 2: Resource Detail + Configuration Timeline
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Resource identity | From Operation 1 or user | `ResourceId` + `ResourceType` (+ `Region`) | Ask once; do not guess |
-| Time window | User input converted to epoch ms | `StartTime < EndTime`; default last 30 days | HALT; fix conversion |
-| Page size | User input | `Limit` 1–100 | Clamp |
-| Region | User input | Required for timeline | Ask once |
-
-#### CLI Execution
-
-```bash
-# Current (or last known) configuration detail.
-./scripts/config-harness-wrapper.sh DescribeDiscoveredResource \
-  --ResourceId i-bp1example \
-  --ResourceType ACS::ECS::Instance \
-  --Region cn-hangzhou
-
-# Timeline, following NextToken until exhausted.
-START_MS=$(( $(date -u +%s) * 1000 - 2592000000 ))
-END_MS=$(( $(date -u +%s) * 1000 ))
-token=""
-while :; do
-  if [ -z "$token" ]; then
-    resp=$(./scripts/config-harness-wrapper.sh GetResourceConfigurationTimeline \
-      --Region cn-hangzhou \
-      --ResourceId i-bp1example \
-      --ResourceType ACS::ECS::Instance \
-      --StartTime "$START_MS" \
-      --EndTime "$END_MS" \
-      --Limit 100)
-  else
-    resp=$(./scripts/config-harness-wrapper.sh GetResourceConfigurationTimeline \
-      --Region cn-hangzhou \
-      --ResourceId i-bp1example \
-      --ResourceType ACS::ECS::Instance \
-      --StartTime "$START_MS" \
-      --EndTime "$END_MS" \
-      --Limit 100 \
-      --NextToken "$token")
-  fi
-  echo "$resp" | jq -c \
-    '.ResourceConfigurationTimeline.ConfigurationList[] | {CaptureTime, ConfigurationDiff, ResourceEventType}'
-  token=$(echo "$resp" | jq -r '.ResourceConfigurationTimeline.NextToken // empty')
-  [ -z "$token" ] && break
-done
-```
-
-#### Validation
-
-- `CaptureTime` is non-decreasing; entries fall inside the requested window.
-- `NextToken` changes on every page and eventually becomes empty.
-- A deleted resource (`ResourceDeleted=0`) may still return historical
-  timeline entries; do not treat that as a live resource.
-- An empty `Configuration` is not proof of "no change" — check `ConfigurationDiff`.
-- The 10-minute recording window means rapid change/revert cycles may be absent;
-  state this limitation when the user expects every mutation.
-
-#### Failure Recovery
-
-| Error | Action |
-|-------|--------|
-| `NoPermission` | HALT; grant `config:DescribeDiscoveredResource` / `config:GetResourceConfigurationTimeline` |
-| `Invalid.region.Value` | HALT; confirm `--Region`, and that `StartTime`/`EndTime` are epoch milliseconds |
-| `ServiceUnavailable` | Retry with backoff; preserve `NextToken` only for the same resource/window |
-| Repeated `NextToken` | HALT; report possible pagination loop with `RequestId` |
-
-### Operation 3: Rule List/Detail + Compliance Summary
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Rule ID (optional) | User input or `ListConfigRules` | `cr-...` | Ask once |
-| Compliance filter (optional) | User input | Accepted `ComplianceType` value | Verify enum with `--help` |
-| Page size | User input | 1–100 | Clamp |
-| API version | Product context | Compliance-pack **listing** is 2020-09-07 SDK only | Do not call a non-existent CLI op |
-
-#### CLI Execution
-
-```bash
-# Rule inventory (optionally filter by state, risk, or compliance pack).
-./scripts/config-harness-wrapper.sh ListConfigRules \
-  --PageSize 100 \
-  --ConfigRuleState ACTIVE
-
-# Rule detail.
-./scripts/config-harness-wrapper.sh DescribeConfigRule \
-  --ConfigRuleId cr-xxxxxxxx
-
-# Compliance counts for the account, and for one resource.
-./scripts/config-harness-wrapper.sh DescribeCompliance \
-  --ComplianceType NON_COMPLIANT
-
-./scripts/config-harness-wrapper.sh DescribeCompliance \
-  --ResourceType ACS::ECS::Instance \
-  --ResourceId i-bp1example \
-  --ComplianceType NON_COMPLIANT
-
-./scripts/config-harness-wrapper.sh DescribeComplianceSummary
-
-# Evaluation results (paginated).
-./scripts/config-harness-wrapper.sh DescribeEvaluationResults \
-  --ConfigRuleId cr-xxxxxxxx \
-  --ComplianceType NON_COMPLIANT \
-  --PageNumber 1 \
-  --PageSize 100
-```
-
-> **Compliance packs:** `ListCompliancePacks` and `CreateCompliancePack` are
-> **2020-09-07 SDK/OpenAPI only** — there is no `aliyun config` command for
-> them. The CLI accepts `--CompliancePackId` on `ListConfigRules` and
-> `StartConfigRuleEvaluation` when the ID is already known.
-
-#### Validation
-
-- `ConfigRuleState` is one of `ACTIVE`, `EVALUATING`, `INACTIVE`.
-- Rule IDs are unique; `TotalCount` matches the accumulated rows.
-- `Compliances[]` buckets add up to at most `TotalCount`; an empty
-  `Compliances` array means "no result", not "compliant".
-- An `EVALUATING` rule means results are in flight; do not report a final
-  verdict until it returns to `ACTIVE`.
-
-#### Failure Recovery
-
-| Error | Action |
-|-------|--------|
-| `ConfigRuleNotExists` | Refresh `ListConfigRules`; HALT if the ID is still absent |
-| `NoPermission` | HALT; grant `config:ListConfigRules`, `config:DescribeConfigRule`, `config:DescribeCompliance*` |
-| `Invalid.ConfigRuleId.Value` | HALT; re-check the rule ID, the `ComplianceType` enum, and page bounds |
-| `Throttling` | Backoff; do not fan out rule-detail calls in parallel |
-
-### Operation 4: One-Shot Rule Evaluation (Side Effect)
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Target | User input | Exactly one of `--ConfigRuleId` or `--CompliancePackId` | HALT; the API requires one, not both |
-| Rule state | `DescribeConfigRule` | `ACTIVE` (not already `EVALUATING`) | Wait or HALT; never start a duplicate evaluation |
-| Impact disclosure | Agent | Rule name, scope, risk, and "this writes evaluation results" stated | Do not proceed |
-| Confirmation | User | Explicit "yes" in this session | ABORT |
-| GCL | Rubric | Pass (Safety > 0) | ABORT |
-
-#### CLI Execution
-
-```bash
-# Requires explicit user confirmation BEFORE this call.
-./scripts/config-harness-wrapper.sh StartConfigRuleEvaluation \
-  --ConfigRuleId cr-xxxxxxxx
-```
-
-#### Validation
-
-```bash
-# Bounded poll: 5s interval, 300s maximum.
-for i in $(seq 1 60); do
-  state=$(./scripts/config-harness-wrapper.sh DescribeConfigRule \
-    --ConfigRuleId cr-xxxxxxxx | jq -r '.ConfigRule.ConfigRuleState')
-  [ "$state" = "ACTIVE" ] && break
-  sleep 5
-done
-```
-
-- If the rule was already `ACTIVE` before the call, do not treat that as
-  completion; confirm fresh results via `DescribeEvaluationResults` or the
-  evaluation timestamp.
-- Report "evaluation in progress" rather than "compliant/non-compliant" when
-  no new result is observable.
-- A write call that returns `ProcessIsRunning` is **not** a success.
-
-#### Failure Recovery
-
-| Error | Action |
-|-------|--------|
-| `ConfigRuleNotExists` | Rule ID not found; re-list before retrying |
-| `ProcessIsRunning` | Wait for the current evaluation; do not retry in parallel |
-| `ConfigRuleStatusNotActive` | Rule is not active; enable it via Operation 5 with confirmation, then retry |
-| `ConfigRuleStatusNotInActive` | Wrong lifecycle state for this operation; HALT and re-read the rule |
-| `NoPermission` | HALT; grant `config:StartConfigRuleEvaluation` |
-| `ServiceUnavailable` | Retry once after backoff; if still failing, report in-progress |
-
-### Operation 5: Enable / Disable Rules (Side Effect)
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Rule IDs | User input | ≤ 20 IDs, comma-separated | Split into batches; never invent IDs |
-| Current states | `DescribeConfigRule` per ID | Known before change | HALT if any ID is unknown |
-| Impact disclosure | Agent | Monitoring gap (stop) or resumed evaluation (enable) stated | Do not proceed |
-| Confirmation | User | Explicit "yes" for the exact ID list | ABORT |
-| GCL | Rubric | Pass (Safety > 0) | ABORT |
-
-#### CLI Execution
-
-```bash
-# Disable rules. Requires confirmation.
-./scripts/config-harness-wrapper.sh StopConfigRules \
-  --ConfigRuleIds "cr-xxxx,cr-yyyy"
-
-# Enable rules. Requires confirmation.
-# NOTE: ActiveConfigRules is deprecated, but it is the only CLI operation
-# that enables rules; prefer the 2019-01-08 SDK for new automation.
-./scripts/config-harness-wrapper.sh ActiveConfigRules \
-  --ConfigRuleIds "cr-xxxx,cr-yyyy"
-```
-
-#### Validation
-
-- Re-read each ID with `DescribeConfigRule`; stop → `INACTIVE`, enable →
-  `ACTIVE`.
-- Batch calls may partially succeed; report per-ID state, never a single
-  "done".
-- The request accepts at most 20 IDs (`Invalid.ConfigRuleIds.SizeExceed`).
-
-#### Failure Recovery
-
-| Error | Action |
-|-------|--------|
-| `ConfigRuleStatusNotActive` | The stop target is not active; re-read state and report no-op |
-| `ConfigRuleStatusNotInActive` | The enable target is not inactive; re-read state and report no-op |
-| `Invalid.ConfigRuleIds.SizeExceed` | Split into batches of ≤ 20 |
-| `NoPermission` | HALT; grant `config:StopConfigRules` / `config:ActiveConfigRules` |
-| Partial batch failure | Re-list every ID; report changed / unchanged / missing explicitly |
-
-### Operation 6: Delete Rules (Destructive)
-
-#### Pre-flight Checks
-
-| Check | Method | Expected | On Failure |
-|-------|--------|----------|------------|
-| Rule IDs | User input + `DescribeConfigRule` | Exact, existing IDs; ≤ 20 | HALT; never infer IDs |
-| Rule state | `DescribeConfigRule` | Prefer `INACTIVE`; active rules are high risk | Stop first (Operation 5) or require explicit risk acceptance |
-| Compliance-pack membership | 2020-09-07 SDK/OpenAPI check | Rule is not required by a pack | HALT; removing a pack-managed rule is a governance change |
-| History impact | Agent | "Evaluation history is deleted with the rule" stated | Do not proceed |
-| First confirmation | User | Enumerated IDs/names acknowledged | ABORT |
-| Second confirmation | User | User types `DELETE <rule-id>` for each batch | ABORT |
-| GCL | Rubric | Pass; `Safety = 0` → ABORT | ABORT |
-
-#### CLI Execution
-
-```bash
-# DESTRUCTIVE — double confirmation and GCL are mandatory before this line.
-./scripts/config-harness-wrapper.sh DeleteConfigRules \
-  --ConfigRuleIds "cr-xxxx,cr-yyyy"
-```
-
-#### Validation
-
-- `DescribeConfigRule` for each ID returns `ConfigRuleNotExists`.
-- `ListConfigRules` no longer contains any deleted ID.
-- A batch may partially succeed; report each ID as deleted or still present.
-- Never report completion from the delete response alone.
-
-#### Failure Recovery
-
-| Error | Action |
-|-------|--------|
-| `ConfigRuleNotExists` | Already absent; report idempotent success for that ID |
-| `ConfigRuleCanNotDelete` | HALT; rule state or compliance-pack membership blocks deletion — do not force it |
-| `Invalid.ConfigRuleIds.SizeExceed` | Split into batches of ≤ 20 |
-| `NoPermission` | HALT; grant `config:DeleteConfigRules` |
-| Partial batch | Re-list all IDs and report the exact remaining set; do not retry blindly |
-| `ServiceUnavailable` | Re-list before retrying; the previous attempt may have applied |
+Every operation follows **Pre-flight → Execute → Validate → Recover**. The full
+flows — commands, validation invariants, and per-operation recovery tables —
+live in [execution-flows.md](references/execution-flows.md) so this file stays a
+routable index (TE-6).
+
+| # | Flow | Class | Gate |
+|---|------|-------|------|
+| 0 | Enable the recorder / inspect scope | side effect | [Safety Gate](#safety-gate-mandatory) |
+| 1 | Paginated resource inventory | read-only | — |
+| 2 | Resource detail + configuration/compliance timeline | read-only | — |
+| 3 | Rule list/detail + compliance summary | read-only | — |
+| 4 | One-shot rule evaluation | side effect | [Safety Gate](#safety-gate-mandatory) |
+| 5 | Enable / disable rules | side effect | [Safety Gate](#safety-gate-mandatory) |
+| 6 | Delete rules | destructive | double confirmation + GCL |
+
+Dependency between flows: Flow 1 needs a `REGISTERED` recorder — if
+`DescribeConfigurationRecorder` shows `REGISTRABLE`, run Flow 0 **with
+confirmation**; never enable recording as a silent side step of a read.
 
 ## Failure Recovery Reference
 
@@ -813,7 +508,7 @@ in every failure report; credentials never are.
 | `ServiceUnavailable` | Temporary service outage | Yes (3) | Backoff 1s / 2s / 4s, then HALT |
 | `ConfigRuleNotExists` | Rule ID not found | No | Refresh `ListConfigRules`; HALT if absent |
 | `ConfigRuleExists` | Rule name conflict | No | Reuse the existing rule or choose a new name |
-| `ExceedMaxRuleCount` | Rule quota exceeded (200/account) | No | HALT; remove unused rules via Operation 6 or request quota |
+| `ExceedMaxRuleCount` | Rule quota exceeded (200/account) | No | HALT; remove unused rules via Flow 6 or request quota |
 | `DeliveryChannelNotExists` | No delivery channel configured | No | HALT; configure SLS/OSS/MNS target first (deprecated write ops) |
 | `DeliveryChannelOssUnreachable` | OSS target unreachable | No | HALT; verify bucket, ARN, and role permissions |
 | `DeliveryChannelSlsUnreachable` | SLS target unreachable | No | HALT; verify project/logstore and permissions |
@@ -844,6 +539,7 @@ in every failure report; credentials never are.
 
 | File | Purpose |
 |------|---------|
+| [execution-flows.md](references/execution-flows.md) | Flows 0–6: pre-flight, commands, validation, recovery, operating rules |
 | [core-concepts.md](references/core-concepts.md) | Product model, monitoring scope, 10-minute window, retention, quotas, dependencies |
 | [api-sdk-usage.md](references/api-sdk-usage.md) | Operation map, parameters, response fields, pagination, 2020-09-07 SDK-only features |
 | [cli-usage.md](references/cli-usage.md) | `aliyun config` command map, parameter formats, deprecated ops, coverage gaps |
@@ -854,69 +550,23 @@ in every failure report; credentials never are.
 | [prompt-examples.md](references/prompt-examples.md) | Copy-paste natural-language prompts (read-only first) |
 | [rubric.md](references/rubric.md) | GCL Critic scoring dimensions (`rubric_version: 1.0.0`) |
 | [prompt-templates.md](references/prompt-templates.md) | GCL Generator / Critic prompt templates |
-| [eval_queries.json](assets/eval_queries.json) | Trigger-boundary evaluation queries |
+| [eval_queries.json](assets/eval_queries.json) | Trigger-boundary evaluation queries (10 positive / 10 negative) |
 | [example-config.yaml](assets/example-config.yaml) | Variable and delivery-channel examples with YAML anchors |
 
-## Operational Best Practices
+## Token Efficiency (P0)
 
-- **Read-only first.** Inventory, detail, timeline, and compliance reads carry
-  no risk; exhaust them before proposing any write.
-- **State the audit window.** "All time" is not a valid default; timelines
-  default to 30 days and must be widened explicitly.
-- **Treat monitoring scope as a change.** `StartConfigurationRecorder` is not
-  a read; changes are not backfilled, so widening scope today does not explain
-  last month.
-- **Respect the 10-minute window.** Do not promise per-mutation forensics from
-  Cloud Config; pair with ActionTrail when the question is "who changed this".
-- **Paginate sequentially.** `PageSize=100`, one page at a time; parallel page
-  storms trigger `Throttling`.
-- **Use `NextToken` only within one resource/window.** Never reuse a token
-  across resources or time ranges.
-- **Keep rule batches ≤ 20.** This is an API limit, not a preference.
-- **Least privilege.** Read-only audits need `config:List*` / `config:Describe*`
-  / `config:Get*`; write actions are granted only for the confirmed operation.
-- **Mask credentials everywhere.** Logs, errors, and traces must never contain
-  the AccessKey secret.
-- **Correlate, do not duplicate.** Delegate identity to RAM, API call history
-  to ActionTrail, and host security to SAS.
+Full rules: [docs/token-efficiency-strategy.md](../docs/token-efficiency-strategy.md).
+Skill-specific applications:
 
-## Token Efficiency Guidelines (P0 — 强制)
-
-### TE-1: API Query > Static Tables
-
-Do not hard-code a resource-type catalog. Query it:
-
-```bash
-./scripts/config-harness-wrapper.sh GetSupportedResourceTypes \
-  | jq -r '[.ResourceTypes[] | (fromjson? // .)] | flatten[]' | sort
-```
-
-The list changes as new services onboard; a static table would drift.
-
-### TE-2: No docstrings in code
-
-Generated Go SDK helpers use inline comments only.
-
-### TE-3: Compact error tables
-
-One code per row, three columns hard limit; full diagnostics live in
-[troubleshooting.md](references/troubleshooting.md).
-
-### TE-4: Centralized JSON paths
-
-All paths are declared once in
-[Centralized JSON Paths](#centralized-json-paths); flows and references reuse
-them instead of repeating containers.
-
-### TE-5: YAML anchors in example-config.yaml
-
-`dev` / `prod` anchors eliminate repeated region and delivery fields; see
-[example-config.yaml](assets/example-config.yaml).
-
-### TE-6: Eliminate cross-file duplicate flows
-
-`SKILL.md` owns the end-to-end flow. Reference files add parameters, field
-details, and recovery depth — they do not re-document the same flow.
+- **Resource types are queried, never tabulated** (TE-1):
+  `./scripts/config-harness-wrapper.sh GetSupportedResourceTypes | jq '[.ResourceTypes[] | (fromjson? // .)] | flatten | sort'`
+- **JSON paths are declared once** in [Centralized JSON Paths](#centralized-json-paths);
+  flows and references reuse them (TE-4).
+- **Error rows stay compact** (TE-3): one code per row; full diagnostics live in
+  [troubleshooting.md](references/troubleshooting.md).
+- **YAML anchors** deduplicate region/delivery fields (TE-5):
+  [example-config.yaml](assets/example-config.yaml).
+- **Commands live in references, not here** (TE-6): [execution-flows.md](references/execution-flows.md).
 
 ## Quality Gate (GCL)
 
@@ -927,9 +577,9 @@ user; read-only operations are exempt.
 
 | Aspect | Setting |
 |--------|---------|
-| **Classification** | **`required`** (`Required? = Yes`) — the skill exposes `DeleteConfigRules`, `StopConfigRules`, and `StartConfigurationRecorder` |
+| **Classification** | **`required`** (`Required? = Yes`) — the skill exposes `DeleteConfigRules`, `StopConfigRules`, `StartConfigurationRecorder`, and the deprecated `PutConfigurationRecorder` / `PutDeliveryChannel` |
 | **`max_iter`** | 2 |
-| **Most-scrutinized ops** | `DeleteConfigRules` (irreversible + history loss), `StopConfigRules` (compliance gap), `StartConfigurationRecorder` (audit-scope change, no backfill) |
+| **Most-scrutinized ops** | `DeleteConfigRules` (irreversible + history loss), `StopConfigRules` (compliance gap), `StartConfigurationRecorder` (audit-scope change, no backfill, no CLI off-switch), `PutConfigurationRecorder` (scope replacement) |
 | **Rubric** | [references/rubric.md](references/rubric.md) |
 | **Prompt templates** | [references/prompt-templates.md](references/prompt-templates.md) |
 | **`rubric_version`** | `1.0.0` |
@@ -949,6 +599,7 @@ GCL rules for this skill:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.1.0 | 2026-12-09 | Flows 0–6 moved to `references/execution-flows.md` (TE-6, progressive disclosure); added the missing recorder flow; corrected `StartConfigurationRecorder` semantics (no scope list, default all-type scope, no CLI off-switch) and added the deprecated `PutConfigurationRecorder` gate; fixed the resource-type count command; added a `token efficiency` pointer instead of a duplicated rule list |
 | 1.0.0 | 2026-12-09 | Initial release: Cloud Config 2019-01-08 CLI runbook, 25 exposed operations, six execution flows, wrapper-first rules, Safety Gate, GCL (`required`, `max_iter=2`), 2020-09-07 SDK-only coverage notes |
 
 ## See Also — Meta-Skill Rules

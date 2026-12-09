@@ -14,7 +14,7 @@ description: >-
   alicloud-ddos-ops), RAM permission design, or pure ECS/SLB lifecycle management.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun waf-openapi`, Go binary with plugin),
+  Official Alibaba Cloud CLI (`aliyun waf-openapi` >= 3.3.23, Go binary with plugin),
   Go 1.21+ runtime (for JIT SDK fallback), valid API credentials, network
   access to Alibaba Cloud endpoints. Plugin required: `aliyun plugin install
   --names aliyun-cli-waf-openapi`.

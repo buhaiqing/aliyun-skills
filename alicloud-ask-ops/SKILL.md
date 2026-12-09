@@ -14,7 +14,7 @@ description: >-
   outside the ASK context — delegate to [`alicloud-eci-ops`](../alicloud-eci-ops/SKILL.md).
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+
   runtime (for JIT SDK fallback), valid API credentials, network access to
   Alibaba Cloud CS endpoints.
 metadata:
@@ -254,7 +254,7 @@ aliyun version
 test -n "$ALIBABA_CLOUD_ACCESS_KEY_ID" && echo "✅ AK set"
 test -n "$ALIBABA_CLOUD_ACCESS_KEY_SECRET" && echo "✅ SK set (length only)"
 aliyun cs GET /clusters --RegionId "$ALIBABA_CLOUD_REGION_ID" | head -20
-```markdown
+```
 
 ### Your First Command
 
@@ -263,7 +263,7 @@ aliyun cs GET /clusters --RegionId "$ALIBABA_CLOUD_REGION_ID" | head -20
 aliyun cs GET /clusters --RegionId $ALIBABA_CLOUD_REGION_ID \
   --output cols=cluster_id,name,cluster_type,state \
   rows=clusters[?cluster_type=='ManagedKubernetes' && profile=='Serverless'].{cluster_id:cluster_id,name:name,cluster_type:cluster_type,state:state}
-```markdown
+```
 
 > **Note:** Filter by `profile=Serverless` identifies ASK clusters.
 
@@ -333,7 +333,7 @@ aliyun cs POST /clusters \
       {\"key\": \"owner\", \"value\": \"platform\"}
     ]
   }"
-```markdown
+```
 
 > **Required fields (verified):** `name`, `region_id`, `vpcid` (note: input
 > field is `vpcid`, **not** `vpc_id`), `vswitch_ids`.
@@ -371,7 +371,7 @@ tuning:
 
 ```bash
 # 通用轮询，参数见 [references/polling-patterns.md](references/polling-patterns.md)（60×30s → running）
-```markdown
+```
 
 3. On success, report `cluster_id`, `state`, and `api_server_endpoint`.
 4. On terminal failure (`failed`, `deleting`, timeout), go to
@@ -404,7 +404,7 @@ aliyun cs GET /clusters/{{user.cluster_id}}
 aliyun cs GET /clusters --RegionId {{user.region}} \
   --output cols=cluster_id,name,cluster_type,state,current_version \
   rows=clusters[?cluster_type=='Ask'].{cluster_id:cluster_id,name:name,cluster_type:cluster_type,state:state,current_version:current_version}
-```markdown
+```
 
 #### Present to User
 
@@ -436,7 +436,7 @@ aliyun cs GET /k8s/{{user.cluster_id}}/user_config
 # Internal endpoint kubeconfig (VPC-only access; default for ASK)
 aliyun cs GET /k8s/{{user.cluster_id}}/user_config \
   --PrivateIpAddress true
-```markdown
+```
 
 #### Present to User
 
@@ -446,7 +446,7 @@ Save output to `~/.kube/config` or custom path:
 aliyun cs GET /k8s/{{user.cluster_id}}/user_config > ~/.kube/ask-{{user.cluster_id}}
 export KUBECONFIG=~/.kube/ask-{{user.cluster_id}}
 kubectl get nodes
-```markdown
+```
 
 > **⚠️ Kubeconfig contains a client certificate and is a secret.** Mask
 > the file when sharing; chmod 600; do not commit to git.
@@ -462,7 +462,7 @@ kubectl get nodes
 kubectl get --raw=/healthz
 kubectl get nodes
 kubectl get ns
-```markdown
+```
 
 ---
 
@@ -495,7 +495,7 @@ aliyun cs POST /clusters/{{user.cluster_id}}/deletion_protection \
 # Disable deletion protection (user must confirm)
 aliyun cs POST /clusters/{{user.cluster_id}}/deletion_protection \
   --body '{"deletion_protection": false}'
-```markdown
+```
 
 > **Note:** Exact endpoint paths and field names may vary; verify with
 > `aliyun cs POST --help` and the OpenAPI verify checklist.
@@ -538,7 +538,7 @@ aliyun cs POST /clusters/{{user.cluster_id}}/addons \
     "name": "nginx-ingress-controller",
     "version": "v1.10.0"
   }'
-```markdown
+```
 
 **JIT Go SDK fallback:** 参见 [API & SDK Usage](references/api-sdk-usage.md)
 
@@ -565,7 +565,7 @@ aliyun cs DELETE /clusters/{{user.cluster_id}}
 
 # Force delete (when resources are still bound; use with caution)
 # aliyun cs DELETE /clusters/{{user.cluster_id}} --force true
-```markdown
+```
 
 > **Note:** Force delete may leave orphaned SLBs, disks, or PVCs. Prefer
 > cleaning up resources first.
@@ -689,7 +689,7 @@ Phase 1: Verify — Check cluster API health, ECI Pod readiness, ECI quota
 Phase 2: Restore — Recreate cluster (if needed), reapply manifests,
           workloads auto-schedule to new ECI Pods
 Phase 3: Validate — Pod scheduling, service connectivity, application health
-```markdown
+```
 
 ### 成本 (Cost)
 
@@ -759,7 +759,7 @@ kubectl get pods -A -o json | jq -r '
 
 echo ""
 echo "Note: Real cost = sum over time of (cpu_request * vcpu_price) + (mem_request * mem_price)"
-```markdown
+```
 
 ### Operation: Idle ECI Pod Detection
 

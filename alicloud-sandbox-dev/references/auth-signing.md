@@ -34,7 +34,7 @@
 │
 └─ 7. 构建 Authorization Header
     └─ "ACS3-HMAC-SHA256 Credential=AK/Scope, SignedHeaders=headers, Signature=hex"
-```markdown
+```
 
 ## 2. Go 实现关键点
 
@@ -47,16 +47,26 @@ func (s *Signer) Sign(req *http.Request, body []byte) error {
     bodyHashHex := hex.EncodeToString(bodyHash[:])
 
     // headers 必须包含这些
+    // host 取 req.URL.Host，不能用 req.Host：http.NewRequest 构造的请求 req.Host 为空，
+    // 签进去就是 "host:" 空值，上游一律 403 SignatureDoesNotMatch
     headers := map[string]string{
-        "host":                  req.Host,
+        "host":                  req.URL.Host,
         "content-type":          req.Header.Get("Content-Type"),
         "x-acs-content-sha256":  bodyHashHex,
         "x-acs-date":            dateTime,
     }
+    // STS 临时凭据：token 必须同时进 canonical headers 和请求头
+    if stsToken != "" {
+        headers["x-acs-security-token"] = stsToken
+    }
     
     // 注意：header 名称必须小写，值必须 TrimSpace
+
+    // 排序、拼 canonical request、派生签名密钥、写 Authorization 的其余步骤见
+    // go-implementation.md §3.2（完整可编译版本）
+    return nil
 }
-```markdown
+```
 
 ### 2.2 Header 排序规则
 
@@ -74,7 +84,7 @@ CanonicalQueryString
 CanonicalHeaders
 SignedHeaders
 HashedPayload
-```text
+```
 
 每个字段之间用 `\n` 分隔（6 行总共）。**注意最后一个字段后也有隐式的换行分隔**。
 
@@ -83,7 +93,7 @@ HashedPayload
 ```text
 fmt.Sprintf("%s\n%s\n%s\n%s\n%s\n%s", 
     method, uri, query, headers, signedHeaders, hash)
-```markdown
+```
 
 ### 2.4 StringToSign 格式
 
@@ -92,7 +102,7 @@ ACS3-HMAC-SHA256
 20250910T083000Z
 20250910/cn-hangzhou/agentrun/aliyun_v4_request
 <hashed-canonical-request>
-```markdown
+```
 
 4 行，用 `\n` 分隔。
 
@@ -104,7 +114,7 @@ kDate    = HMAC-SHA256(kSecret, Date)
 kRegion  = HMAC-SHA256(kDate, Region)
 kService = HMAC-SHA256(kRegion, Service)
 kSigning = HMAC-SHA256(kService, "aliyun_v4_request")
-```markdown
+```
 
 ## 3. Python 实现关键点
 
@@ -129,8 +139,9 @@ def derive_signing_key(secret: str, date: str, region: str, service: str) -> byt
     k_signing = hmac_sha256(k_service, "aliyun_v4_request")
     return k_signing
 
-def sign_request(method, path, query, body, ak, sk, region, service="agentrun"):
-    now = datetime.datetime.utcnow()
+def sign_request(method, path, query, body, ak, sk, region, host, service="agentrun"):
+    """host: 目标 URL 的 netloc，例如 {account}.agentrun-data.{region}.aliyuncs.com"""
+    now = datetime.datetime.now(datetime.timezone.utc)
     date_time = now.strftime("%Y%m%dT%H%M%SZ")
     date = now.strftime("%Y%m%d")
 
@@ -163,7 +174,7 @@ def sign_request(method, path, query, body, ak, sk, region, service="agentrun"):
         "X-Acs-Date": date_time,
         "X-Acs-Content-Sha256": body_hash,
     }
-```markdown
+```
 
 ## 4. 常见错误排查
 
@@ -171,6 +182,8 @@ def sign_request(method, path, query, body, ak, sk, region, service="agentrun"):
 |---|---|---|
 | `403 SignatureDoesNotMatch` | Header 排序错误或值含空格 | 确保 headers 按字母排序，值 TrimSpace |
 | `403 SignatureDoesNotMatch` | Body Hash 不匹配 | 签名前读取完整 body，签名后重新设置 Body |
+| `403 SignatureDoesNotMatch` | 查询串未纳入 canonical request | 签名用的 query 必须与最终请求 URL 的 query 完全一致（含排序与百分号编码） |
+| `403 SignatureDoesNotMatch` | 数据面 host 里的 `{account}` 占位符未替换 | 签发前用真实 account ID 渲染 `{account}.agentrun-data.{region}.aliyuncs.com`，不要带着花括号签名 |
 | `403 InvalidDate` | 时间偏差 > 15 分钟 | 同步系统时钟，使用 NTP |
 | `403 MissingAuthenticationToken` | 缺少 X-Acs-Date header | 签名后必须设置所有相关 headers |
 | `400 Bad Request` | Content-Type 不匹配 | 确保请求和签名使用相同的 Content-Type |
@@ -180,12 +193,11 @@ def sign_request(method, path, query, body, ak, sk, region, service="agentrun"):
 
 ```bash
 # 使用 curl 手动构建签名请求进行测试
-# 先用 Python 脚本生成 Authorization header:
+# 先用 Python 脚本生成 Authorization header（与 python-implementation.md 中 app/auth/signer.py 的类 API 一致）:
 python3 -c "
-import sys
-sys.path.append('.')
-from signer import sign_request
-headers = sign_request('GET', '/sandboxes/test-id/health', '', b'', 'AK', 'SK', 'cn-hangzhou')
+from app.auth.signer import AgentRunSigner
+signer = AgentRunSigner('AK', 'SK', 'cn-hangzhou')
+headers = signer.sign('GET', '/sandboxes/test-id/health', '', b'', '{account}.agentrun-data.cn-hangzhou.aliyuncs.com')
 print(headers['Authorization'])
 "
 
@@ -195,12 +207,14 @@ curl -X GET "https://{account}.agentrun-data.cn-hangzhou.aliyuncs.com/sandboxes/
   -H "Content-Type: application/json" \
   -H "X-Acs-Date: $(date -u +%Y%m%dT%H%M%SZ)" \
   -H "Authorization: <generated-auth-header>"
-```markdown
+```
+
+> **STS 临时凭据（强制）**：当使用 STS 而非固定 AK/SK 时，`x-acs-security-token` 必须**同时**进入 canonical headers（参与签名）和实际请求 header，否则上游无法校验凭据来源，返回 403。实现见 [go-implementation.md §3.2](go-implementation.md) 的 `stsToken` 分支。
 
 ## 6. 安全最佳实践
 
 1. **AK/SK 存储在内存中时考虑加密**：可使用 AES-GCM 加密后存储，签名前再解密
-2. **日志中绝不记录 Signature/AK**：调试时使用 "***MASKED***" 替代
+2. **日志必须脱敏**：`Authorization`、`X-Acs-Content-Sha256` 以及 `Credential=` 之后的 AK 段一律用 `***MASKED***` 替代，任何日志/异常/链路追踪都不输出原文
 3. **定期轮换 AK/SK**：使用 RAM 子账号 AK，至少每 90 天更换一次
 4. **优先使用 STS 临时凭据**：有效期短（1h），泄露影响小
-5. **签名失败时不重试**：403 是客户端错误，重试不会改变签名结果
+5. **签名失败（403）必须不重试**：403 是客户端错误，重试不会改变签名结果，应直接返回并在日志中定位原因

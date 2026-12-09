@@ -9,7 +9,7 @@ description: >-
   cms2`, and JIT Go SDK fallback for documented CloudMonitor APIs.
 license: MIT
 compatibility: >-
-  Alibaba Cloud CLI (`aliyun` >=3.3.15 with `cms`/`cms2` plugins), Go 1.21+
+  Alibaba Cloud CLI (`aliyun` >= 3.3.23 with `cms`/`cms2` plugins), Go 1.21+
   for JIT SDK fallback, valid Alibaba Cloud credentials, network access to
   Alibaba Cloud endpoints.
 metadata:
@@ -68,7 +68,7 @@ Required env vars: `ALIBABA_CLOUD_ACCESS_KEY_ID`,
 
 | Check | Method | Expected | On failure |
 | --- | --- | --- | --- |
-| CLI | `aliyun version` | >= 3.3.15 | diagnose/install or SDK fallback |
+| CLI | `aliyun version` | >= 3.3.23 | diagnose/install or SDK fallback |
 | Plugins | `aliyun cms --help`; `aliyun cms2 --help` when needed | help output | install/update plugin, verify again |
 | Credentials | env vars above | non-empty | HALT; user configures env/profile |
 | Permission | `aliyun cms DescribeProjectMeta --RegionId {{user.region}}` | success | diagnose RAM/AK/network |

@@ -8,7 +8,7 @@
 Sidecar ──► /metrics (Prometheus 抓取)
         ──► OTLP Exporter ──► Collector ──► Jaeger/Tempo
         ──► Structured Logs ──► Loki/ELK
-```markdown
+```
 
 ## 2. Prometheus 指标
 
@@ -104,10 +104,10 @@ func MetricsMiddleware(next http.Handler) http.Handler {
 		rw := &responseWriter{ResponseWriter: w, statusCode: http.StatusOK}
 		next.ServeHTTP(rw, r)
 		
-		metrics.HTTPRequestDuration.
+		HTTPRequestDuration.
 			WithLabelValues(r.Method, r.URL.Path, strconv.Itoa(rw.statusCode)).
 			Observe(time.Since(start).Seconds())
-		metrics.HTTPRequestTotal.
+		HTTPRequestTotal.
 			WithLabelValues(r.Method, r.URL.Path, strconv.Itoa(rw.statusCode)).
 			Inc()
 	})
@@ -117,34 +117,34 @@ func MetricsMiddleware(next http.Handler) http.Handler {
 func RegisterMetrics(mux *http.ServeMux) {
     mux.Handle("/metrics", promhttp.Handler())
 }
-```markdown
+```
 
 ### 2.2 Go 指标使用示例
 
 ```go
 // 在 handler 中记录上游延迟
-func (s *Server) proxyRequest(...) {
-    start := time.Now()
-    resp, err := client.Do(req)
-    duration := time.Since(start)
-    
-    plane := "data" // 或 "control"
-    metrics.UpstreamRequestDuration.
-        WithLabelValues(plane, method).
-        Observe(duration.Seconds())
-    
-    if err != nil {
-        metrics.SigningErrors.WithLabelValues("upstream_error").Inc()
-    }
+func (s *Server) proxyRequest(req *http.Request, method string) (*http.Response, error) {
+	start := time.Now()
+	resp, err := s.client.Do(req)
+
+	plane := "data" // 或 "control"
+	metrics.UpstreamRequestDuration.
+		WithLabelValues(plane, method).
+		Observe(time.Since(start).Seconds())
+
+	if err != nil {
+		metrics.SigningErrors.WithLabelValues("upstream_error").Inc()
+	}
+	return resp, err
 }
 
 // WebSocket 连接计数
-func HandleWebSocket(...) {
-    metrics.WebsocketConnections.Inc()
-    defer metrics.WebsocketConnections.Dec()
-    // ...
+func HandleWebSocket(w http.ResponseWriter, r *http.Request, targetURL, accountID string) {
+	metrics.WebSocketConnections.Inc()
+	defer metrics.WebSocketConnections.Dec()
+	// ... 代理逻辑见 references/websocket-tty.md
 }
-```markdown
+```
 
 ### 2.3 Python (FastAPI) 指标
 
@@ -160,7 +160,7 @@ http_request_duration = Histogram(
     labelnames=['method', 'endpoint', 'status_code']
 )
 
-http_request_total = Counter(
+http_requests_total = Counter(
     'sandbox_sidecar_http_requests_total',
     'HTTP 请求总数',
     labelnames=['method', 'endpoint', 'status_code']
@@ -189,13 +189,13 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
             endpoint=request.url.path,
             status_code=response.status_code
         ).observe(duration)
-        http_request_total.labels(
+        http_requests_total.labels(
             method=request.method,
             endpoint=request.url.path,
             status_code=response.status_code
         ).inc()
         return response
-```markdown
+```
 
 ## 3. OpenTelemetry 链路追踪
 
@@ -238,26 +238,32 @@ func InitTracer(ctx context.Context, endpoint string) (*sdktrace.TracerProvider,
 
 	return tp, nil
 }
-```markdown
+```
 
 ### 3.2 使用 Tracer
 
 ```go
-import "go.opentelemetry.io/otel"
+import (
+    "go.opentelemetry.io/otel"
+    "go.opentelemetry.io/otel/attribute"
+    "go.opentelemetry.io/otel/codes"
+)
 
-func (s *Server) controlPlaneHandler(...) {
-    ctx, span := otel.Tracer("sandbox-sidecar").Start(r.Context(), "controlPlane.proxy")
-    defer span.End()
-    
-    span.SetAttributes(
-        attribute.String("sandbox.action", action),
-        attribute.String("http.method", method),
-    )
-    
-    // ... 代理逻辑
-    span.SetStatus(codes.OK, "") // 或 codes.Error
+func (s *Server) controlPlaneHandler(action, method, path string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx, span := otel.Tracer("sandbox-sidecar").Start(r.Context(), "controlPlane.proxy")
+		defer span.End()
+
+		span.SetAttributes(
+			attribute.String("sandbox.action", action),
+			attribute.String("http.method", method),
+		)
+
+		// ... 代理逻辑（见 go-implementation.md §3.4）
+		span.SetStatus(codes.OK, "")
+	}
 }
-```markdown
+```
 
 ### 3.3 Python OTel 设置
 
@@ -273,7 +279,7 @@ def setup_otel(endpoint="otlp-collector:4317"):
     provider.add_span_processor(processor)
     trace.set_tracer_provider(provider)
     return trace.get_tracer(__name__)
-```markdown
+```
 
 ## 4. 结构化日志
 
@@ -290,7 +296,7 @@ logger.Info("sidecar started",
     zap.String("region", cfg.Auth.Region),
     zap.String("account_id", cfg.Auth.AccountID),
 )
-```markdown
+```
 
 ### 4.2 Python (structlog)
 
@@ -310,7 +316,7 @@ structlog.configure(
 
 logger = structlog.get_logger()
 logger.info("sidecar started", port=8080, region="cn-hangzhou")
-```markdown
+```
 
 ## 5. 关键指标清单
 
@@ -342,7 +348,7 @@ logger.info("sidecar started", port=8080, region="cn-hangzhou")
       "type": "graph",
       "targets": [
         {
-          "expr": "rate(http_request_total{status_code=~\"5..\"}[5m]) / rate(http_request_total[5m])"
+          "expr": "rate(sandbox_sidecar_http_requests_total{status_code=~\"5..\"}[5m]) / rate(sandbox_sidecar_http_requests_total[5m])"
         }
       ]
     },
@@ -358,4 +364,4 @@ logger.info("sidecar started", port=8080, region="cn-hangzhou")
     }
   ]
 }
-```text
+```

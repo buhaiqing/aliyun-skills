@@ -4,7 +4,7 @@ description: >-
   Use when the user needs to deploy, configure, troubleshoot, or monitor Alibaba Cloud PolarDB for PostgreSQL clusters (云原生数据库PolarDB PostgreSQL版) — cluster lifecycle, account management, database management, backup restoration, performance monitoring, serverless scaling, and GDN. User mentions PolarDB PostgreSQL, PolarDB PG, PolarDB for PostgreSQL, 云原生数据库PostgreSQL版, or describes cluster-specific scenarios (creation, scaling, endpoint configuration, serverless, read/write splitting) even without explicit naming. CLI: `aliyun polardb`, SDK: polardb-2022-05-30. NOT for RDS PostgreSQL, PolarDB MySQL, PolarDB Oracle-compatible (IO), Redis/Tair, MongoDB, or billing/RAM-only tasks.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
   endpoints.
 metadata:
@@ -192,7 +192,7 @@ response validation, and failure recovery.
 ```bash
 # List all PolarDB PostgreSQL clusters in region
 aliyun polardb DescribeDBClusters --DBType PostgreSQL --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 ### Capabilities at a Glance
 
@@ -235,7 +235,7 @@ aliyun polardb CreateDBCluster \
   --VSwitchId "{{user.vswitch_id}}" \
   --PayType Postpaid \
   --ClientToken "$(uuidgen)"
-```text
+```
 
 **Execute (SDK Fallback)**
 
@@ -251,7 +251,7 @@ aliyun polardb DescribeDBClusters \
   --output cols=DBClusterId,DBClusterStatus rows=Items.DBCluster[]
 
 # Expected: DBClusterStatus = "Running"
-```markdown
+```
 
 **Recover**
 
@@ -325,7 +325,7 @@ See [AIOps Storage Prediction](references/advanced/aiops-storage-prediction.md) 
 | **100%满载** | 3 天 | 立即扩容/清理 |
 
 ## 预警级别: `critical`
-```markdown
+```
 
 ### Flow: AIOps Anomaly Detection
 
@@ -360,7 +360,7 @@ See [AIOps Anomaly Detection](references/advanced/aiops-anomaly-detection.md) fo
 
 ## 根因链路
 
-```mermaid
+```
 graph TD
     A[CPU突增 85%] --> B{慢查询分析}
     B -->|增加| C[慢查询 120/h]
@@ -377,7 +377,7 @@ graph TD
 2. **索引优化**: 为查询条件添加索引
 3. **连接释放**: 检查连接池配置
 
-```markdown
+```
 
 ## Error Taxonomy (Reference)
 

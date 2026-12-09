@@ -331,7 +331,7 @@ aliyun plugin install --names aliyun-cli-clickhouse
 aliyun clickhouse DescribeRegions
 
 # If plugin install fails (network issue):
-# 1. Check `aliyun version` (must be v3.0.0+)
+# 1. Check `aliyun version` (must be >= 3.3.23)
 # 2. Check network: `curl -I https://github.com/aliyun/aliyun-cli/releases`
 # 3. Manually download from https://github.com/aliyun/aliyun-cli-clickhouse/releases
 ```

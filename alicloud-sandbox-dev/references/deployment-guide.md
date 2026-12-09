@@ -18,7 +18,7 @@
 
 ```dockerfile
 # 多阶段构建
-FROM golang:1.21-alpine AS builder
+FROM golang:1.22-alpine AS builder
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -76,8 +76,7 @@ spec:
           ports:
             - containerPort: 8080
               name: http
-            - containerPort: 9090
-              name: metrics
+          # /metrics 与 API 共用 8080（见 go-implementation.md §3.4），无需独立端口
           env:
             - name: ALIBABA_CLOUD_ACCESS_KEY_ID
               valueFrom:
@@ -109,12 +108,14 @@ spec:
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
               path: /healthz
               port: 8080
             initialDelaySeconds: 10
             periodSeconds: 30
+            timeoutSeconds: 5
 
 ---
 apiVersion: v1
@@ -130,10 +131,7 @@ spec:
       port: 8080
       targetPort: 8080
       protocol: TCP
-    - name: metrics
-      port: 9090
-      targetPort: 9090
-      protocol: TCP
+  # Prometheus 抓取走 8080 的 /metrics（见上方 annotations）
 
 ---
 apiVersion: v1
@@ -142,11 +140,11 @@ metadata:
   name: aliyun-credentials
   namespace: sandbox-proxy-system
 type: Opaque
-data:
-  # 使用 base64 编码的值，生产环境建议使用 External Secrets Operator + KMS
-  access-key-id: <base64(AK)>
-  access-key-secret: <base64(SK)>
-  account-id: <base64(AccountID)>
+stringData:
+  # 明文字面量，由 kubelet 落盘前自动 base64 编码；生产环境建议使用 External Secrets Operator + KMS
+  access-key-id: <access-key-id>
+  access-key-secret: <access-key-secret>
+  account-id: <account-id>
 ```
 
 ### 3.2 HPA 自动扩缩容
@@ -196,7 +194,9 @@ resources:
       runtime: custom-container
       description: FC Sandbox Sidecar Proxy
       memorySize: 512
-      timeout: 600  # 6 小时最大超时
+      # 沙箱硬生命周期上限 6 小时 = 21600s；FC 3.0 函数 Timeout 允许 1–86400s，
+      # 因此这里设 21600 与沙箱上限对齐（600 只有 10 分钟，会让长会话被提前掐断）
+      timeout: 21600
       diskSize: 512
       instanceConcurrency: 100
       cpu: 1
@@ -244,11 +244,17 @@ spec:
       ports:
         - port: 8080
   egress:
-    # 仅允许访问阿里云 AgentRun API
+    # 仅允许访问阿里云 AgentRun API。禁止使用 0.0.0.0/0，那等于放通整个互联网，策略形同虚设
+    # 控制面
     - to:
-        # 控制面
-      - ipBlock:
-          cidr: 0.0.0.0/0
+        - ipBlock:
+            cidr: <agentrun-control-plane-cidr>
+      ports:
+        - port: 443
+    # 数据面
+    - to:
+        - ipBlock:
+            cidr: <agentrun-data-plane-cidr>
       ports:
         - port: 443
 ```
@@ -266,6 +272,7 @@ spec:
 ## 7. 滚动更新策略
 
 ```yaml
+# 放在 Deployment.spec 下
 strategy:
   type: RollingUpdate
   rollingUpdate:
@@ -278,7 +285,7 @@ strategy:
 | 探针 | 端点 | 间隔 | 超时 | 阈值 |
 |---|---|---|---|---|
 | **Readiness** | `/healthz` | 10s | 5s | 1/3 |
-| **Liveness** | `/healthz` | 30s | 10s | 3/3 |
+| **Liveness** | `/healthz` | 30s | 5s | 3/3 |
 
 ## 9. 部署验证
 
@@ -290,10 +297,17 @@ kubectl get pods -n sandbox-proxy-system -l app=sandbox-sidecar
 kubectl exec -it <pod-name> -- curl -s http://localhost:8080/healthz
 # 预期: {"status":"ok","service":"sandbox-sidecar"}
 
-# 3. 验证 Sidecar 可以代理请求
-curl -X POST http://<sidecar-service>.sandbox-proxy-system.svc.cluster.local:8080/api/sandbox/v1/templates \
+# 3. 验证 Sidecar 可以代理只读请求（列出模板）
+curl -s -w '\nHTTP %{http_code}\n' \
+  http://<sidecar-service>.sandbox-proxy-system.svc.cluster.local:8080/api/sandbox/v1/templates
+# 预期: HTTP 200，响应体为 JSON 数组
+
+# 可选：创建测试模板验证写链路。注意这会创建计费资源，验证后必须删除
+curl -s -X POST http://<sidecar-service>.sandbox-proxy-system.svc.cluster.local:8080/api/sandbox/v1/templates \
   -H "Content-Type: application/json" \
-  -d '{"templateName":"test","cpu":1,"memory":1024}'
+  -d '{"templateName":"sidecar-smoke-test","cpu":1,"memory":1024}'
+# 清理（不执行则该模板持续计费）
+curl -s -X DELETE http://<sidecar-service>.sandbox-proxy-system.svc.cluster.local:8080/api/sandbox/v1/templates/sidecar-smoke-test
 ```
 
 ## 10. 故障排查

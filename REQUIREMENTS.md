@@ -921,7 +921,7 @@ Pre-flight → Execute → Validate → Recover
 
 ### 7.1 开发环境要求
 
-- `aliyun` CLI（官方 Go 静态二进制）
+- `aliyun` CLI **>= 3.3.23**（官方 Go 静态二进制；全仓库基线见 [AGENTS.md §14.0](AGENTS.md)）
 - Go 1.21+（JIT Go SDK 回退路径）
 - `markdownlint-cli2`（Markdown 格式校验）
 - curl / wget（网络下载）
@@ -932,6 +932,9 @@ Pre-flight → Execute → Validate → Recover
 ```bash
 # 1. 安装 aliyun CLI
 /bin/bash -c "$(curl -fsSL https://aliyuncli.alicdn.com/install.sh)"
+
+# 1.1 校验版本满足基线（须 >= 3.3.23）
+aliyun version
 
 # 2. 配置凭证
 export ALIBABA_CLOUD_ACCESS_KEY_ID="your_ak_id"

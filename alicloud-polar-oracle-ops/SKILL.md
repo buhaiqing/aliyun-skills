@@ -4,7 +4,7 @@ description: >-
   Use when the user needs to deploy, configure, troubleshoot, or monitor Alibaba Cloud PolarDB Oracle-compatible clusters (PolarDB 兼容Oracle版, PolarDB O引擎) — cluster lifecycle, Oracle-compatible features, account management, backup restoration, performance monitoring, and migration scenarios. User mentions PolarDB Oracle, PolarDB O, PolarDB-O, PolarDB IO, 兼容Oracle, O引擎, Oracle迁移, or describes Oracle-compatible database scenarios (PL/SQL, stored procedures, data migration from Oracle) even without explicit naming. CLI: `aliyun polardb-io`, SDK: polardb-io. NOT for PolarDB MySQL, PolarDB PostgreSQL, RDS, standalone Oracle Database, Redis/Tair, or billing/RAM-only tasks.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
   endpoints.
 metadata:

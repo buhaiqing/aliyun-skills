@@ -11,7 +11,7 @@ description: >-
   NOT for general billing, RAM permissions only, or non-Bailian AI products.
 license: MIT
 compatibility: >-
-  Alibaba Cloud CLI (`aliyun bailian`) with plugin, Go 1.21+ runtime for JIT SDK fallback.
+  Alibaba Cloud CLI (`aliyun bailian` >= 3.3.23) with plugin, Go 1.21+ runtime for JIT SDK fallback.
   API: bailian 2023-12-29. Requires ALIBABA_CLOUD_ACCESS_KEY_ID/SECRET and DASHSCOPE_API_KEY
   for model inference.
 metadata:

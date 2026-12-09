@@ -1,83 +1,115 @@
-[
-  {
-    "query": "Create an ECI to run my batch job",
-    "should_trigger": true
-  },
-  {
-    "query": "I need to run a one-off container on Alibaba Cloud",
-    "should_trigger": true
-  },
-  {
-    "query": "Run a Spark job on ECI",
-    "should_trigger": true
-  },
-  {
-    "query": "Create a ContainerGroup with 2 vCPU and 4GB memory",
-    "should_trigger": true
-  },
-  {
-    "query": "How much ECI quota do I have in cn-hangzhou?",
-    "should_trigger": true
-  },
-  {
-    "query": "Exec a command into my ECI container",
-    "should_trigger": true
-  },
-  {
-    "query": "Run a CI/CD runner on ECI on demand",
-    "should_trigger": true
-  },
-  {
-    "query": "Delete my ECI ContainerGroup",
-    "should_trigger": true
-  },
-  {
-    "query": "我需要创建一个弹性容器实例来跑个一次性任务",
-    "should_trigger": true
-  },
-  {
-    "query": "Run a GPU inference workload on ECI",
-    "should_trigger": true
-  },
-
-  {
-    "query": "Create a Kubernetes cluster on Alibaba Cloud",
-    "should_trigger": false
-  },
-  {
-    "query": "Add a worker node to my ACK cluster",
-    "should_trigger": false
-  },
-  {
-    "query": "Manage my ASK cluster's Pods and Services",
-    "should_trigger": false
-  },
-  {
-    "query": "Scale my ECI via HPA",
-    "should_trigger": false
-  },
-  {
-    "query": "Create a managed Kubernetes cluster with 3 worker nodes",
-    "should_trigger": false
-  },
-  {
-    "query": "Create an ECS instance for my web server",
-    "should_trigger": false
-  },
-  {
-    "query": "Build a Docker image and push to ACR",
-    "should_trigger": false
-  },
-  {
-    "query": "Show me my Alibaba Cloud bill for last month",
-    "should_trigger": false
-  },
-  {
-    "query": "Create a new VPC for my project",
-    "should_trigger": false
-  },
-  {
-    "query": "How do I configure a load balancer for my ECS instances?",
-    "should_trigger": false
-  }
-]
+{
+  "queries": [
+    {
+      "query": "Create an ECI to run my batch job",
+      "expected_skill": "alicloud-eci-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "I need to run a one-off container on Alibaba Cloud",
+      "expected_skill": "alicloud-eci-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "Run a Spark job on ECI",
+      "expected_skill": "alicloud-eci-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Create a ContainerGroup with 2 vCPU and 4GB memory",
+      "expected_skill": "alicloud-eci-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "How much ECI quota do I have in cn-hangzhou?",
+      "expected_skill": "alicloud-eci-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Exec a command into my ECI container",
+      "expected_skill": "alicloud-eci-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Run a CI/CD runner on ECI on demand",
+      "expected_skill": "alicloud-eci-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Delete my ECI ContainerGroup",
+      "expected_skill": "alicloud-eci-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "我需要创建一个弹性容器实例来跑个一次性任务",
+      "expected_skill": "alicloud-eci-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Run a GPU inference workload on ECI",
+      "expected_skill": "alicloud-eci-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Scale my ECI via HPA",
+      "expected_skill": "alicloud-eci-ops",
+      "priority": "P1"
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create a Kubernetes cluster on Alibaba Cloud",
+      "expected_skill": "alicloud-ack-ops",
+      "rationale": "Owned by alicloud-ack-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Add a worker node to my ACK cluster",
+      "expected_skill": "alicloud-ack-ops",
+      "rationale": "Owned by alicloud-ack-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Manage my ASK cluster's Pods and Services",
+      "expected_skill": "alicloud-ack-ops",
+      "rationale": "Owned by alicloud-ack-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Create a managed Kubernetes cluster with 3 worker nodes",
+      "expected_skill": "alicloud-ack-ops",
+      "rationale": "Owned by alicloud-ack-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Create an ECS instance for my web server",
+      "expected_skill": "alicloud-ecs-ops",
+      "rationale": "Owned by alicloud-ecs-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Build a Docker image and push to ACR",
+      "expected_skill": "alicloud-ack-ops",
+      "rationale": "Owned by alicloud-ack-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Show me my Alibaba Cloud bill for last month",
+      "expected_skill": "alicloud-billing-ops",
+      "rationale": "Owned by alicloud-billing-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "Create a new VPC for my project",
+      "expected_skill": "alicloud-vpc-ops",
+      "rationale": "Owned by alicloud-vpc-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "How do I configure a load balancer for my ECS instances?",
+      "expected_skill": "alicloud-slb-ops",
+      "rationale": "Owned by alicloud-slb-ops",
+      "priority": "P1"
+    }
+  ]
+}

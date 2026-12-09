@@ -13,9 +13,9 @@ description: >-
   skills. For FC code deployment from source, delegate to CI/CD or deployment skills.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
-  endpoints. FC 3.0 uses ROA-style API (`aliyun fc-open <METHOD> /2023-03-30/path`).
+  endpoints. FC 3.0 uses ROA-style API (`aliyun fc-open <METHOD> /2023-03-30/path` >= 3.3.23).
 metadata:
   author: alicloud
   version: "3.2.0"

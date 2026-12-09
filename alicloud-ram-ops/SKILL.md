@@ -14,7 +14,7 @@ description: >-
   resource management (ECS, RDS, OSS, etc.).
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
   endpoints. RAM is a global service; most APIs use `cn-hangzhou` as the
   default region regardless of resource location.

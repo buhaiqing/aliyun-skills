@@ -4,9 +4,9 @@ description: >-
   Use this skill to manage Alibaba Cloud Resource Directory, accounts, folders, resource groups, tags, tag policies, and tag governance — account creation/movement/removal, folder hierarchy management, resource group CRUD and resource movement, control policies for governance, account invitations/external joins, tag key/value lifecycle, batch resource tagging/untagging, tag-based cost allocation, resource group-based cost attribution, tag compliance auditing, and governance (unused accounts, tag coverage gaps, policy violations). User mentions "资源目录", "账号", "子账号", "资源夹", "文件夹", "资源组", "标签", "标签策略", "标签治理", "分账", "成本归属", "resourcemanager", "resource manager", "tag", "tag policy", "TagResources", "CreateResourceGroup", "ListResourceGroups", "ListTagKeys" — even without naming the product explicitly. Not for RAM permissions/identity management (delegate to alicloud-ram-ops), billing/queries outside tag-based cost allocation (delegate to alicloud-billing-ops), resource-level CRUD for specific products (delegate to product-specific skills e.g., alicloud-ecs-ops, alicloud-rds-ops), or monitoring (delegate to alicloud-cms-ops).
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
-  endpoints. Both `aliyun resourcemanager` and `aliyun tag` are fully supported.
+  endpoints. Both `aliyun resourcemanager` >= 3.3.23 and `aliyun tag` >= 3.3.23 are fully supported.
   Region-independent (global) endpoints: resourcemanager.aliyuncs.com and tag.aliyuncs.com.
 metadata:
   author: alicloud
@@ -154,7 +154,7 @@ Resource Manager (资源管理) provides enterprise-grade multi-account manageme
 # TagKeys list: $.Keys.Key[].{Key,Category}
 # TagValues list: $.Values[]
 # TagResources response: $.FailedResources[].{ResourceARN,Code,Message}
-```markdown
+```
 
 ## Quick Start
 
@@ -176,7 +176,7 @@ aliyun resourcemanager GetResourceDirectory
 
 # Check Tag access
 aliyun tag ListTagKeys
-```markdown
+```
 
 ### Your First Command
 
@@ -186,7 +186,7 @@ aliyun resourcemanager ListAccounts
 
 # List resource groups
 aliyun resourcemanager ListResourceGroups
-```markdown
+```
 
 ### Next Steps
 
@@ -254,7 +254,7 @@ Every operation: **Pre-flight → Execute (CLI primary + Go SDK fallback) → Va
 
 ```bash
 aliyun resourcemanager GetResourceDirectory
-```text
+```
 
 **Execution — Go SDK:**
 
@@ -265,7 +265,7 @@ client, _ := resourcemanager.NewClient(&openapi.Config{
     Endpoint:        tea.String("resourcemanager.aliyuncs.com"),
 })
 resp, _ := client.GetResourceDirectory(&resourcemanager.GetResourceDirectoryRequest{})
-```markdown
+```
 
 **Validate:** Check `$.ResourceDirectory.Status` = `Enabled`; extract `MasterAccountId`, `RootFolderId`.
 
@@ -281,7 +281,7 @@ aliyun resourcemanager ListAccounts
 
 # Get specific account
 aliyun resourcemanager GetAccount --AccountId "{{user.account_id}}"
-```text
+```
 
 **Go SDK:**
 
@@ -293,7 +293,7 @@ resp, _ := client.ListAccounts(req)
 // GetAccount
 req2 := &resourcemanager.GetAccountRequest{AccountId: tea.String(accountId)}
 resp2, _ := client.GetAccount(req2)
-```markdown
+```
 
 **Validate:** For ListAccounts, parse `$.Accounts.Account[]`; for GetAccount, verify `$.Account.Status`.
 
@@ -317,7 +317,7 @@ resp2, _ := client.GetAccount(req2)
 aliyun resourcemanager CreateResourceAccount \
   --DisplayName "{{user.account_name}}" \
   --ParentFolderId "{{user.parent_folder_id}}"
-```text
+```
 
 **Execution — Go SDK:**
 
@@ -329,7 +329,7 @@ if parentFolderId != "" {
     req.ParentFolderId = tea.String(parentFolderId)
 }
 resp, _ := client.CreateResourceAccount(req)
-```markdown
+```
 
 **Validate:** Parse `$.Account.AccountId`, poll until `Status` = `CreateSuccess`.
 
@@ -343,7 +343,7 @@ resp, _ := client.CreateResourceAccount(req)
 aliyun resourcemanager CreateCloudAccount \
   --DisplayName "{{user.account_name}}" \
   --Email "{{user.email}}"
-```text
+```
 
 **Go SDK:**
 
@@ -353,7 +353,7 @@ req := &resourcemanager.CreateCloudAccountRequest{
     Email:       tea.String(email),
 })
 resp, _ := client.CreateCloudAccount(req)
-```markdown
+```
 
 ---
 
@@ -367,14 +367,14 @@ resp, _ := client.CreateCloudAccount(req)
 
 ```bash
 aliyun resourcemanager RemoveCloudAccount --AccountId "{{user.account_id}}"
-```text
+```
 
 **Go SDK:**
 
 ```go
 req := &resourcemanager.RemoveCloudAccountRequest{AccountId: tea.String(accountId)}
 resp, _ := client.RemoveCloudAccount(req)
-```markdown
+```
 
 **Validate:** ListAccounts to confirm account no longer appears.
 
@@ -388,7 +388,7 @@ resp, _ := client.RemoveCloudAccount(req)
 aliyun resourcemanager MoveAccount \
   --AccountId "{{user.account_id}}" \
   --DestinationFolderId "{{user.parent_folder_id}}"
-```text
+```
 
 **Go SDK:**
 
@@ -398,7 +398,7 @@ req := &resourcemanager.MoveAccountRequest{
     DestinationFolderId: tea.String(destFolderId),
 }
 resp, _ := client.MoveAccount(req)
-```markdown
+```
 
 ---
 
@@ -411,13 +411,13 @@ resp, _ := client.MoveAccount(req)
 ```bash
 # List root folders
 aliyun resourcemanager ListFoldersForParent --ParentFolderId "r-xxxx"
-```text
+```
 
 **Get Folder — CLI:**
 
 ```bash
 aliyun resourcemanager GetFolder --FolderId "{{user.folder_id}}"
-```text
+```
 
 **Create Folder — CLI:**
 
@@ -425,14 +425,14 @@ aliyun resourcemanager GetFolder --FolderId "{{user.folder_id}}"
 aliyun resourcemanager CreateFolder \
   --FolderName "{{user.folder_name}}" \
   --ParentFolderId "{{user.parent_folder_id}}"
-```markdown
+```
 
 **Delete Folder — CLI:**
 > **SAFETY GATE:** Confirm folder is empty (no sub-folders, no accounts). Must obtain user confirmation.
 
 ```bash
 aliyun resourcemanager DeleteFolder --FolderId "{{user.folder_id}}"
-```markdown
+```
 
 ---
 
@@ -444,13 +444,13 @@ aliyun resourcemanager DeleteFolder --FolderId "{{user.folder_id}}"
 
 ```bash
 aliyun resourcemanager ListResourceGroups
-```text
+```
 
 **Get Resource Group — CLI:**
 
 ```bash
 aliyun resourcemanager GetResourceGroup --ResourceGroupId "{{user.resource_group_id}}"
-```text
+```
 
 **Create Resource Group — CLI:**
 
@@ -458,7 +458,7 @@ aliyun resourcemanager GetResourceGroup --ResourceGroupId "{{user.resource_group
 aliyun resourcemanager CreateResourceGroup \
   --DisplayName "{{user.resource_group_name}}" \
   --Name "{{user.resource_group_name}}"
-```text
+```
 
 **Go SDK:**
 
@@ -468,14 +468,14 @@ req := &resourcemanager.CreateResourceGroupRequest{
     Name:        tea.String(name),
 }
 resp, _ := client.CreateResourceGroup(req)
-```markdown
+```
 
 **Delete Resource Group — CLI:**
 > **SAFETY GATE:** Confirm resource group is empty. Must obtain user confirmation.
 
 ```bash
 aliyun resourcemanager DeleteResourceGroup --ResourceGroupId "{{user.resource_group_id}}"
-```markdown
+```
 
 ---
 
@@ -492,7 +492,7 @@ aliyun resourcemanager MoveResources \
   --ResourceGroupId "{{user.target_resource_group_id}}" \
   --Resources.1.ResourceId "{{user.resource_id}}" \
   --Resources.1.ResourceType "{{user.resource_type}}"
-```text
+```
 
 **Go SDK:**
 
@@ -504,7 +504,7 @@ req := &resourcemanager.MoveResourcesRequest{
     },
 }
 resp, _ := client.MoveResources(req)
-```markdown
+```
 
 **Validate:** Check response for `$.Resources[].Status` = `OK`. Failed resources have per-resource error codes.
 
@@ -518,7 +518,7 @@ resp, _ := client.MoveResources(req)
 
 ```bash
 aliyun resourcemanager ListControlPolicies --PolicyType "System"
-```text
+```
 
 **Attach Control Policy — CLI:**
 
@@ -526,7 +526,7 @@ aliyun resourcemanager ListControlPolicies --PolicyType "System"
 aliyun resourcemanager AttachControlPolicy \
   --PolicyId "{{user.policy_id}}" \
   --TargetId "{{user.folder_id}}"
-```text
+```
 
 **Detach Control Policy — CLI:**
 
@@ -534,7 +534,7 @@ aliyun resourcemanager AttachControlPolicy \
 aliyun resourcemanager DetachControlPolicy \
   --PolicyId "{{user.policy_id}}" \
   --TargetId "{{user.folder_id}}"
-```markdown
+```
 
 ---
 
@@ -549,19 +549,19 @@ aliyun resourcemanager InviteAccountToResourceDirectory \
   --TargetEntity "{{user.target_account_id}}" \
   --TargetType "Account" \
   --Note "Invitation from {{output.master_account_name}}"
-```text
+```
 
 **Get Handshake — CLI:**
 
 ```bash
 aliyun resourcemanager GetHandshake --HandshakeId "{{output.handshake_id}}"
-```text
+```
 
 **Accept Handshake — CLI:**
 
 ```bash
 aliyun resourcemanager AcceptHandshake --HandshakeId "{{output.handshake_id}}"
-```markdown
+```
 
 **Validate:** Handshake expires in 7 days. Check `$.Handshake.Status` = `Accepted`.
 
@@ -575,7 +575,7 @@ aliyun resourcemanager AcceptHandshake --HandshakeId "{{output.handshake_id}}"
 
 ```bash
 aliyun resourcemanager ListAncestors --ChildId "{{user.account_id}}"
-```markdown
+```
 
 ---
 
@@ -587,13 +587,13 @@ aliyun resourcemanager ListAncestors --ChildId "{{user.account_id}}"
 
 ```bash
 aliyun tag ListTagKeys
-```text
+```
 
 **List Tag Values — CLI:**
 
 ```bash
 aliyun tag ListTagValues --Key "{{user.tag_key}}"
-```text
+```
 
 **Create Tags — CLI:**
 
@@ -601,13 +601,13 @@ aliyun tag ListTagValues --Key "{{user.tag_key}}"
 aliyun tag CreateTags --TagKeyValueParamList='[
   {"Key":"{{user.tag_key}}","Value":"{{user.tag_value}}"}
 ]'
-```text
+```
 
 **Delete Tag — CLI:**
 
 ```bash
 aliyun tag DeleteTag --Key "{{user.tag_key}}" --Value "{{user.tag_value}}"
-```markdown
+```
 
 ---
 
@@ -622,7 +622,7 @@ aliyun tag TagResources \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}" \
   --ResourceARN '["acs:ecs:cn-hangzhou:{{output.account_id}}:instance/i-xxxx"]' \
   --Tags '{"env":"production","project":"app1"}'
-```text
+```
 
 **Untag Resources — CLI:**
 
@@ -631,7 +631,7 @@ aliyun tag UntagResources \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}" \
   --ResourceARN '["acs:ecs:cn-hangzhou:{{output.account_id}}:instance/i-xxxx"]' \
   --TagKey '["env"]'
-```text
+```
 
 **Go SDK:**
 
@@ -643,7 +643,7 @@ req := &tag.TagResourcesRequest{
 }
 resp, _ := client.TagResources(req)
 // Check FailedResources for partial failures
-```markdown
+```
 
 **Validate:** For TagResources, check `$.FailedResources` array — if non-empty, each entry has `ResourceARN`, `Code`, `Message`.
 
@@ -660,7 +660,7 @@ aliyun tag ListTagResources \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}" \
   --TagFilter.Key "env" \
   --TagFilter.Value "production"
-```markdown
+```
 
 ---
 
@@ -672,7 +672,7 @@ aliyun tag ListTagResources \
 
 ```bash
 aliyun tag ListTagPolicies
-```text
+```
 
 **Create Tag Policy — CLI:**
 
@@ -681,7 +681,7 @@ aliyun tag CreatePolicy \
   --PolicyName "require-env-tag" \
   --PolicyDesc "Require env tag on all resources" \
   --PolicyContent '{"tags":{"env":{"tag_key":"@string","tag_value":["production","staging","development"]}}}'
-```text
+```
 
 **Attach Config Rule to Policy — CLI:**
 
@@ -690,7 +690,7 @@ aliyun tag AttachConfigRuleToPolicy \
   --TargetId "{{user.account_id}}" \
   --TargetType "USER" \
   --PolicyId "{{user.policy_id}}"
-```markdown
+```
 
 ---
 
@@ -710,7 +710,7 @@ aliyun tag AttachConfigRuleToPolicy \
 # Per resource type, list resources and check tag presence
 # Use product-specific APIs (ECS DescribeInstances, RDS DescribeDBInstances, etc.)
 # then cross-reference with tag data from ListTagResources
-```markdown
+```
 
 See [references/api-sdk-usage.md](references/api-sdk-usage.md) for the complete cost allocation workflow.
 
@@ -740,7 +740,7 @@ aliyun resourcemanager ListAccounts
 
 # Filter for accounts with no recent activity (manual review needed)
 # Status values: CreateSuccess, PromoteCheckFailed, etc.
-```markdown
+```
 
 See [references/api-sdk-usage.md](references/api-sdk-usage.md) for the complete governance audit workflow.
 
@@ -760,7 +760,7 @@ aliyun tag ListTagPolicies
 aliyun tag GetPolicyEnableStatus \
   --TargetType "USER" \
   --TargetId "{{user.account_id}}"
-```markdown
+```
 
 ---
 

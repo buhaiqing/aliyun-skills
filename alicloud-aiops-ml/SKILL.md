@@ -82,7 +82,7 @@ negative_keywords:
     note: "billing-only tasks"
 license: MIT
 compatibility: >-
-  Python 3.10+, Official Alibaba Cloud CLI (`aliyun`, Go binary), numpy>=1.26.0,
+  Python 3.10+, Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary), numpy>=1.26.0,
   pytest>=8.0.0, valid API credentials, network access to Alibaba Cloud endpoints.
 metadata:
   author: alicloud

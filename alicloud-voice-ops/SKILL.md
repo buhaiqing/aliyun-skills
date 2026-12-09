@@ -11,7 +11,7 @@ description: >-
   messaging products (email, push notifications, IM, Voice).
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
   endpoints.
 metadata:
@@ -64,7 +64,7 @@ metadata:
 # QueryCallTaskDetail:      $.TaskDetail[].{TaskId, TaskName, Status, TotalCount, SuccessCount}
 # QueryVoiceFileAuditInfo:  $.AuditStatus, $.FileName, $.CreateTime
 # QueryRobotTaskList:       $.RobotTasks[].{TaskId, TaskName, Status, CreateTime}
-```markdown
+```
 
 ## Pre-flight Checks
 

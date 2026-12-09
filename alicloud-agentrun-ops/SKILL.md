@@ -18,8 +18,8 @@ compatibility: >-
   endpoints. Also supports AgentRun CLI (`ar`) for terminal/CI scenarios.
 metadata:
   author: alicloud
-  version: "1.5.0"
-  last_updated: "2026-07-08"
+  version: "1.5.1"
+  last_updated: "2026-12-09"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   api_profile: "AgentRun 2025-09-10 / https://help.aliyun.com/zh/functioncompute/fc/sandbox-function"
   cli_applicability: "full"
@@ -149,8 +149,8 @@ Base: `https://agentrun.{region}.aliyuncs.com/2025-09-10`
 | ListSandboxes | GET | `/sandboxes` | List sandboxes (paginated) |
 | StopSandbox | POST | `/sandboxes/{sandboxId}/stop` | Stop sandbox |
 | DeleteSandbox | DELETE | `/sandboxes/{sandboxId}` | Delete sandbox |
-| PauseSandbox | POST | `/sandboxes/{sandboxId}/pause` | Deep hibernation — pause session |
-| ResumeSandbox | POST | `/sandboxes/{sandboxId}/resume` | Deep hibernation — resume session |
+| PauseSandbox | PUT | `/sandboxes/{sandboxId}/pause` | Deep hibernation — pause session |
+| ResumeSandbox | PUT | `/sandboxes/{sandboxId}/resume` | Deep hibernation — resume session |
 
 ### Data Plane
 
@@ -239,7 +239,7 @@ host = f"agentrun.{region}.aliyuncs.com"
 body = '{"templateName":"my-template","cpu":2,"memory":4096}'
 auth = sign_request("POST", host, "/2025-09-10/templates", "", body, ak, sk, region)
 print(auth)
-```text
+```
 
 **Step 2: Execute HTTP Request**
 
@@ -289,6 +289,7 @@ curl -X POST "https://agentrun.${ALIBABA_CLOUD_REGION_ID}.aliyuncs.com/2025-09-1
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.5.1 | 2026-12-09 | Fix: PauseSandbox/ResumeSandbox are PUT (was POST) and the paused state literal is PAUSED (was HIBERNATED); ResumeSandbox takes no parameters. `fileSystemOnly` documented as FC `ResumeSession`, not AgentRun `ResumeSandbox`. |
 | 1.5.0 | 2026-07-08 | Add AgentRun CLI support (`ar` / `agentrun`). Update `cli_applicability: full`. Add CLI installation, configuration, and usage documentation. Create `cli_template_management.sh`, `cli_sandbox_management.sh`, `cli_execute_code.sh` scripts. Add CLI vs HTTP API selection guide. Update api-sdk-usage.md with CLI command mapping. |
 | 1.4.0 | 2026-06-04 | Phase 5 `recommended` GCL rollout. Update metadata and quality gates. |
 | 1.3.0 | 2026-05-19 | Docs: Add references/knowledge-base.md (AgentRun 定位, MCP 双路径, 20 enabledTools, 内置 Skills, OSS 三层加载与「非热更新」语义, Tool Hub vs OSS vs find_agent_on_skills, **Sandbox 不支持 GPU**). Expand core-concepts MCP/OSS/GPU sections; trigger keywords for OSS/Skills. |
@@ -358,7 +359,7 @@ ar template update my-template --cpu 4 --memory 8192
 
 # 删除 Template（带确认）
 ar template delete my-template
-```text
+```
 
 **脚本化使用**: [assets/code-snippets/cli_template_management.sh](assets/code-snippets/cli_template_management.sh)
 
@@ -393,7 +394,7 @@ ar sandbox resume $SANDBOX_ID --wait
 
 # 删除 Sandbox
 ar sandbox delete $SANDBOX_ID --yes
-```text
+```
 
 **脚本化使用**: [assets/code-snippets/cli_sandbox_management.sh](assets/code-snippets/cli_sandbox_management.sh)
 
@@ -425,7 +426,7 @@ ar sandbox run $SANDBOX_ID --command "ls -la" --cwd /home/user
 
 # 交互式 TTY 终端
 ar sandbox tty $SANDBOX_ID
-```text
+```
 
 **脚本化使用**: [assets/code-snippets/cli_execute_code.sh](assets/code-snippets/cli_execute_code.sh)
 
@@ -1024,7 +1025,7 @@ curl -X DELETE "https://{{env.ALIBABA_CLOUD_ACCOUNT_ID}}.agentrun-data.{{env.ALI
 ```bash
 curl -X GET "https://{{env.ALIBABA_CLOUD_ACCOUNT_ID}}.agentrun-data.{{env.ALIBABA_CLOUD_REGION_ID}}.aliyuncs.com/sandboxes/{{user.sandbox_id}}/health" \
   -H "Authorization: $SIGNATURE" ...
-```text
+```
 
 **Expected Response**:
 
@@ -1117,49 +1118,33 @@ def list_all_sandboxes(status=None):
 | No active executions | Check processes | No running code | Warn; stop processes first |
 
 ```bash
-# Pause session — releases compute, preserves file system
-curl -X POST "https://agentrun.{{env.ALIBABA_CLOUD_REGION_ID}}.aliyuncs.com/2025-09-10/sandboxes/{{user.sandbox_id}}/pause" \
-  -H "Content-Type: application/json" \
+# Pause session — releases compute, preserves memory + file system snapshots (no request body)
+curl -X PUT "https://agentrun.{{env.ALIBABA_CLOUD_REGION_ID}}.aliyuncs.com/2025-09-10/sandboxes/{{user.sandbox_id}}/pause" \
   -H "X-Acs-Parent-Id: {{env.ALIBABA_CLOUD_ACCOUNT_ID}}" \
   -H "Authorization: $SIGNATURE" \
-  -H "X-Acs-Date: $(date -u +%Y%m%dT%H%M%SZ)" \
-  -d '{}'
+  -H "X-Acs-Date: $(date -u +%Y%m%dT%H%M%SZ)"
 ```
 
-**Post-pause**: Sandbox status changes to `HIBERNATED`. File system is preserved; compute resources released.
+**Post-pause**: Sandbox status changes to `PAUSED`. Memory and file system snapshots are retained; compute resources released.
 
 #### Resume Session
 
 ```bash
-# Resume session — re-allocates compute, restores file system + execution environment
-curl -X POST "https://agentrun.{{env.ALIBABA_CLOUD_REGION_ID}}.aliyuncs.com/2025-09-10/sandboxes/{{user.sandbox_id}}/resume" \
-  -H "Content-Type: application/json" \
+# Resume session — re-allocates compute, restores memory + file system snapshots (no request body)
+curl -X PUT "https://agentrun.{{env.ALIBABA_CLOUD_REGION_ID}}.aliyuncs.com/2025-09-10/sandboxes/{{user.sandbox_id}}/resume" \
   -H "X-Acs-Parent-Id: {{env.ALIBABA_CLOUD_ACCOUNT_ID}}" \
   -H "Authorization: $SIGNATURE" \
-  -H "X-Acs-Date: $(date -u +%Y%m%dT%H%M%SZ)" \
-  -d '{}'
+  -H "X-Acs-Date: $(date -u +%Y%m%dT%H%M%SZ)"
 ```
 
-**Post-resume**: Poll GetSandbox until status = `READY` (interval 5s, max 120s). File system and execution environment fully restored.
+**Post-resume**: Sandbox transitions `PAUSED` -> `READY`. Poll GetSandbox until status = `READY` (interval 5s, max 120s). Memory and file system snapshots fully restored.
 
-#### File System Only Recovery
-
-```bash
-# Resume file system only — restores files but NOT execution environment (contexts lost)
-curl -X POST "https://agentrun.{{env.ALIBABA_CLOUD_REGION_ID}}.aliyuncs.com/2025-09-10/sandboxes/{{user.sandbox_id}}/resume" \
-  -H "Content-Type: application/json" \
-  -H "X-Acs-Parent-Id: {{env.ALIBABA_CLOUD_ACCOUNT_ID}}" \
-  -H "Authorization: $SIGNATURE" \
-  -H "X-Acs-Date: $(date -u +%Y%m%dT%H%M%SZ)" \
-  -d '{"fileSystemOnly": true}'
-```
-
-**When to use**: When execution context is not needed, only file data. Faster resume, lower cost.
+`fileSystemOnly` 属于 FC `ResumeSession`，不是 AgentRun `ResumeSandbox` 的参数。
 
 #### State Machine (Extended)
 
 ```text
-CREATING ──► READY ──(pause)──► HIBERNATED ──(resume)──► READY
+CREATING ──► READY ──(pause)──► PAUSED ──(resume)──► READY
                 │                                         │
                 └──(idle timeout / 6h hard limit / stop)──► TERMINATED
 ```
@@ -1169,7 +1154,7 @@ CREATING ──► READY ──(pause)──► HIBERNATED ──(resume)──�
 | Error Code | HTTP Status | Agent Action |
 |------------|-------------|--------------|
 | `SandboxNotReady` | 400 | HALT; sandbox must be READY to pause |
-| `SandboxNotHibernated` | 400 | HALT; sandbox must be HIBERNATED to resume |
+| `SandboxNotHibernated` | 400 | HALT; sandbox must be PAUSED to resume |
 | `SandboxTerminated` | 400 | Create new sandbox; cannot resume TERMINATED |
 | `InternalError` | 500 | Retry with exponential backoff (max 3) |
 
@@ -1218,7 +1203,7 @@ done
 **State Machine:**
 
 ```text
-CREATING ──► READY ──(pause)──► HIBERNATED ──(resume)──► READY
+CREATING ──► READY ──(pause)──► PAUSED ──(resume)──► READY
                 │                                         │
                 └──(idle timeout / 6h hard limit / stop)──► TERMINATED
 ```

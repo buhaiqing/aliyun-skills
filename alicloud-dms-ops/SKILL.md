@@ -16,7 +16,7 @@ description: >-
   have their own ops skills.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, with dms plugin), Go 1.21+ runtime (for
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, with dms plugin), Go 1.21+ runtime (for
   JIT SDK fallback),
   valid API credentials, network access to Alibaba Cloud endpoints.
 metadata:

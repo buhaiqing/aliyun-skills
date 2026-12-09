@@ -40,14 +40,13 @@ Java business containers calling AgentRun Sandbox APIs directly face these chall
 │                              │  │  Request Router          │ │  │
 │                              │  │  - Control plane → API   │ │  │
 │                              │  │  - Data plane → API      │ │  │
-│                              │  │  - Multi-region routing  │ │  │
+│                              │  │  - Region from env       │ │  │
 │                              │  └─────────────────────────┘ │  │
 │                              │                               │  │
 │                              │  ┌─────────────────────────┐ │  │
 │                              │  │  Resilience Layer        │ │  │
-│                              │  │  - Rate limiter          │ │  │
-│                              │  │  - Circuit breaker       │ │  │
-│                              │  │  - Retry (exponential)   │ │  │
+│                              │  │  - Rate limiter (429)    │ │  │
+│                              │  │  - No POST auto-retry    │ │  │
 │                              │  └─────────────────────────┘ │  │
 │                              │                               │  │
 │                              │  ┌─────────────────────────┐ │  │
@@ -65,7 +64,9 @@ Java business containers calling AgentRun Sandbox APIs directly face these chall
                     │  Control: agentrun.{region}...   │
                     │  Data: {account}.agentrun-data...│
                     └─────────────────────────────────┘
-```markdown
+```
+
+> **弹性边界**：只实现限流（超限 429 + `Retry-After: 1`）。**不对 POST 自动重试**——创建模板 / 创建 Sandbox 非幂等，自动重试会重复下单计费；5xx 的交由业务侧按 [api-reference.md §4.3](api-reference.md) 的重试策略处理。熔断器（circuit breaker）不引入：Sidecar 是进程内、低扇出代理，熔断的状态机维护成本高于收益。
 
 ## 2. Deployment Mode Decision Matrix
 
@@ -95,7 +96,7 @@ Java business containers calling AgentRun Sandbox APIs directly face these chall
               ▼            ▼            ▼
       ┌──────────────┐ ┌──────────┐ ┌──────────────┐
       │ HTTP Server   │ │ Config   │ │ Logger       │
-      │ (net/http)    │ │ (YAML)   │ │ (zap)        │
+      │ (net/http)    │ │ (env)    │ │ (zap)        │
       └──────┬───────┘ └──────────┘ └──────────────┘
              │
       ┌──────┴───────┐
@@ -103,13 +104,13 @@ Java business containers calling AgentRun Sandbox APIs directly face these chall
       │  Chain        │
       └──────┬───────┘
              │
-    ┌────────┼────────┐
-    │        │        │
-    ▼        ▼        ▼
-┌───────┐ ┌──────┐ ┌──────────┐
-│ Auth  │ │ Rate │ │ Circuit  │
-│ Signing│ │Limit │ │ Breaker  │
-└───┬───┘ └──────┘ └──────────┘
+    ┌────────┴────────┐
+    │                 │
+    ▼                 ▼
+┌───────┐       ┌──────────┐
+│ Auth  │       │ Rate     │
+│Signing│       │Limit     │
+└───┬───┘       └──────────┘
     │
     ▼
 ┌──────────────────┐
@@ -119,20 +120,21 @@ Java business containers calling AgentRun Sandbox APIs directly face these chall
 │ Data Plane       │──► {account}.agentrun-data.{region}.aliyuncs.com
 │ WebSocket Proxy  │──► WS upgrade + proxy
 └──────────────────┘
-```markdown
+```
 
 ### 3.2 Module Responsibilities
 
 | Module | Go Implementation | Python Implementation |
 |--------|-------------------|----------------------|
-| HTTP Server | `net/http` (stdlib) | `aiohttp` or `FastAPI` |
+| HTTP Server | `net/http` (stdlib) | `FastAPI` |
 | Auth Manager | Custom HMAC-SHA256 | `hmac` + `hashlib` (stdlib) |
-| Rate Limiter | `golang.org/x/time/rate` | `aioratelimit` |
-| Circuit Breaker | `sony/gobreaker` | `circuitbreaker` |
-| Config | `go-yaml/yaml` | `pyyaml` |
-| Logger | `uber-go/zap` | `structlog` |
+| Rate Limiter | stdlib buffered channel + `time.Ticker` | `asyncio.Semaphore`（`aioratelimit` 不在基线依赖中） |
+| Config | `os.Getenv`（环境变量） | `pydantic-settings` |
+| Logger | `go.uber.org/zap` | `structlog` |
 | Prometheus | `prometheus/client_golang` | `prometheus_client` |
 | OTel | `go.opentelemetry.io/otel` | `opentelemetry-api` |
+
+> 熔断器（circuit breaker）不在当前实现范围内：Sidecar 的失败面主要是上游 4xx/5xx 与网络超时，重试策略见 [api-reference.md §4.3](api-reference.md)。不要引入未实现的 `gobreaker` / `circuitbreaker` 依赖。
 
 ## 4. Communication Protocols
 
@@ -164,16 +166,20 @@ WS   /ws/tty/:id                             → WS {account}.agentrun-data....
 
 GET  /metrics                          → Prometheus metrics endpoint
 GET  /healthz                          → Sidecar health check
-```markdown
+```
 
 ## 5. State Synchronization Architecture
 
-See section 3.5 of the analysis document. Key points:
+Sidecar 不持久化沙箱状态，一律以 AgentRun 控制面（`GET /2025-09-10/sandboxes/{sandboxId}`）为准。Sidecar 只做**短 TTL 缓存 + 事件通知**，因为 Java 业务侧不应该直接轮询上游 API（会放大 N 倍请求并暴露 AK/SK）。
 
-- Use `ScheduledExecutorService` (Java) / `time.Ticker` (Go) / `asyncio` (Python) for polling
-- Store state in `ConcurrentHashMap` (Java) / `sync.Map` (Go) / `dict + asyncio.Lock` (Python)
-- Publish state changes via events (Spring Events / Go channels / Python asyncio events)
-- For multi-Pod deployments, use Redis distributed locks to prevent duplicate polling
+| 关注点 | Go | Python |
+|---|---|---|
+| 轮询 | `time.Ticker`（5–10s） | `asyncio.create_task` + `asyncio.sleep` |
+| 状态存储 | `sync.Map`（key = sandboxId） | `dict` + `asyncio.Lock` |
+| 变更通知 | channel 广播 | `asyncio.Event` |
+| 多 Pod 去重 | Redis 分布式锁（`SET NX PX`） | `redis.asyncio` 同语义 |
+
+**边界**：缓存 TTL 必须小于 `sandboxIdleTimeoutInSeconds`，否则业务侧会读到已终止实例的过期状态；沙箱进入 `TERMINATED` 后立即从缓存删除，不保留墓碑。多 Pod 场景必须加分布式锁，否则轮询请求数随 Pod 数线性放大。
 
 ## 6. Security Considerations
 

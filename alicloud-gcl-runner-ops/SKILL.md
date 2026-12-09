@@ -9,7 +9,7 @@ description: >-
   for non-GCL tasks.
 license: MIT
 compatibility: >-
-  Python 3.10+ (for scripts/gcl_runner.py), Official Alibaba Cloud CLI (`aliyun`,
+  Python 3.10+ (for scripts/gcl_runner.py), Official Alibaba Cloud CLI (`aliyun` >= 3.3.23,
   Go binary, no runtime), valid API credentials, network access to Alibaba Cloud
   endpoints.
 metadata:
@@ -109,7 +109,7 @@ python3 "$SCRIPT" \
   --user-request "{{user.user_request}}" \
   --max-iter "{{user.max_iter:-2}}" \
   --output-dir "${ALIYUN_SKILLS_ROOT:-.}/audit-results"
-```markdown
+```
 
 ### Exit Codes
 
@@ -131,16 +131,17 @@ python3 "$SCRIPT" \
   --command "{{user.command}}" \
   --user-request "{{user.user_request}}" \
   --dry-run
-```bash
+```
 
 ## Execution — SDK (Go JIT)
 
-For SDK-only skills or CLI fallback operations, use `gcl_actiontrail_crosscheck.py`to verify GCL traces against cloud audit logs:```bash
+For SDK-only skills or CLI fallback operations, use `gcl_actiontrail_crosscheck.py` to verify GCL traces against cloud audit logs:
+
+```bash
 python3 "${ALIYUN_SKILLS_ROOT}/alicloud-gcl-runner-ops/scripts/gcl_actiontrail_crosscheck.py" \
   --trace-dir "${ALIYUN_SKILLS_ROOT}/audit-results/" \
   --report "${ALIYUN_SKILLS_ROOT}/audit-results/crosscheck-$(date +%Y%m%d).json"
-
-```markdown
+```
 
 ## Post-execution Validation
 

@@ -13,7 +13,7 @@ license: MIT
 compatibility: >-
   Alibaba Cloud Go SDK (`github.com/alibabacloud-go/elasticsearch-20170613/v6/client`),
   valid API credentials, network access to Alibaba Cloud Elasticsearch endpoints.
-  Note: Official `aliyun` CLI does NOT directly support Elasticsearch product —
+  Note: Official `aliyun` >= 3.3.23 CLI does NOT directly support Elasticsearch product —
   JIT Go SDK is the primary execution path.
 metadata:
   author: alicloud

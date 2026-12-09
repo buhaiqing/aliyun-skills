@@ -150,7 +150,7 @@ terraform apply tfplan
 
 # 4. Destroy when needed
 terraform destroy
-```markdown
+```
 
 ### 5.2 Multi-Environment Strategy
 
@@ -179,7 +179,7 @@ environments/                              # 模板（进 Git）
 ├── import/<batch>/                        # 逆向工程 HCL
 ├── environments/<env>/                    # apply/destroy 工作区
 └── pr-store/                              # HITL Mode B
-```markdown
+```
 
 ### 5.3 Module Usage
 
@@ -235,7 +235,7 @@ terraform {
     tablestore_table    = "terraform_state_lock"
   }
 }
-```markdown
+```
 
 ## 6. Post-execution Validation
 
@@ -286,7 +286,7 @@ resource "alicloud_instance" "web" {
     prevent_destroy = var.environment == "prod"
   }
 }
-```markdown
+```
 
 ### 9.2 Plan Review Requirement
 
@@ -354,7 +354,7 @@ Full five-pillar guide: [references/well-architected-assessment.md](references/w
 ║                    🔍 DRY-RUN MODE (干运行模式)                  ║
 ║         此执行仅用于预览和验证，不会创建或修改任何资源            ║
 ╚════════════════════════════════════════════════════════════════╝
-```markdown
+```
 
 每条日志行前缀: `[DRY-RUN]`
 
@@ -580,7 +580,7 @@ WEBHOOK_PATTERNS = {
 
 ### 下一步
 
-```bash
+```
 # 预览变更
 terraform plan
 
@@ -671,7 +671,7 @@ python alicloud-gcl-runner-ops/scripts/gcl_runner.py \
   --op Apply \
   --command "terraform apply tfplan" \
   --rubric alicloud-terraform-ops/references/rubric.md
-```markdown
+```
 
 Setup and env vars: [references/integration.md](references/integration.md).
 

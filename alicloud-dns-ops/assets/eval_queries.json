@@ -1,4 +1,412 @@
 {
+  "queries": [
+    {
+      "query": "Add a new domain example.com to DNS service",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "AddDomain",
+      "parameters": {
+        "DomainName": "example.com"
+      },
+      "source_scenario": "DNS-001"
+    },
+    {
+      "query": "List all managed domains",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DescribeDomains",
+      "parameters": {
+        "PageNumber": 1,
+        "PageSize": 10
+      },
+      "source_scenario": "DNS-001"
+    },
+    {
+      "query": "Get details for domain example.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DescribeDomainInfo",
+      "parameters": {
+        "DomainName": "example.com"
+      },
+      "source_scenario": "DNS-001"
+    },
+    {
+      "query": "Add an A record for www.example.com pointing to 1.2.3.4",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "AddRecord",
+      "parameters": {
+        "DomainName": "example.com",
+        "RR": "www",
+        "Type": "A",
+        "Value": "1.2.3.4",
+        "TTL": 600
+      },
+      "source_scenario": "DNS-002"
+    },
+    {
+      "query": "Add a CNAME record for app.example.com pointing to example.slb.aliyuncs.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "AddRecord",
+      "parameters": {
+        "DomainName": "example.com",
+        "RR": "app",
+        "Type": "CNAME",
+        "Value": "example.slb.aliyuncs.com",
+        "TTL": 600
+      },
+      "source_scenario": "DNS-002"
+    },
+    {
+      "query": "List all records for domain example.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DescribeDomainRecords",
+      "parameters": {
+        "DomainName": "example.com",
+        "PageNumber": 1,
+        "PageSize": 50
+      },
+      "source_scenario": "DNS-002"
+    },
+    {
+      "query": "Update the A record for www.example.com to point to 5.6.7.8",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "UpdateDomainRecord",
+      "parameters": {
+        "RecordId": "{{record_id}}",
+        "RR": "www",
+        "Type": "A",
+        "Value": "5.6.7.8",
+        "TTL": 300
+      },
+      "source_scenario": "DNS-002"
+    },
+    {
+      "query": "Delete the A record for www.example.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DeleteDomainRecord",
+      "parameters": {
+        "RecordId": "{{record_id}}"
+      },
+      "source_scenario": "DNS-002"
+    },
+    {
+      "query": "Add a record for www.example.com with telecom line routing",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "AddRecord",
+      "parameters": {
+        "DomainName": "example.com",
+        "RR": "www",
+        "Type": "A",
+        "Value": "1.2.3.5",
+        "Line": "telecom",
+        "TTL": 600
+      },
+      "source_scenario": "DNS-003"
+    },
+    {
+      "query": "List available routing lines for domain example.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DescribeLines",
+      "parameters": {
+        "DomainName": "example.com"
+      },
+      "source_scenario": "DNS-003"
+    },
+    {
+      "query": "Add a record for www.example.com with overseas routing",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "AddRecord",
+      "parameters": {
+        "DomainName": "example.com",
+        "RR": "www",
+        "Type": "A",
+        "Value": "2.3.4.5",
+        "Line": "oversea",
+        "TTL": 600
+      },
+      "source_scenario": "DNS-003"
+    },
+    {
+      "query": "Add weighted records for api.example.com with 70/30 distribution",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "AddRecord",
+      "parameters": [
+        {
+          "DomainName": "example.com",
+          "RR": "api",
+          "Type": "A",
+          "Value": "10.0.0.1",
+          "Weight": 70,
+          "TTL": 300
+        },
+        {
+          "DomainName": "example.com",
+          "RR": "api",
+          "Type": "A",
+          "Value": "10.0.0.2",
+          "Weight": 30,
+          "TTL": 300
+        }
+      ],
+      "source_scenario": "DNS-004"
+    },
+    {
+      "query": "Create a PrivateZone for internal.example.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "CreateZone",
+      "parameters": {
+        "ZoneName": "internal.example.com",
+        "Remark": "Internal DNS zone"
+      },
+      "source_scenario": "DNS-005"
+    },
+    {
+      "query": "Add an internal A record for api.internal.example.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "AddZoneRecord",
+      "parameters": {
+        "ZoneId": "{{zone_id}}",
+        "Rr": "api",
+        "Type": "A",
+        "Value": "10.0.0.1"
+      },
+      "source_scenario": "DNS-005"
+    },
+    {
+      "query": "Bind PrivateZone to VPC vpc_123",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "BindZoneVpc",
+      "parameters": {
+        "ZoneId": "{{zone_id}}",
+        "Vpcs": [
+          {
+            "VpcId": "vpc_123",
+            "RegionId": "cn-hangzhou"
+          }
+        ]
+      },
+      "source_scenario": "DNS-005"
+    },
+    {
+      "query": "List all PrivateZones",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DescribeZones",
+      "parameters": {
+        "PageNumber": 1,
+        "PageSize": 10
+      },
+      "source_scenario": "DNS-005"
+    },
+    {
+      "query": "Add a GTM address pool with health checks",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "AddGtmAddressPool",
+      "parameters": {
+        "Name": "primary-pool",
+        "Type": "IPv4",
+        "Addr": "1.2.3.4,5.6.7.8"
+      },
+      "source_scenario": "DNS-006"
+    },
+    {
+      "query": "Configure health check for GTM pool",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "UpdateGtmAddressPool",
+      "parameters": {
+        "PoolId": "{{pool_id}}",
+        "HealthCheckConfig": {
+          "ProbeContent": "/health",
+          "ProbeInterval": 60,
+          "ProbeType": "HTTP",
+          "ProbePort": 80
+        }
+      },
+      "source_scenario": "DNS-006"
+    },
+    {
+      "query": "Get GTM instance health status",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DescribeGtmInstanceStatus",
+      "parameters": {
+        "InstanceId": "{{instance_id}}"
+      },
+      "source_scenario": "DNS-006"
+    },
+    {
+      "query": "Trigger manual failover for GTM",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "SwitchGtmFailoverAddressPool",
+      "parameters": {
+        "InstanceId": "{{instance_id}}"
+      },
+      "source_scenario": "DNS-006"
+    },
+    {
+      "query": "Enable DNSSEC for domain example.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "EnableDnssec",
+      "parameters": {
+        "DomainName": "example.com"
+      },
+      "source_scenario": "DNS-007"
+    },
+    {
+      "query": "Check DNSSEC status for domain example.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DescribeDnssecStatus",
+      "parameters": {
+        "DomainName": "example.com"
+      },
+      "source_scenario": "DNS-007"
+    },
+    {
+      "query": "Disable DNSSEC for domain example.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DisableDnssec",
+      "parameters": {
+        "DomainName": "example.com"
+      },
+      "source_scenario": "DNS-007"
+    },
+    {
+      "query": "Get DNS query logs for domain example.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DescribeDnsLogs",
+      "parameters": {
+        "DomainName": "example.com",
+        "StartDate": "2026-07-01",
+        "EndDate": "2026-07-03"
+      },
+      "source_scenario": "DNS-008"
+    },
+    {
+      "query": "Get query statistics for domain example.com",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DescribeDomainStatistics",
+      "parameters": {
+        "DomainName": "example.com",
+        "StartDate": "2026-07-01",
+        "EndDate": "2026-07-03"
+      },
+      "source_scenario": "DNS-008"
+    },
+    {
+      "query": "Get real-time DNS QPS data",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_action": "DescribeDnsRealTimeQps",
+      "parameters": {},
+      "source_scenario": "DNS-008"
+    },
+    {
+      "query": "Add record to non-existent domain",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_error": "DomainNotExists",
+      "expected_recovery": "Add domain first",
+      "source_scenario": "DNS-009"
+    },
+    {
+      "query": "Add CNAME record when A record exists",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_error": "Forbidden.AliasRecord",
+      "expected_recovery": "Remove conflicting A record",
+      "source_scenario": "DNS-009"
+    },
+    {
+      "query": "Update non-existent record",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "expected_error": "RecordNotExists",
+      "expected_recovery": "Verify record exists",
+      "source_scenario": "DNS-009"
+    },
+    {
+      "query": "Configure DNS CNAME to SLB endpoint",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "parameters": {
+        "DomainName": "example.com",
+        "RR": "www",
+        "Type": "CNAME",
+        "Value": "{{slb_dns_name}}"
+      },
+      "integration_skill": "alicloud-slb-ops",
+      "source_scenario": "DNS-010"
+    },
+    {
+      "query": "Configure DNS CNAME to CDN endpoint",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "parameters": {
+        "DomainName": "example.com",
+        "RR": "static",
+        "Type": "CNAME",
+        "Value": "{{cdn_cname}}"
+      },
+      "source_scenario": "DNS-010"
+    },
+    {
+      "query": "Configure PrivateZone for VPC services",
+      "expected_skill": "alicloud-dns-ops",
+      "priority": "P1",
+      "parameters": {
+        "ZoneName": "internal.example.com",
+        "VpcBindings": [
+          {
+            "VpcId": "{{vpc_id}}",
+            "RegionId": "{{region_id}}"
+          }
+        ]
+      },
+      "integration_skill": "alicloud-vpc-ops",
+      "source_scenario": "DNS-010"
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "创建一个 VPC 和两个交换机",
+      "expected_skill": "alicloud-vpc-ops",
+      "rationale": "VPC network provisioning, not DNS record work",
+      "priority": "P1"
+    },
+    {
+      "query": "查看我这个月的阿里云账单",
+      "expected_skill": "alicloud-billing-ops",
+      "rationale": "Billing-only intent",
+      "priority": "P1"
+    },
+    {
+      "query": "配置 SLB 监听和后端服务器",
+      "expected_skill": "alicloud-slb-ops",
+      "rationale": "SLB listener config; DNS CNAME may point at it, but the task is SLB",
+      "priority": "P1"
+    }
+  ],
   "metadata": {
     "skill": "alicloud-dns-ops",
     "version": "1.0.0",
@@ -369,13 +777,36 @@
     }
   ],
   "validation_rules": {
-    "record_types": ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "SRV", "CAA"],
-    "ttl_range": [60, 86400],
-    "weight_range": [1, 100],
+    "record_types": [
+      "A",
+      "AAAA",
+      "CNAME",
+      "MX",
+      "TXT",
+      "NS",
+      "SRV",
+      "CAA"
+    ],
+    "ttl_range": [
+      60,
+      86400
+    ],
+    "weight_range": [
+      1,
+      100
+    ],
     "max_records_per_domain": 1000,
     "max_private_zones": 100,
-    "health_check_protocols": ["HTTP", "HTTPS", "TCP", "ICMP"],
-    "gtm_strategies": ["AUTO", "MANUAL"]
+    "health_check_protocols": [
+      "HTTP",
+      "HTTPS",
+      "TCP",
+      "ICMP"
+    ],
+    "gtm_strategies": [
+      "AUTO",
+      "MANUAL"
+    ]
   },
   "performance_benchmarks": {
     "record_add_latency_ms": 1000,

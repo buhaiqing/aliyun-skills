@@ -10,9 +10,9 @@ description: >-
   have their own ops skills.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
-  (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
-  endpoints.
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+
+  runtime (for JIT SDK fallback), valid API credentials, network access to
+  Alibaba Cloud endpoints.
 metadata:
   author: alicloud
   version: "3.0.0"

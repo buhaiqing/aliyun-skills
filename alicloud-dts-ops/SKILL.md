@@ -11,9 +11,9 @@ description: >-
   billing/RAM-only tasks.
 license: MIT
 compatibility: >-
-  Official Alibaba Cloud CLI (`aliyun`, Go binary, no runtime), Go 1.21+ runtime
+  Official Alibaba Cloud CLI (`aliyun` >= 3.3.23, Go binary, no runtime), Go 1.21+ runtime
   (for JIT SDK fallback), valid API credentials, network access to Alibaba Cloud
-  endpoints. CLI plugin `aliyun-cli-dts` recommended for enhanced features.
+  endpoints. CLI plugin `aliyun-cli-dts` >= 3.3.23 recommended for enhanced features.
 metadata:
   author: alicloud
   version: "1.0.0"
