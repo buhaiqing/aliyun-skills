@@ -7,6 +7,7 @@ REG_MIN = SKILL / "tests" / "fixtures" / "registry-min"
 
 from build_registry import build_index
 from validate_registry import validate_index
+from mlps_assess import cap_verdict, judge_control
 
 def test_build_index_is_deterministic():
     a = build_index(REG_MIN)
@@ -110,3 +111,41 @@ def test_cli_reports_bad_patch_entry(tmp_path):
     assert "L3-bad.yml" in result.stderr
     assert "[0]" in result.stderr
     assert "Traceback" not in result.stderr
+
+
+def test_config_rule_partial_mapping_caps_pass():
+    assert cap_verdict("pass", "partial", {"config_rule"}) == "partial"
+
+
+def test_config_rule_full_mapping_can_pass():
+    assert cap_verdict("pass", "full", {"config_rule"}) == "pass"
+
+
+def test_screenshot_only_caps_at_partial():
+    assert cap_verdict("pass", "full", {"screenshot"}) == "partial"
+
+
+def test_semantic_justification_allows_full_cap():
+    assert cap_verdict("pass", "partial", {"config_rule"}, semantic_justified=True) == "pass"
+
+
+def test_no_evidence_is_unknown():
+    r = judge_control({"control_id": "GB/T 22239-2019:8.1.3.2.a", "evidence_spec": []}, {}, {})
+    assert (r["verdict"], r["coverage"]) == ("unknown", "unevidenced")
+
+
+def test_null_sub_item_is_unknown_not_partial():
+    control = {"control_id": "GB/T 22239-2019:8.1.4.3.b", "evidence_spec": [
+        {"kind": "api_response", "predicate": "sub_items.all_satisfied", "mapping_strength": "full"}]}
+    ev = {"EV-1": {"evidence_id": "EV-1", "type": "api_response", "claims": [
+        {"path": "$.a", "op": "eq", "value": 1}], "sub_items": {"a": True, "b": None}}}
+    assert judge_control(control, ev, {})["verdict"] == "unknown"
+
+
+def test_conflicting_evidence_is_unknown():
+    control = {"control_id": "GB/T 22239-2019:8.1.3.2.a", "evidence_spec": [
+        {"kind": "api_response", "predicate": "x", "mapping_strength": "full"}]}
+    ev = {"EV-1": {"evidence_id": "EV-1", "type": "api_response", "claims": [{"path": "$.x", "op": "eq", "value": True}]},
+          "EV-2": {"evidence_id": "EV-2", "type": "api_response", "claims": [{"path": "$.x", "op": "eq", "value": False}]}}
+    r = judge_control(control, ev, {})
+    assert r["verdict"] == "unknown" and "证据冲突" in r["gap"]
