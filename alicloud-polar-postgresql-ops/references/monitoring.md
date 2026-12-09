@@ -63,63 +63,63 @@ aliyun cms DescribeMetricList \
 
 ```bash
 # CPU 高使用率告警
-aliyun cms PutMetricRule \
+aliyun cms PutResourceMetricRule \
   --RuleId "polardb-pg-cpu-high" \
   --RuleName "PolarDB PG CPU High" \
   --Namespace "acs_polardb_dashboard" \
   --MetricName "CPUUtilization" \
-  --Dimensions "[{\"instanceId\":\"{{user.db_cluster_id}}\"}]" \
-  --EvaluationCount 3 \
+  --Resources "[{\"instanceId\":\"{{user.db_cluster_id}}\"}]" \
   --Period 60 \
-  --ComparisonOperator "GreaterThanThreshold" \
-  --Threshold 80 \
-  --Statistics "Average" \
-  --ContactGroups "["\"dba-team\""]" \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold 80 \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.Times 3 \
+  --ContactGroups "dba-team" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # 连接数高使用率告警
-aliyun cms PutMetricRule \
+aliyun cms PutResourceMetricRule \
   --RuleId "polardb-pg-conn-high" \
   --RuleName "PolarDB PG Connection High" \
   --Namespace "acs_polardb_dashboard" \
   --MetricName "ConnectionUsage" \
-  --Dimensions "[{\"instanceId\":\"{{user.db_cluster_id}}\"}]" \
-  --EvaluationCount 3 \
+  --Resources "[{\"instanceId\":\"{{user.db_cluster_id}}\"}]" \
   --Period 60 \
-  --ComparisonOperator "GreaterThanThreshold" \
-  --Threshold 80 \
-  --Statistics "Average" \
-  --ContactGroups "["\"dba-team\""]" \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold 80 \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.Times 3 \
+  --ContactGroups "dba-team" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # 磁盘使用率告警
-aliyun cms PutMetricRule \
+aliyun cms PutResourceMetricRule \
   --RuleId "polardb-pg-disk-high" \
   --RuleName "PolarDB PG Disk High" \
   --Namespace "acs_polardb_dashboard" \
   --MetricName "DiskUsage" \
-  --Dimensions "[{\"instanceId\":\"{{user.db_cluster_id}}\"}]" \
-  --EvaluationCount 3 \
+  --Resources "[{\"instanceId\":\"{{user.db_cluster_id}}\"}]" \
   --Period 300 \
-  --ComparisonOperator "GreaterThanThreshold" \
-  --Threshold 85 \
-  --Statistics "Average" \
-  --ContactGroups "["\"dba-team\""]" \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold 85 \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.Times 3 \
+  --ContactGroups "dba-team" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # 复制延迟告警
-aliyun cms PutMetricRule \
+aliyun cms PutResourceMetricRule \
   --RuleId "polardb-pg-repl-lag" \
   --RuleName "PolarDB PG Replication Lag" \
   --Namespace "acs_polardb_dashboard" \
   --MetricName "ReplicationLag" \
-  --Dimensions "[{\"instanceId\":\"{{user.db_cluster_id}}\"}]" \
-  --EvaluationCount 3 \
+  --Resources "[{\"instanceId\":\"{{user.db_cluster_id}}\"}]" \
   --Period 60 \
-  --ComparisonOperator "GreaterThanThreshold" \
-  --Threshold 1000 \
-  --Statistics "Average" \
-  --ContactGroups "["\"dba-team\""]" \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold 1000 \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.Times 3 \
+  --ContactGroups "dba-team" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 ```
 

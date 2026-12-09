@@ -386,13 +386,12 @@ correlations:
 
 ```bash
 # Get replication lag metrics
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_cluster \
   --MetricName ReplicationLag \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum \
   --Period 60 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 

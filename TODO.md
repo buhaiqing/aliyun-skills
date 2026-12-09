@@ -88,6 +88,19 @@ See [docs/harness-integration-guide.md](docs/harness-integration-guide.md) for e
     `validate_all_skills.py --strict` 47/47; `skill_docs_test.py` 5 passed;
     `validate-wrapper-first-docs.sh` 45 PASS / 0 FAIL。
 
+- ✅ **CMS 告警/审计 API 真值修复 S4-S6** (2026-12-09):
+  - S4: `PutMetricAlarm` / `PutAlarmRule` / `CreateAlarm` / `PutMetricRule` →
+    `PutResourceMetricRule`;`DeleteMetricAlarm` → `DeleteMetricRules`;
+    `DescribeMetricAlarmList` → `DescribeMetricRuleList`;`PutMetricRuleTemplate` →
+    `CreateMetricRuleTemplate`;`QueryMetricList` / `GetMetricStatisticsData` →
+    `DescribeMetricList` / `DescribeMetricData`。JSON 参数改为 repeat-list
+    (`--Escalations.<Level>.*`、`--EventPattern.n.*`、`--Targets.n.*`)。
+  - S5: `PutMetricRuleTargets` 仅保留 `--RuleId` + `--Targets.n.{Id,Arn,Level,JsonParams}`。
+  - S6: `LookupEvents --ServiceName/--EventName` → `--LookupAttribute.n.Key/Value` (最多 2 项)。
+  - 范围: 60+ 文件 (cms、gcl-runner、polar-*、nas、waf、oss、redis、terraform 等)。
+  - 验证: 全库 API/flag 检查器 0 违规 (TODO.md 历史 changelog 豁免);
+    `alicloud-cms-ops` 测试 89 passed; `bash -n` 全通过; 仓库三门禁全绿。
+
 - ✅ **Wrapper-First P1 batch cleanup: 39 个 skill 全部清零** (2026-07-30):
   - 起点: validate-wrapper-first-docs.sh `5 PASS / 39 FAIL` (44 total)
   - 终点: `44 PASS / 0 FAIL` — 全部 44 个 product skill 完整通过

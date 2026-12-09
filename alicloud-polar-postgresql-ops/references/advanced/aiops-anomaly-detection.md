@@ -71,68 +71,62 @@ AIOps 异常检测能力，用于自动识别 PolarDB PostgreSQL 集群的性能
 
 ```bash
 # Get CPU usage metrics (5-minute granularity, last 1 hour)
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName CpuUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum,Minimum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # Get slow query count metrics
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName SlowQueries \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Sum \
   --Period 3600 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # Get connection usage metrics
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName ConnectionUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # Get IOPS usage metrics
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName IopsUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # Get replication lag (for P008)
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_cluster \
   --MetricName ReplicationLag \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum \
   --Period 60 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # Get GDN sync lag (for P011)
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_cluster \
   --MetricName GDNSyncLag \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 ```

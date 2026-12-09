@@ -56,46 +56,42 @@ AIOps 异常检测能力，用于自动识别 PolarDB MySQL 集群的性能异�
 
 ```bash
 # Get CPU usage metrics (5-minute granularity, last 1 hour)
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName CpuUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum,Minimum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # Get slow query count metrics
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName SlowQueries \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Sum \
   --Period 3600 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # Get connection usage metrics
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName ConnectionUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # Get IOPS usage metrics
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName IopsUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 ```
@@ -526,9 +522,9 @@ func analyze_polardb_anomalies(clusterId string, startTime int64, endTime int64)
     // Note: In production, these would call actual CMS API
     // For demonstration, using placeholder data
     
-    cpuPoints := []MetricPoint{}     // From GetMetricStatisticsData CpuUsage
-    slowQueryPoints := []MetricPoint{} // From GetMetricStatisticsData SlowQueries
-    connectionPoints := []MetricPoint{} // From GetMetricStatisticsData ConnectionUsage
+    cpuPoints := []MetricPoint{}     // From DescribeMetricList CpuUsage
+    slowQueryPoints := []MetricPoint{} // From DescribeMetricList SlowQueries
+    connectionPoints := []MetricPoint{} // From DescribeMetricList ConnectionUsage
     
     // ===== Layer 1: Threshold Detection =====
     thresholds := map[string]map[string]float64{
@@ -1044,13 +1040,12 @@ func analyzeReplicationLagCauses(clusterId string) []string {
 
 ```bash
 # Fetch replication lag metrics
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_cluster \
   --MetricName ReplicationLag \
   --Dimensions "{\"instanceId\":\"{{user.db_cluster_id}}\"}" \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum \
   --Period 60 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
@@ -1153,13 +1148,12 @@ for nodeId in $(aliyun polardb DescribeDBNodes \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}" \
   --output cols=DBNodeId rows=DBNodes[].DBNodeId | grep -E "^pi-"); do
     
-    aliyun cms GetMetricStatisticsData \
+    aliyun cms DescribeMetricList \
       --Namespace acs_polardb_dashboard \
       --MetricName PolarDBReadNodeCPUUsage \
       --Dimensions "{\"instanceId\":\"$nodeId\"}" \
       --StartTime "{{user.start_time}}" \
       --EndTime "{{user.end_time}}" \
-      --Statistics Average \
       --Period 300 \
       --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 done
@@ -1327,13 +1321,12 @@ func analyzeGDNLagCauses(clusterId string, gdnInfo GDNInfo) []string {
 
 ```bash
 # Check GDN sync lag
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_cluster \
   --MetricName GDNSyncLag \
   --Dimensions "{\"instanceId\":\"{{user.db_cluster_id}}\"}" \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
@@ -1435,13 +1428,12 @@ func analyzeElasticityFrequency(clusterId string, changes int, config Serverless
 
 ```bash
 # Fetch serverless metrics
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_cluster \
   --MetricName RCUChangeCount \
   --Dimensions "{\"instanceId\":\"{{user.db_cluster_id}}\"}" \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Sum \
   --Period 3600 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 

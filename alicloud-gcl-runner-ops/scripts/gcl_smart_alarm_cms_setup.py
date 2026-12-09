@@ -104,13 +104,51 @@ EXIT_DELETED = 3
 EXIT_ERROR = 4
 
 
+#: CMS escalation level used unless a rule config overrides it.
+DEFAULT_ESCALATION_LEVEL = "Warn"
+
+#: Human-readable operators → CMS comparison enums.
+_COMPARISON_OPERATORS: dict[str, str] = {
+    ">": "GreaterThanThreshold",
+    ">=": "GreaterThanOrEqualToThreshold",
+    "<": "LessThanThreshold",
+    "<=": "LessThanOrEqualToThreshold",
+    "==": "EqualToThreshold",
+    "!=": "NotEqualToThreshold",
+}
+
+
+def _cms_operator(operator: str) -> str:
+    """Translate ``>`` / ``<`` style operators into CMS comparison enums."""
+    return _COMPARISON_OPERATORS.get(operator, operator)
+
+
+def _extract_rule_threshold(rule: dict[str, Any]) -> float:
+    """Read a rule's threshold from ``Escalations.<Level>.Threshold``."""
+    escalations = rule.get("Escalations") or {}
+    for level in ("Critical", "Warn", "Info"):
+        level_config = escalations.get(level) or {}
+        if "Threshold" in level_config:
+            try:
+                return float(level_config["Threshold"])
+            except (TypeError, ValueError):
+                return -1
+    return -1
+
+
 def call_describe_alarm_list(name: str, region: str) -> list[dict[str, Any]]:
-    """Call `aliyun cms DescribeMetricAlarmList` for a specific alarm name."""
+    """Call `aliyun cms DescribeMetricRuleList` for a specific alarm name.
+
+    ``region`` is passed through the CLI's global ``--region`` flag; the
+    metric-rule APIs themselves take no RegionId argument.
+    """
     proc = subprocess.run(
         [
-            "aliyun", "cms", "DescribeMetricAlarmList",
-            "--AlarmName", name,
-            "--RegionId", region,
+            "aliyun", "cms", "DescribeMetricRuleList",
+            "--RuleName", name,
+            "--Page", "1",
+            "--PageSize", "100",
+            "--region", region,
         ],
         capture_output=True, text=True, timeout=30, check=False,
     )
@@ -118,46 +156,78 @@ def call_describe_alarm_list(name: str, region: str) -> list[dict[str, Any]]:
         return []
     try:
         data = json.loads(proc.stdout or "{}")
-        return data.get("AlarmList", [])
     except (json.JSONDecodeError, TypeError):
         return []
+    alarms = (data.get("Alarms") or {}).get("Alarm") or []
+    if isinstance(alarms, dict):
+        alarms = [alarms]
+    return [a for a in alarms if isinstance(a, dict) and a.get("RuleName", name) == name]
 
 
 def call_put_metric_alarm(config: dict[str, Any], region: str) -> int:
-    """Call `aliyun cms PutMetricAlarm` with the given config."""
+    """Call `aliyun cms PutResourceMetricRule` with the given config.
+
+    The escalation level defaults to Warn; set ``escalation_level`` in the
+    config to use Critical/Info instead. Dimension JSON, when present under
+    ``dimensions`` or ``resources``, is passed via ``--Resources``.
+
+    ``region`` is passed through the CLI's global ``--region`` flag; the
+    metric-rule APIs themselves take no RegionId argument.
+    """
+    level = config.get("escalation_level", DEFAULT_ESCALATION_LEVEL)
+    rule_id = config.get("rule_id") or config["name"]
+
     args = [
-        "aliyun", "cms", "PutMetricAlarm",
-        "--RegionId", region,
-        "--AlarmName", config["name"],
-        "--MetricName", config["metric_name"],
+        "aliyun", "cms", "PutResourceMetricRule",
+        "--RuleId", rule_id,
+        "--RuleName", config["name"],
         "--Namespace", config["namespace"],
-        "--Statistics", "Average",
-        "--ComparisonOperator", config["comparison_operator"],
-        "--Threshold", str(config["threshold"]),
-        "--Period", str(config["period"]),
-        "--EvaluationCount", str(config["evaluation_count"]),
-        "--ContactGroups", json.dumps([config["contact_group"]]),
-        "--EffectiveInterval", "00:00-23:59",
+        "--MetricName", config["metric_name"],
+        "--ContactGroups", config["contact_group"],
+        "--Period", str(config.get("period", 300)),
+        f"--Escalations.{level}.Threshold", str(config["threshold"]),
+        f"--Escalations.{level}.ComparisonOperator", _cms_operator(config["comparison_operator"]),
+        f"--Escalations.{level}.Statistics", config.get("statistics", "Average"),
+        f"--Escalations.{level}.Times", str(config["evaluation_count"]),
+        "--region", region,
     ]
     if config.get("webhook"):
         args.extend(["--Webhook", config["webhook"]])
+    dimensions = config.get("dimensions") or config.get("resources")
+    if dimensions is not None:
+        args.extend([
+            "--Resources",
+            dimensions if isinstance(dimensions, str) else json.dumps(dimensions),
+        ])
 
     proc = subprocess.run(args, capture_output=True, text=True, timeout=30, check=False)
     if proc.returncode != 0:
-        print(f"[ERROR] PutMetricAlarm failed for {config['name']}: {proc.stderr[:200]}")
+        print(f"[ERROR] PutResourceMetricRule failed for {config['name']}: {proc.stderr[:200]}")
     return proc.returncode
 
 
-def call_delete_metric_alarm(name: str, region: str) -> int:
-    """Call `aliyun cms DeleteMetricAlarm`."""
-    proc = subprocess.run(
-        [
-            "aliyun", "cms", "DeleteMetricAlarm",
-            "--AlarmName", name,
-            "--RegionId", region,
-        ],
-        capture_output=True, text=True, timeout=30, check=False,
-    )
+def call_delete_metric_alarm(
+    name: str, region: str, rule_id: str | None = None
+) -> int:
+    """Delete a CMS alarm rule via `aliyun cms DeleteMetricRules`.
+
+    The rule id is resolved from ``DescribeMetricRuleList`` when ``rule_id``
+    is not supplied.
+    """
+    if rule_id is None:
+        rule_ids = [r["RuleId"] for r in call_describe_alarm_list(name, region) if r.get("RuleId")]
+    else:
+        rule_ids = [rule_id]
+
+    if not rule_ids:
+        # Nothing to delete — treat as success so reconcile stays idempotent.
+        return 0
+
+    args = ["aliyun", "cms", "DeleteMetricRules", "--region", region]
+    for index, rid in enumerate(rule_ids, start=1):
+        args.extend([f"--Id.{index}", rid])
+
+    proc = subprocess.run(args, capture_output=True, text=True, timeout=30, check=False)
     return proc.returncode
 
 
@@ -187,7 +257,7 @@ def reconcile(
         elif exists:
             # Check if config changed
             current = existing[0]
-            current_threshold = float(current.get("Threshold", -1))
+            current_threshold = _extract_rule_threshold(current)
             if current_threshold != alarm["threshold"]:
                 action = "update"
 
@@ -206,6 +276,9 @@ def reconcile(
         alarm_config = dict(alarm)
         alarm_config["contact_group"] = contact_group
         alarm_config["webhook"] = webhook
+        if action == "update" and existing[0].get("RuleId"):
+            # Reuse the existing rule id so the update replaces, not duplicates.
+            alarm_config["rule_id"] = existing[0]["RuleId"]
 
         if action == "create":
             ec = call_put_metric_alarm(alarm_config, region)
@@ -213,7 +286,7 @@ def reconcile(
                 print(f"[CREATED] {name}: threshold={alarm['threshold']} severity={alarm['severity']}")
                 global_exit = max(global_exit, EXIT_CREATED)
             else:
-                print(f"[ERROR] {name}: PutMetricAlarm exit={ec}")
+                print(f"[ERROR] {name}: PutResourceMetricRule exit={ec}")
                 global_exit = max(global_exit, EXIT_ERROR)
         elif action == "update":
             ec = call_put_metric_alarm(alarm_config, region)
@@ -221,7 +294,7 @@ def reconcile(
                 print(f"[UPDATED] {name}: threshold={alarm['threshold']}")
                 global_exit = max(global_exit, EXIT_UPDATED)
             else:
-                print(f"[ERROR] {name}: PutMetricAlarm update exit={ec}")
+                print(f"[ERROR] {name}: PutResourceMetricRule update exit={ec}")
                 global_exit = max(global_exit, EXIT_ERROR)
 
     return global_exit

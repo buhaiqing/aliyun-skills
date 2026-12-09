@@ -34,26 +34,36 @@ aliyun cms DescribeMetricList \
 
 ```bash
 # Create alarm for high traffic
-aliyun cms PutMetricRuleTargets \
-  --RuleId waf-high-traffic \
+aliyun cms PutResourceMetricRule \
+  --RuleId "waf-high-traffic" \
+  --RuleName "WAF-HighTraffic" \
   --Namespace acs_waf \
   --MetricName waf_Access_Total \
-  --Operator GreaterThanThreshold \
-  --Threshold 1000 \
-  --Period 300
+  --Resources "[{\"instanceId\":\"waf_xxx\"}]" \
+  --Period 300 \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold 1000 \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.Times 1 \
+  --ContactGroups "secops-team"
 ```
 
 ### CC Attack Alert
 
 ```bash
 # Create alarm for potential CC attack
-aliyun cms PutMetricRuleTargets \
-  --RuleId waf-cc-attack \
+aliyun cms PutResourceMetricRule \
+  --RuleId "waf-cc-attack" \
+  --RuleName "WAF-CCAttack" \
   --Namespace acs_waf \
   --MetricName waf_CCPRequest_Total \
-  --Operator GreaterThanThreshold \
-  --Threshold 100 \
-  --Period 300
+  --Resources "[{\"instanceId\":\"waf_xxx\"}]" \
+  --Period 300 \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold 100 \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.Times 1 \
+  --ContactGroups "secops-team"
 ```
 
 ## Log Analytics (SLS Integration)

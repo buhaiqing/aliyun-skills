@@ -479,7 +479,7 @@ function validate_fix() {
     echo "[IDEA] 当前关键指标:"
     
     # CPU Usage
-    CPU_METRIC=$(aliyun cms GetMetricStatisticsData \
+    CPU_METRIC=$(aliyun cms DescribeMetricList \
         --Namespace acs_polardb_dashboard \
         --MetricName CpuUsage \
         --Dimensions "{\"instanceId\":\"$CLUSTER_ID\"}" \
@@ -491,7 +491,7 @@ function validate_fix() {
     echo "  - CPU利用率: ${CPU_METRIC}%"
     
     # Connection Usage
-    CONN_METRIC=$(aliyun cms GetMetricStatisticsData \
+    CONN_METRIC=$(aliyun cms DescribeMetricList \
         --Namespace acs_polardb_dashboard \
         --MetricName ConnectionUsage \
         --Dimensions "{\"instanceId\":\"$CLUSTER_ID\"}" \

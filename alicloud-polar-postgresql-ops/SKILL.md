@@ -286,7 +286,7 @@ See [SQL Execution Reference](references/advanced/sql-execution.md) for detailed
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | Cluster Status | DescribeDBClusterAttribute | `Running` | HALT; cluster not stable |
-| Storage Metrics | CMS GetMetricStatisticsData | Data within 30 days | HALT; insufficient data |
+| Storage Metrics | aliyun cms DescribeMetricList | Data within 30 days | HALT; insufficient data |
 | Current Storage | DescribeDBClusterAttribute | `StorageUsed`, `StorageSpace` | HALT; data unavailable |
 
 **Execute**
@@ -334,7 +334,7 @@ See [AIOps Storage Prediction](references/advanced/aiops-storage-prediction.md) 
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | Cluster Status | DescribeDBClusterAttribute | `Running` | HALT; cluster not stable |
-| Metrics Available | CMS GetMetricStatisticsData | Recent data points | HALT; no metrics |
+| Metrics Available | aliyun cms DescribeMetricList | Recent data points | HALT; no metrics |
 | Time Range | User input | Valid range | Use default (last 1 hour) |
 
 **Execute**

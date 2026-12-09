@@ -63,24 +63,22 @@ aliyun polardb DescribeDBClusterAttribute \
 
 ```bash
 # Get storage-related performance metrics
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName IopsUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum \
   --Period 3600
 
 # Get storage usage trend
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName StorageUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average \
-  --Period 86400
+  --Period 3600
 ```
 
 ### Step 3: Analyze Hot/Cold Data Distribution
@@ -115,7 +113,7 @@ aliyun polardb DescribeDBClusterAttribute \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # Step 2: Get performance metrics for tier suitability
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName IopsUsage,Latency \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
@@ -323,8 +321,8 @@ func main() {
     // ===== 示例分析参数 =====
     // 注意：以下参数为演示用途，实际部署时应从 API 动态获取：
     // - currentLevel: 从 DescribeDBClusterAttribute 获取 StorageType
-    // - avgIOPS: 从 CMS GetMetricStatisticsData 获取 IopsUsage 平均值
-    // - avgLatency: 从 CMS GetMetricStatisticsData 获取 Latency 平均值
+    // - avgIOPS: 从 CMS DescribeMetricList 获取 IopsUsage 平均值
+    // - avgLatency: 从 CMS DescribeMetricList 获取 Latency 平均值
     // - storageUsedGB: 从 DescribeDBClusterAttribute 获取 StorageUsed / 1024 / 1024 / 1024
     currentLevel := 2
     avgIOPS := 15000

@@ -59,13 +59,20 @@ aliyun actiontrail LookupEvents \
 # Create CMS event alarm for RAM policy attachment events
 aliyun cms PutEventRule \
   --RuleName "ram-policy-attach-alert" \
-  --EventPattern '{
-    "product": "Ram",
-    "nameList": ["AttachPolicyToUser", "AttachPolicyToRole"],
-    "statusList": ["*"],
-    "levelList": ["CRITICAL"]
-  }' \
-  --ContactGroups "ops-team"
+  --EventType "System" \
+  --EventPattern.1.Product "Ram" \
+  --EventPattern.1.NameList.1 "AttachPolicyToUser" \
+  --EventPattern.1.NameList.2 "AttachPolicyToRole" \
+  --EventPattern.1.LevelList.1 "CRITICAL" \
+  --EventPattern.1.StatusList.1 "*" \
+  --State "ENABLED"
+
+# Attach the notification target (contact groups live on the rule targets)
+aliyun cms PutEventRuleTargets \
+  --RuleName "ram-policy-attach-alert" \
+  --ContactParameters.1.Id "1" \
+  --ContactParameters.1.ContactGroupName "ops-team" \
+  --ContactParameters.1.Level "CRITICAL"
 ```
 
 ## Periodic Security Inspection

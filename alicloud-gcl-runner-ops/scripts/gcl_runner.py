@@ -778,8 +778,8 @@ PARAMETER_KNOWLEDGE: dict[tuple[str, str], set] = {
     ("kms", "Decrypt"): {"--CiphertextBlob", "--EncryptionContext"},
     # CMS (cms)
     ("cms", "DescribeMetricList"): {"--Namespace", "--MetricName", "--Period", "--StartTime", "--EndTime", "--Dimensions", "--NextToken", "--Length", "--Cursor"},
-    ("cms", "PutMetricAlarm"): {"--RegionId", "--Name", "--Namespace", "--MetricName", "--Period", "--Statistics", "--Threshold", "--ComparisonOperator", "--EvaluationCount", "--Period", "--ContactGroups", "--StartTime", "--EndTime", "--SilenceTime", "--EffectiveInterval"},
-    ("cms", "DeleteMetricAlarm"): {"--RegionId", "--AlarmId"},
+    ("cms", "PutResourceMetricRule"): {"--RegionId", "--RuleId", "--RuleName", "--Namespace", "--MetricName", "--Period", "--Interval", "--ContactGroups", "--Escalations.Warn.Threshold", "--Escalations.Warn.ComparisonOperator", "--Escalations.Warn.Statistics", "--Escalations.Warn.Times", "--Escalations.Critical.Threshold", "--Escalations.Critical.ComparisonOperator", "--Escalations.Critical.Statistics", "--Escalations.Critical.Times", "--Escalations.Info.Threshold", "--Escalations.Info.ComparisonOperator", "--Escalations.Info.Statistics", "--Escalations.Info.Times", "--Resources", "--SilenceTime", "--Webhook", "--EffectiveInterval", "--EmailSubject", "--CompositeExpression", "--NoDataPolicy"},
+    ("cms", "DeleteMetricRules"): {"--RegionId", "--Id.n"},
     # MongoDB / DDS (dds)
     ("dds", "DescribeDBInstances"): {"--RegionId", "--PageSize", "--PageNumber", "--DBInstanceId", "--Engine", "--ZoneId", "--Expired", "--ChargeType", "--ResourceGroupId", "--Tag", "--DBInstanceType", "--DBInstanceClass", "--DBInstanceStatus", "--ReplicationFactor", "--NetworkType", "--VpcId", "--VSwitchId"},
     ("dds", "DeleteDBInstance"): {"--RegionId", "--DBInstanceId", "--ClientToken"},

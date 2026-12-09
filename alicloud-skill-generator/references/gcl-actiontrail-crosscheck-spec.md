@@ -64,10 +64,19 @@ the cross-check:
    in `alicloud-gcl-runner-ops/scripts/gcl_actiontrail_crosscheck.py:PRODUCT_TO_EVENTNAME`. For
    example, `DeleteInstance` (local) → `DeleteInstances` (ActionTrail,
    note the plural).
-3. **Calls `aliyun actiontrail LookupEvents`** with the trace's
-   `StartTime = mtime - 1h` and `EndTime = mtime + 23h` (a 24h window
-   centered on the local trace). Filters by `--ServiceName`,
-   `--EventName`, and optionally `--EventAccessKeyId`.
+3. **Calls `aliyun actiontrail LookupEvents`** over a 24h window
+   (`--StartTime = mtime - 1h`, `--EndTime = mtime + 23h`). The API only
+   accepts the global flags plus `--StartTime`, `--EndTime`,
+   `--LookupAttribute.N.Key/Value`, `--MaxResults`, `--NextToken`, and
+   `--Direction`; it has **no** top-level `--ServiceName`, `--EventName`,
+   `--EventType`, or `--EventAccessKeyId` flags. The call therefore passes
+   **at most two** lookup attributes:
+   `--LookupAttribute.1.Key ServiceName --LookupAttribute.1.Value <service>`
+   and
+   `--LookupAttribute.2.Key EventName --LookupAttribute.2.Value <event_name>`.
+   Filtering by AccessKeyId is done **client-side** on each returned
+   event's `EventAccessKeyId` field, and API-call-only events are
+   likewise filtered client-side on the `EventType` field when present.
 4. **Compares** the local decision (`trace.final.status`) with the
    ActionTrail event presence + matching:
    - Local `PASS` + no event → **PHANTOM_PASS** (high)

@@ -29,14 +29,13 @@ aliyun polardb DescribeDBNodes \
 
 # Get node-level performance metrics (requires CMS metrics)
 # For each reader node, query CPU and Memory metrics
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName CpuUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}","nodeId":"{{node_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}" \
-  --Statistics Average,Maximum
+  --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 ```
 
 > **Note:** Node-level metrics require CMS API. If unavailable, use cluster-level metrics via `DescribeDBClusterPerformance` as proxy.
@@ -96,7 +95,7 @@ func analyze_polardb_node_efficiency(clusterId string) map[string]interface{} {
         // See: https://help.aliyun.com/document_detail/28619.html for CMS SDK usage
         result[nodeId] = map[string]interface{}{
             "role":       role,
-            "cpu_avg":    0,  // Requires CMS GetMetricStatisticsData API
+            "cpu_avg":    0,  // Requires CMS DescribeMetricList API
             "cpu_peak":   0,
             "memory_avg": 0,
         }

@@ -324,7 +324,7 @@ skillopt_repair_error() {
 
         Forbidden|NoPermission)
             skillopt_log "repair[Forbidden]: RAM policy suggestion (least-privilege, action-specific)"
-            skillopt_log "HINT: Add the missing action only — e.g. {\"Action\":[\"cms:DescribeMetricList\",\"cms:DescribeMetricAlarmList\"],\"Effect\":\"Allow\",\"Resource\":\"*\"}"
+            skillopt_log "HINT: Add the missing action only — e.g. {\"Action\":[\"cms:DescribeMetricList\",\"cms:DescribeMetricRuleList\"],\"Effect\":\"Allow\",\"Resource\":\"*\"}"
             ;;
 
         QuotaExceeded)
@@ -429,7 +429,7 @@ skillopt_check_and_poll_empty() {
     fi
 
     local is_empty=false
-    if printf '%s' "$output" | jq -e '(.Total == 0 or .Total == "0") or (.TotalCount == 0 or .TotalCount == "0") or (.AlarmList == []) or (.Resources == [])' >/dev/null 2>&1; then
+    if printf '%s' "$output" | jq -e '(.Total == 0 or .Total == "0") or (.TotalCount == 0 or .TotalCount == "0") or (.Alarms.Alarm == []) or (.Resources == [])' >/dev/null 2>&1; then
         is_empty=true
     fi
 
@@ -449,7 +449,7 @@ skillopt_check_and_poll_empty() {
 
         if skillopt_run_aliyun "$product" "$action" "${params[@]}"; then
             local poll_out="$SKILLOPT_LAST_OUTPUT"
-            if ! printf '%s' "$poll_out" | jq -e '(.Total == 0 or .Total == "0") or (.TotalCount == 0 or .TotalCount == "0") or (.AlarmList == []) or (.Resources == [])' >/dev/null 2>&1; then
+            if ! printf '%s' "$poll_out" | jq -e '(.Total == 0 or .Total == "0") or (.TotalCount == 0 or .TotalCount == "0") or (.Alarms.Alarm == []) or (.Resources == [])' >/dev/null 2>&1; then
                 skillopt_log "check_and_poll_empty: propagation succeeded on attempt $attempt"
                 poll_success=true
                 break

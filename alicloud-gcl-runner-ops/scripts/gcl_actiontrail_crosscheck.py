@@ -68,7 +68,7 @@ RELATION TO OTHER GCL ARTIFACTS
 - `gcl_runner.py` produces `gcl-trace-*.json` (per AGENTS.md §12.6).
 - This script reads those traces and produces `crosscheck-report-*.json`.
 - The crosscheck-report is the input to:
-    - Phase 3-B (CMS alarm): `crosscheck-report → aliyun cms PutMetricAlarm`
+    - Phase 3-B (CMS alarm): `crosscheck-report → aliyun cms PutResourceMetricRule`
     - Phase 3-D (governance dashboard): aggregate crosscheck-reports
     - Phase 3-E (auto-remediation): on PHANTOM_FAIL → page on-call
 """
@@ -164,8 +164,9 @@ PRODUCT_TO_EVENTNAME = {
         (r"^DeleteInstance$", "DeleteInstance"),
     ],
     "cms": [
-        (r"^PutMetricAlarm$", "PutMetricAlarm"),
-        (r"^DeleteMetricAlarm$", "DeleteMetricAlarm"),
+        (r"^PutResourceMetricRule$", "PutResourceMetricRule"),
+        (r"^DeleteMetricRules$", "DeleteMetricRules"),
+        (r"^DescribeMetricRuleList$", "DescribeMetricRuleList"),
     ],
 }
 
@@ -269,6 +270,14 @@ def call_lookup_events(
     event dicts, each with at least: EventId, EventName, ServiceName,
     EventTime, EventAccessKeyId, RequestId, ResourceName, ErrorCode.
 
+    `LookupEvents` only accepts the global flags plus StartTime, EndTime,
+    LookupAttribute.N.Key/Value, MaxResults, NextToken, and Direction; it
+    has no top-level ServiceName, EventName, EventType, or
+    EventAccessKeyId flags. The service/event-name filters are therefore
+    passed as the two allowed lookup attributes, and the AccessKeyId
+    filter is applied client-side on each returned event's
+    `EventAccessKeyId` field.
+
     Raises `APICallError` on transport / parse failure.
     """
     args = [
@@ -277,15 +286,14 @@ def call_lookup_events(
         "LookupEvents",
         "--StartTime", start_time,
         "--EndTime", end_time,
-        "--ServiceName", service,
-        "--EventName", event_name,
+        "--LookupAttribute.1.Key", "ServiceName",
+        "--LookupAttribute.1.Value", service,
+        "--LookupAttribute.2.Key", "EventName",
+        "--LookupAttribute.2.Value", event_name,
         "--MaxResults", str(max_results),
-        "--EventType", "ApiCall",
     ]
     if region:
         args.extend(["--RegionId", region])
-    if access_key_id:
-        args.extend(["--EventAccessKeyId", access_key_id])
 
     try:
         proc = subprocess.run(
@@ -322,6 +330,13 @@ def call_lookup_events(
     events = data.get("Events", [])
     if not isinstance(events, list):
         raise APICallError(f"LookupEvents returned non-list Events: {type(events).__name__}")
+
+    # EventType is not an accepted LookupEvents flag either. Preserve
+    # the previous API-call-only semantics by filtering on the `EventType`
+    # field when ActionTrail returns one (older payloads omit it).
+    events = [ev for ev in events if ev.get("EventType", "ApiCall") == "ApiCall"]
+    if access_key_id:
+        events = [ev for ev in events if ev.get("EventAccessKeyId") == access_key_id]
     return events
 
 

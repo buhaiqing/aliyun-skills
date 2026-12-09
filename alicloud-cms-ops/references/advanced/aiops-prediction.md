@@ -32,7 +32,7 @@ AIOps（Artificial Intelligence for IT Operations）通过机器学习算法分�
 
 ### Predictive Alerting Architecture
 
-CloudMonitor 支持通过 `DescribeMetricPrediction` API 实现预测性告警，提前识别资源瓶颈。
+CloudMonitor 的 CLI/SDK **未发现预测性告警接口**（`DescribeMetricPrediction` 等名称在 3.3.23/3.6.1 上均报 invalid api）：`aliyun cms` 的指标查询类 API（`DescribeMetricList`、`DescribeMetricData`、`DescribeMetricTop`、`DescribeMetricLast`）中没有预测接口。因此预测性告警需要先拉取历史指标，再在本地或自建模型侧做外推。
 
 ```yaml
 # prediction-config.yaml
@@ -68,7 +68,9 @@ prediction:
 | Trend Prediction | 长期趋势分析 | Prophet / Holt-Winters | 75-85% |
 | Anomaly Detection | 异常识别 | Isolation Forest / 3σ | 90-95% |
 
-### Prediction Parameters
+### Forecast Parameters (evaluated client-side)
+
+> 以下参数不是 API 参数，而是本地预测脚本的输入。
 
 | Parameter | Type | Description | Typical Values |
 |-----------|------|-------------|----------------|
@@ -77,22 +79,25 @@ prediction:
 | `HistoricalLookback` | int | 历史数据回溯时长 (小时) | 24-168 |
 | `ModelType` | string | 预测模型类型 | `time_series`, `threshold`, `trend` |
 
-### CLI: Predictive Query
+### CLI: History Pull
 
 ```bash
-# 预测 ECS CPU 使用率是否会在未来1小时内超过阈值
-aliyun cms DescribeMetricPrediction \
+# 预测 ECS CPU 是否会在未来1小时内超过阈值：先拉取历史序列
+aliyun cms DescribeMetricList \
   --RegionId cn-hangzhou \
   --Namespace acs_ecs_dashboard \
   --MetricName CPUUtilization \
   --Dimensions '[{"instanceId":"i-abcdefgh1234567890"}]' \
   --Period 300 \
-  --PredictionPeriod 3600 \
-  --ConfidenceThreshold 0.85 \
+  --Length 2016 \
   --StartTime "$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-7d +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)" \
-  --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  | jq -r '.Datapoints' > cpu-history.json
 
-# 预测输出示例
+# 再用本地模型外推（CLI 无预测 API）
+#   python3 forecast.py cpu-history.json --horizon 3600 --confidence 0.85
+
+# 本地预测输出示例
 # PredictionResult:
 #   - PredictedValue: 92.5 (at T+1h)
 #   - Confidence: 0.87
@@ -106,7 +111,8 @@ aliyun cms DescribeMetricPrediction \
 package main
 
 import (
-    "fmt"
+    "encoding/json"
+    "strconv"
     "time"
 
     openapi "github.com/alibabacloud-go/darabonba-openapi/v2/client"
@@ -114,7 +120,9 @@ import (
     cms20190101 "github.com/alibabacloud-go/cms-20190101/v7/client"
 )
 
-// PredictionConfig defines prediction parameters
+// PredictionConfig defines the history window and local forecast horizon.
+// There is no prediction API in the CMS SDK: history comes from
+// DescribeMetricList and the forecast is computed client-side.
 type PredictionConfig struct {
     Namespace           string
     MetricName          string
@@ -125,7 +133,7 @@ type PredictionConfig struct {
     HistoricalLookback  int
 }
 
-// ExecutePrediction performs metric prediction
+// ExecutePrediction pulls metric history and forecasts it locally.
 func ExecutePrediction(config PredictionConfig) (*PredictionResult, error) {
     client, err := createCMSClient()
     if err != nil {
@@ -135,23 +143,38 @@ func ExecutePrediction(config PredictionConfig) (*PredictionResult, error) {
     startTime := time.Now().Add(-time.Duration(config.HistoricalLookback) * time.Hour)
     endTime := time.Now()
 
-    request := &cms20190101.DescribeMetricPredictionRequest{
-        Namespace:           tea.String(config.Namespace),
-        MetricName:          tea.String(config.MetricName),
-        Dimensions:          tea.String(config.Dimensions),
-        Period:              tea.Int32(int32(config.Period)),
-        PredictionPeriod:    tea.Int32(int32(config.PredictionPeriod)),
-        ConfidenceThreshold: tea.Float64(config.ConfidenceThreshold),
-        StartTime:           tea.String(startTime.UTC().Format("2006-01-02T15:04:05Z")),
-        EndTime:             tea.String(endTime.UTC().Format("2006-01-02T15:04:05Z")),
+    if config.Period <= 0 {
+        config.Period = 300
+    }
+    pointsPerHour := 3600 / config.Period
+    if pointsPerHour < 1 {
+        pointsPerHour = 1
     }
 
-    response, err := client.DescribeMetricPrediction(request)
+    request := &cms20190101.DescribeMetricListRequest{
+        Namespace:  tea.String(config.Namespace),
+        MetricName: tea.String(config.MetricName),
+        Dimensions: tea.String(config.Dimensions),
+        Period:     tea.String(strconv.Itoa(config.Period)),
+        StartTime:  tea.String(startTime.UTC().Format("2006-01-02T15:04:05Z")),
+        EndTime:    tea.String(endTime.UTC().Format("2006-01-02T15:04:05Z")),
+        Length:     tea.String(strconv.Itoa(config.HistoricalLookback * pointsPerHour)),
+    }
+
+    response, err := client.DescribeMetricList(request)
     if err != nil {
         return nil, err
     }
 
-    return parsePredictionResult(response), nil
+    // Datapoints is a JSON string: [{"timestamp":...,"Average":...},...]
+    var datapoints []map[string]interface{}
+    if raw := tea.StringValue(response.Body.Datapoints); raw != "" {
+        if err := json.Unmarshal([]byte(raw), &datapoints); err != nil {
+            return nil, err
+        }
+    }
+
+    return forecastSeries(datapoints, config), nil
 }
 
 type PredictionResult struct {
@@ -160,6 +183,13 @@ type PredictionResult struct {
     Trend          string
     Recommendation string
     PeakTime       time.Time
+}
+
+// forecastSeries is where your own model (ARIMA, Prophet, LSTM, ...) goes.
+func forecastSeries(datapoints []map[string]interface{}, config PredictionConfig) *PredictionResult {
+    // Fit on datapoints, extrapolate config.PredictionPeriod seconds,
+    // and gate the result on config.ConfidenceThreshold.
+    return &PredictionResult{}
 }
 ```
 

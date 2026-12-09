@@ -47,7 +47,7 @@
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | Cluster Status | DescribeDBClusterAttribute | `Running` | HALT; cluster not stable |
-| Connection Metrics | CMS GetMetricStatisticsData | Data within 14 days | HALT; insufficient data |
+| Connection Metrics | CMS DescribeMetricList | Data within 14 days | HALT; insufficient data |
 | Max Connections | DescribeDBClusterAttribute | Valid `max_connections` | Use default 5000 |
 | Node Count | DescribeDBNodes | At least 1 writer node | HALT; no active nodes |
 
@@ -55,24 +55,22 @@
 
 ```bash
 # 获取14天连接利用率历史数据（每小时粒度，用于周期分析）
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName ConnectionUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum,Minimum \
   --Period 3600 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # 获取活跃会话数历史数据（5分钟粒度，用于高峰分析）
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName ActiveSessions \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum,Sum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
@@ -88,13 +86,12 @@ aliyun polardb DescribeDBClusterAttribute \
 ```bash
 # 按小时聚合分析日周期
 # 提取每小时平均连接数，识别高峰时段
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName ConnectionUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "$(date -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date +%Y-%m-%dT%H:%M:%SZ)" \
-  --Statistics Average,Maximum \
   --Period 3600 \
   | jq '.Datapoints[] | {hour: (.timestamp % 86400 / 3600), value: .Average}'
 ```
@@ -115,33 +112,30 @@ aliyun polardb DescribeDBClusterAttribute \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # 2. 获取14天连接使用率历史（周期分析）
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName ConnectionUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "$(date -d '14 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date +%Y-%m-%dT%H:%M:%SZ)" \
-  --Statistics Average,Maximum \
   --Period 3600
 
 # 3. 获取最近24小时精细数据（高峰验证）
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName ConnectionUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "$(date -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date +%Y-%m-%dT%H:%M:%SZ)" \
-  --Statistics Average,Maximum,Minimum \
   --Period 300
 
 # 4. 获取活跃会话峰值记录
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricList \
   --Namespace acs_polardb_dashboard \
   --MetricName ActiveSessions \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "$(date -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date +%Y-%m-%dT%H:%M:%SZ)" \
-  --Statistics Maximum \
   --Period 3600
 ```
 
@@ -630,17 +624,16 @@ func fetchHistoricalConnectionMetrics(clusterId string, days int) ([]MetricDataP
 	endTime := time.Now()
 	startTime := endTime.AddDate(0, 0, -days)
 
-	req := &cms.GetMetricStatisticsDataRequest{
+	req := &cms.DescribeMetricListRequest{
 		Namespace:   tea.String("acs_polardb_dashboard"),
 		MetricName:  tea.String("ConnectionUsage"),
 		Dimensions:  tea.String(fmt.Sprintf("{\"instanceId\":\"%s\"}", clusterId)),
 		StartTime:   tea.String(startTime.Format("2006-01-02T15:04:05Z")),
 		EndTime:     tea.String(endTime.Format("2006-01-02T15:04:05Z")),
-		Statistics:  tea.String("Average,Maximum"),
 		Period:      tea.Int64(3600), // 每小时粒度
 	}
 
-	resp, err := client.GetMetricStatisticsData(req)
+	resp, err := client.DescribeMetricList(req)
 	if err != nil {
 		return nil, fmt.Errorf("Failed to get metrics: %v", err)
 	}
@@ -1142,7 +1135,7 @@ SHOW PROCESSLIST;
 
 ## Related References
 
-- [CLI Usage](../cli-usage.md) - `aliyun cms GetMetricStatisticsData` 详细参数说明
+- [CLI Usage](../cli-usage.md) - `aliyun cms DescribeMetricList` 详细参数说明
 - [API/SDK Usage](../api-sdk-usage.md) - CMS SDK 完整接口文档
 - [Monitoring](../monitoring.md) - PolarDB 连接指标监控配置
 - [AIOps Anomaly Detection](aiops-anomaly-detection.md) - 连接异常检测联动

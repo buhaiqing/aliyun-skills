@@ -213,8 +213,8 @@ aliyun advisor refresh-advisor-resource --product Ecs --resource-id sg-xxx
 # Wait 1 minute
 # Then verify the revocation event in ActionTrail
 aliyun actiontrail LookupEvents \
-  --EventName RevokeSecurityGroup \
-  --ServiceName Ecs \
+  --LookupAttribute.1.Key ServiceName --LookupAttribute.1.Value Ecs \
+  --LookupAttribute.2.Key EventName --LookupAttribute.2.Value RevokeSecurityGroup \
   --StartTime 2026-06-06T00:00:00Z \
   --EndTime 2026-06-06T23:59:59Z
 ```

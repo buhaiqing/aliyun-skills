@@ -161,11 +161,11 @@ else
     FAIL=$((FAIL+1))
 fi
 
-if skillopt_is_readonly_action "PutMetricAlarm"; then
-    echo "  ✗  PutMetricAlarm should NOT be read-only"
+if skillopt_is_readonly_action "PutResourceMetricRule"; then
+    echo "  ✗  PutResourceMetricRule should NOT be read-only"
     FAIL=$((FAIL+1))
 else
-    echo "  ✓  PutMetricAlarm is mutating (no auto-repair)"
+    echo "  ✓  PutResourceMetricRule is mutating (no auto-repair)"
     PASS=$((PASS+1))
 fi
 
@@ -208,11 +208,11 @@ aliyun() { return 1; }
 export -f aliyun
 SKILLOPT_ENABLED=true
 set +e
-skillopt_repair_error "Throttling.User" cms PutMetricAlarm \
-    "--AlarmName" "test" >/dev/null 2>&1
+skillopt_repair_error "Throttling.User" cms PutResourceMetricRule \
+    "--RuleId" "rule-test" >/dev/null 2>&1
 repair_rc=$?
 set -e
-assert_eq "Repair skipped for mutating PutMetricAlarm" "$repair_rc" "1"
+assert_eq "Repair skipped for mutating PutResourceMetricRule" "$repair_rc" "1"
 
 SKILLOPT_ENABLED=false
 set +e
@@ -390,11 +390,11 @@ aliyun() {
     _poll_calls=$((_poll_calls + 1))
     if [[ $_poll_calls -eq 1 ]]; then
         # First call: returns empty
-        echo '{"Total":0,"AlarmList":[]}'
+        echo '{"Total":0,"Alarms":{"Alarm":[]}}'
         return 0
     else
         # Second call: returns non-empty (propagated)
-        echo '{"Total":1,"AlarmList":[{"AlarmName":"test-alarm"}]}'
+        echo '{"Total":1,"Alarms":{"Alarm":[{"RuleName":"test-alarm"}]}}'
         return 0
     fi
 }
@@ -407,7 +407,7 @@ sleep() { :; }
 export -f sleep
 
 _poll_tmp="$(mktemp)"
-skillopt_wrap cms DescribeMetricAlarmList --skillopt-enable --AlarmName "test-alarm" > "$_poll_tmp" 2>/dev/null
+skillopt_wrap cms DescribeMetricRuleList --skillopt-enable --RuleId "rule-test-alarm" > "$_poll_tmp" 2>/dev/null
 output="$(cat "$_poll_tmp")"
 rm -f "$_poll_tmp"
 
@@ -467,8 +467,8 @@ export -f aliyun
 
 SKILLOPT_ENABLED=true
 _aliyun_calls=0
-skillopt_wrap cms PutMetricAlarm --skillopt-enable \
-    --AlarmName "test-alarm" >/dev/null 2>&1 || true
+skillopt_wrap cms PutResourceMetricRule --skillopt-enable \
+    --RuleId "rule-test" --RuleName "test-alarm" >/dev/null 2>&1 || true
 assert_eq "Mutating action: aliyun called exactly once (no re-run)" "$_aliyun_calls" "1"
 
 _aliyun_calls=0

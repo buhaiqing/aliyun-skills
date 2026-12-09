@@ -286,14 +286,17 @@ aliyun ess CreateScalingRule \
 
 # 委托 cms-ops: 创建组合告警
 aliyun cms PutResourceMetricRule \
+  --RuleId "orch-composite-alert-{{user.policy_name}}" \
   --RuleName "orch-composite-alert-{{user.policy_name}}" \
   --Namespace "acs_ecs_dashboard" \
   --MetricName "CpuUtilization" \
-  --Threshold "{{user.cpu_threshold_high|70}}" \
-  --ComparisonOperator "GreaterThanThreshold" \
-  --Statistics "Average" \
+  --Resources '[{"instanceId":"i-xxx"}]' \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold "{{user.cpu_threshold_high|70}}" \
+  --Escalations.Warn.Times 2 \
   --Period 300 \
-  --EvaluationCount 2
+  --ContactGroups "ops-team"
 ```
 
 > **注意**: StepScalingRule 只能关联一个告警。复合判断（CPU AND 内存）推荐在 CMS 级别做多个告警联动，或使用编排脚本做前置判断后再触发 ESS 规则。
@@ -427,7 +430,10 @@ CPU_P99 = 3.2%（过去 7 天）
 # 通过 cms-ops 发送告警通知
 aliyun cms PutEventRule \
   --RuleName "orch-idle-notify-{{user.policy_name}}" \
-  --EventPattern "{\"product\":\"ESS\",\"name\":\"IdleCleanupWarning\"}"
+  --EventType "System" \
+  --EventPattern.1.Product "ESS" \
+  --EventPattern.1.NameList.1 "IdleCleanupWarning" \
+  --State "ENABLED"
 
 # 步骤 B: 创建缩容定时任务 (24h 后执行)
 aliyun ess CreateScheduledTask \

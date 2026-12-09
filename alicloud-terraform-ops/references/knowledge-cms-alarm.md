@@ -518,10 +518,10 @@ aliyun cms DescribeMetricRuleList
 aliyun cms DescribeContactGroupList
 
 # 禁用告警
-aliyun cms DisableAlerting
+aliyun cms DisableMetricRules --RuleId.1 "<rule-id>"
 
 # 启用告警
-aliyun cms EnableAlerting
+aliyun cms EnableMetricRules --RuleId.1 "<rule-id>"
 ```
 
 ---

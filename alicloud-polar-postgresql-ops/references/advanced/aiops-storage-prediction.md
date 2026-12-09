@@ -33,7 +33,7 @@
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | Cluster Status | DescribeDBClusterAttribute | `Running` | HALT; cluster not stable |
-| Storage Metrics | CMS GetMetricStatisticsData | Data within 30 days | HALT; insufficient data |
+| Storage Metrics | CMS DescribeMetricData | Data within 30 days | HALT; insufficient data |
 | Current Storage | DescribeDBClusterAttribute | `StorageUsed`, `StorageSpace` | HALT; data unavailable |
 | Growth Rate | Calculate from history | Valid numeric | Use default estimate |
 
@@ -41,23 +41,21 @@
 
 ```bash
 # 获取30天存储使用率历史数据（每日粒度）
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName StorageUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average \
   --Period 86400
 
 # 获取存储容量历史数据（用于计算绝对值）
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName StorageUsed \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum \
   --Period 86400
 
 # 获取集群存储配置信息
@@ -75,13 +73,12 @@ aliyun polardb DescribeDBClusterAttribute \
 # 输出: 时间戳和存储使用率列表
 
 # 建议使用 jq 解析：
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName StorageUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average \
   --Period 86400 \
   | jq '.Datapoints[] | {timestamp: .timestamp, value: .Average}'
 ```
@@ -102,23 +99,21 @@ aliyun polardb DescribeDBClusterAttribute \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # 2. 获取30天存储使用率历史
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName StorageUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "$(date -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date +%Y-%m-%dT%H:%M:%SZ)" \
-  --Statistics Average \
   --Period 86400
 
 # 3. 获取7天精细粒度数据（用于短期预测验证）
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName StorageUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "$(date -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date +%Y-%m-%dT%H:%M:%SZ)" \
-  --Statistics Average,Maximum,Minimum \
   --Period 3600
 ```
 
@@ -384,17 +379,16 @@ func fetchHistoricalMetrics(clusterId string, days int) ([]MetricDataPoint, erro
 	endTime := time.Now()
 	startTime := endTime.AddDate(0, 0, -days)
 
-	req := &cms.GetMetricStatisticsDataRequest{
+	req := &cms.DescribeMetricDataRequest{
 		Namespace:   tea.String("acs_polardb_dashboard"),
 		MetricName:  tea.String("StorageUsage"),
 		Dimensions:  tea.String(fmt.Sprintf("{\"instanceId\":\"%s\"}", clusterId)),
 		StartTime:   tea.String(startTime.Format("2006-01-02T15:04:05Z")),
 		EndTime:     tea.String(endTime.Format("2006-01-02T15:04:05Z")),
-		Statistics:  tea.String("Average"),
 		Period:      tea.Int64(86400), // 每日粒度
 	}
 
-	resp, err := client.GetMetricStatisticsData(req)
+	resp, err := client.DescribeMetricData(req)
 	if err != nil {
 		return nil, fmt.Errorf("Failed to get metrics: %v", err)
 	}
@@ -721,6 +715,6 @@ func main() {
 
 ## Related References
 
-- [CLI Usage](../cli-usage.md) - `aliyun cms GetMetricStatisticsData` 详细参数说明
+- [CLI Usage](../cli-usage.md) - `aliyun cms DescribeMetricData` 详细参数说明
 - [API/SDK Usage](../api-sdk-usage.md) - CMS SDK 完整接口文档
 - [Monitoring](../monitoring.md) - PolarDB PostgreSQL 存储指标监控配置

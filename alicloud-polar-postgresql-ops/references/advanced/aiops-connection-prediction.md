@@ -38,7 +38,7 @@
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | Cluster Status | DescribeDBClusterAttribute | `Running` | HALT; cluster not stable |
-| Connection Metrics | CMS GetMetricStatisticsData | Data within 14 days | HALT; insufficient data |
+| Connection Metrics | CMS DescribeMetricData | Data within 14 days | HALT; insufficient data |
 | Max Connections | DescribeDBClusterAttribute | Valid `max_connections` | Use default 5000 |
 | Node Count | DescribeDBNodes | At least 1 writer node | HALT; no active nodes |
 
@@ -46,24 +46,22 @@
 
 ```bash
 # 获取14天连接利用率历史数据（每小时粒度，用于周期分析）
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName ConnectionUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum,Minimum \
   --Period 3600 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # 获取活跃会话数历史数据（5分钟粒度，用于高峰分析）
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName ActiveSessions \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
-  --Statistics Average,Maximum,Sum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
@@ -90,23 +88,21 @@ aliyun polardb DescribeDBClusterAttribute \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 
 # 2. 获取14天连接使用率历史（周期分析）
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName ConnectionUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "$(date -d '14 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date +%Y-%m-%dT%H:%M:%SZ)" \
-  --Statistics Average,Maximum \
   --Period 3600
 
 # 3. 获取最近24小时精细数据（高峰验证）
-aliyun cms GetMetricStatisticsData \
+aliyun cms DescribeMetricData \
   --Namespace acs_polardb_dashboard \
   --MetricName ConnectionUsage \
   --Dimensions '{"instanceId":"{{user.db_cluster_id}}"}' \
   --StartTime "$(date -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date +%Y-%m-%dT%H:%M:%SZ)" \
-  --Statistics Average,Maximum,Minimum \
   --Period 300
 ```
 

@@ -129,14 +129,17 @@ ossutil ls oss://{{user.bucket_name}} -r --meta 2>/dev/null \
 ```bash
 # Create a 5xx error rate alert
 aliyun cms PutResourceMetricRule \
+  --RuleId "oss-5xx-high" \
   --RuleName "OSS-5xx-High" \
   --Namespace acs_oss_dashboard \
   --MetricName ErrorCode5xxCount \
-  --Dimensions "[{\"BucketName\":\"my-bucket\"}]" \
-  --Statistics "Average" \
-  --Threshold 10 \
-  --ComparisonOperator "GreaterThanThreshold" \
-  --ContactGroups "['ops-team']"
+  --Resources "[{\"BucketName\":\"my-bucket\"}]" \
+  --Period 60 \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold 10 \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.Times 1 \
+  --ContactGroups "ops-team"
 ```
 
 ## Cost Monitoring

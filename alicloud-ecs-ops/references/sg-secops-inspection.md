@@ -174,15 +174,19 @@ END_TIME="{{user.end_time}}"      # ISO格式: 2026-06-01T00:00:00Z
 # 查询安全组相关API操作
 aliyun actiontrail DescribeTrails --RegionId "$REGION"
 
-# 查询审计事件（需要先配置ActionTrail）
+# 查询审计事件（需要先配置ActionTrail；LookupAttribute 最多 2 项）
 aliyun actiontrail LookupEvents \
   --StartTime "$START_TIME" \
   --EndTime "$END_TIME" \
-  --RegionId "$REGION" \
-  --ServiceName Ecs \
-  --EventType ApiCall \
-  --Output cols=EventTime,EventSource,EventName,UserIdentity.UserName,RequestParameters.SecurityGroupId \
-  rows=Events.Event[].{EventTime,EventSource,EventName,UserName:UserIdentity.UserName,SecurityGroupId:RequestParameters.SecurityGroupId}
+  --LookupAttribute.1.Key ServiceName \
+  --LookupAttribute.1.Value Ecs \
+  --LookupAttribute.2.Key EventType \
+  --LookupAttribute.2.Value ApiCall \
+  --MaxResults 50 \
+  | jq '.Events[]? | {eventTime, eventSource, eventName,
+        userName: .userIdentity.userName,
+        securityGroupId: (.requestParameters.SecurityGroupId
+                         // .requestParameters.securityGroupId)}'
 ```
 
 ### 变更事件类型
