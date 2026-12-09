@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "default": "deny",
+  "services": {
+    "config": ["ListConfigRules", "DescribeConfigRule", "DescribeComplianceSummary",
+      "DescribeEvaluationResults", "GetDiscoveredResourceCounts",
+      "GetDiscoveredResourceSummary", "ListDiscoveredResources",
+      "DescribeDiscoveredResource", "DescribeConfigurationRecorder",
+      "GetSupportedResourceTypes", "GetResourceComplianceTimeline"],
+    "sts": ["GetCallerIdentity"],
+    "sas": ["DescribeCheckWarningSummary", "DescribeCheckWarnings",
+      "DescribeCloudCenterInstances", "DescribeVulList", "GetSecurityScoreRule"],
+    "actiontrail": ["DescribeTrails", "LookupEvents"],
+    "resourcemanager": ["ListAccounts"]
+  },
+  "write_actions": ["StartConfigRuleEvaluation", "StartConfigurationRecorder",
+    "StopConfigRules", "DeleteConfigRules"],
+  "write_action_policy": "explicit_confirmation"
+}
