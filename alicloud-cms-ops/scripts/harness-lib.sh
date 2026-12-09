@@ -71,7 +71,7 @@ _skillopt_probe_resource_exists() {
 
     if [[ "$instance_id" =~ ^i- ]]; then
         probe_product="ecs"; probe_action="DescribeInstances"
-        probe_args=(--RegionId "$region" --InstanceIds "[\"${instance_id}\"]")
+        probe_args=(--RegionId "$region" --InstanceIds "${instance_id}")
     elif [[ "$instance_id" =~ ^rm- ]]; then
         probe_product="rds"; probe_action="DescribeDBInstances"
         probe_args=(--RegionId "$region" --DBInstanceId "$instance_id")
@@ -86,7 +86,7 @@ _skillopt_probe_resource_exists() {
         probe_args=(--RegionId "$region" --DBInstanceId "$instance_id")
     elif [[ "$instance_id" =~ ^pc- ]]; then
         probe_product="polardb"; probe_action="DescribeDBClusters"
-        probe_args=(--RegionId "$region" --DBClusterId "$instance_id")
+        probe_args=(--RegionId "$region" --DBClusterIds "$instance_id")
     elif [[ "$instance_id" =~ ^eip- ]]; then
         probe_product="vpc"; probe_action="DescribeEipAddresses"
         probe_args=(--RegionId "$region" --AllocationId "$instance_id")

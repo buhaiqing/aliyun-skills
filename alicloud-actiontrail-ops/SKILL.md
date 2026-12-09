@@ -782,7 +782,7 @@ aliyun actiontrail EnableInsight --InsightType TrailConcealmentInsight
 aliyun actiontrail LookupInsightEvents \
   --LookupAttribute.1.Key InsightType --LookupAttribute.1.Value IpInsight
 
-# Query with time range (span <= 30 days, within 90 days)
+# Query with time range (span <= 93 days, within 90 days)
 aliyun actiontrail LookupInsightEvents \
   --LookupAttribute.1.Key InsightType --LookupAttribute.1.Value ApiCallRateInsight \
   --StartTime "2026-05-01T00:00:00Z" \

@@ -255,7 +255,7 @@ skillopt_repair_error() {
                 skillopt_log "repair[ResourceNotFound]: checking $instance_id in $region"
                 local check_cmd=""
                 if [[ "$instance_id" =~ ^cc- ]]; then
-                    check_cmd="aliyun clickhouse DescribeDBInstances --RegionId $region --DbInstanceId $instance_id"
+                    check_cmd="_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun clickhouse DescribeDBInstances --RegionId $region --DbInstanceId $instance_id"
                 fi
 
                 local exists=false

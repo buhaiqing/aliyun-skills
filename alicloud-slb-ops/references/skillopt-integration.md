@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun slb DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun slb DescribeLoadBalancers --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-slb-ops
-./scripts/slb-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/slb-harness-wrapper.sh DescribeLoadBalancers --RegionId cn-hangzhou
 ```
 
 ## Langfuse Tracing

@@ -22,10 +22,10 @@ older drafts invented (`InvalidEventType`, `TimeRangeExceeded`, `QuotaExceeded`,
 | `NotAllowCreateOrganizationTrail` | CreateTrail | Account not eligible | Open a ticket |
 | `InvalidParameterCombination` | LookupEvents / LookupInsightEvents | `EndTime` earlier than `StartTime` | Swap bounds |
 | `InvalidParameterStartTime` / `InvalidParameterEndTime` | LookupEvents / LookupInsightEvents | Not ISO 8601 UTC (`YYYY-MM-DDThh:mm:ssZ`) | Reformat |
-| `InvalidParameterDateOutOfRange` | LookupInsightEvents | Query span > **30 days** | Shrink the window |
+| `InvalidParameterDateOutOfRange` | LookupInsightEvents | Query span > **93 days** (server message text may still say 30) | Shrink the window |
 | `InvalidParameterStartTimeOutOfDate` | LookupInsightEvents | Start time beyond **90 days** | Query within retention or use trail delivery |
 | `InvalidParameterStartTimeExceedsCurrent` | LookupInsightEvents | Start time in the future | Fix clock / arg |
-| `InvalidTimeRangeException` | GetInsightsEventsCount / LookupInsightEvents | Span > **30 days** or end ≤ start | Shrink / reorder |
+| `InvalidTimeRangeException` | GetInsightsEventsCount / LookupInsightEvents | Span > **30 days** (`GetInsightsEventsCount`) / **93 days** (`LookupInsightEvents`), or end ≤ start | Shrink / reorder |
 | `InvalidQueryParameter` | LookupEvents / LookupInsightEvents / `GetAccessKeyLastUsed*` | Bad flag name or value (e.g. `--EventName` instead of `--LookupAttribute`) | Follow `aliyun actiontrail <Api> --help` |
 | `InsightTypeNotAvailable` / `InsightTypeNotValid` | EnableInsight / DisableInsight | Unknown or misspelled type | Use one of the 7 valid types |
 | `InsightSelectorDoesNotExistException` | `Get`/`PutInsightSelectors` | Selector not configured for the trail | `PutInsightSelectors` first |
@@ -117,9 +117,9 @@ aliyun actiontrail LookupEvents \
   --MaxResults 50
 ```
 
-Time caps: `LookupEvents` has no documented 30-day API cap, but older events
-(> 90 days) are not retained unless a trail delivers them to OSS/SLS.
-`LookupInsightEvents` **does** cap the span at 30 days and the start at 90 days.
+Time caps: `LookupEvents` has no documented span cap (only a 7-day default), but
+older events (> 90 days) are not retained unless a trail delivers them to OSS/SLS.
+`LookupInsightEvents` caps the span at **93 days** and the start at 90 days.
 
 ### Issue: Cannot Create Trail — Too Many Trails
 

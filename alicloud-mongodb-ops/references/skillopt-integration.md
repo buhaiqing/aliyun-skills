@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun mongodb DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun dds DescribeDBInstances --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-mongodb-ops
-./scripts/mongodb-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/mongodb-harness-wrapper.sh DescribeDBInstances --RegionId cn-hangzhou
 ```
 
 

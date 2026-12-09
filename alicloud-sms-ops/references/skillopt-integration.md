@@ -15,17 +15,14 @@ legacy `skillopt-lib.sh` symlink) sources
 
 ## Usage
 
-### Direct Command
+> The domestic SMS APIs (`SendSms`, `QuerySendDetails`) are not available in
+> `aliyun` 3.3.23 or 3.6.1 (`SendSms --version 2017-05-25` fails on both); the CLI
+> exposes only international APIs (e.g. `SendMessageToGlobe`). Use the SDK path in
+> [`api-sdk-usage.md`](api-sdk-usage.md), or install `aliyun-cli-dysmsapi`
+> (min CLI 3.3.1) and verify with `aliyun dysmsapi --help`.
 
 ```bash
-aliyun dysmsapi DescribeInstances --skillopt-enable --RegionId cn-hangzhou
-```
-
-### Wrapper Script
-
-```bash
-cd $(pwd)/alicloud-sms-ops
-./scripts/dysmsapi-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/sms-harness-wrapper.sh --help   # prints the CLI/plugin API surface
 ```
 
 ## Langfuse Tracing
@@ -55,7 +52,7 @@ When `SKILLOPT_LANGFUSE_ENABLED=true`, all wrapper executions are automatically 
 source .env
 export ALIBABA_CLOUD_ACCESS_KEY_ID ALIBABA_CLOUD_ACCESS_KEY_SECRET ALIBABA_CLOUD_REGION_ID
 export SKILLOPT_LANGFUSE_ENABLED=true LANGFUSE_HOST LANGFUSE_PUBLIC_KEY LANGFUSE_SECRET_KEY
-./scripts/sms-harness-wrapper.sh QuerySendDetails --PhoneNumbers 13800138000 --SendDate $(date +%Y-%m-%d)
+./scripts/sms-harness-wrapper.sh --help
 
 # Check local trace
 ls -lt .runtime/traces/alicloud-sms-ops/ | head -3

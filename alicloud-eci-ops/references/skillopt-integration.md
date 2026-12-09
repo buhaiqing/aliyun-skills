@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun eci DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun eci DescribeContainerGroups --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-eci-ops
-./scripts/eci-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/eci-harness-wrapper.sh DescribeContainerGroups --RegionId cn-hangzhou
 ```
 
 ## Langfuse Tracing

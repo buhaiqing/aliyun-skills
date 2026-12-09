@@ -18,7 +18,7 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun polardb DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun polardb DescribeDBClusters --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script

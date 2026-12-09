@@ -15,7 +15,7 @@ elif [ -f "$SCRIPT_DIR/skillopt-lib.sh" ]; then
 else
     echo "[WARN] harness-lib.sh not found at $SCRIPT_DIR — falling back to direct aliyun CLI" >&2
 fi
-PRODUCT="cen"
+PRODUCT="cbn"
 
 if [[ ${#} -gt 0 && ("$1" == "cen" || "$1" == "cen2") ]]; then
     PRODUCT="$1"

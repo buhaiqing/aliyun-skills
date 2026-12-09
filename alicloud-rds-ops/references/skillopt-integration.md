@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun rds DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun rds DescribeDBInstances --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-rds-ops
-./scripts/rds-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/rds-harness-wrapper.sh DescribeDBInstances --RegionId cn-hangzhou
 ```
 
 ## Langfuse Tracing

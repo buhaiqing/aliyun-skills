@@ -236,25 +236,25 @@ skillopt_repair_error() {
                 skillopt_log "repair[ResourceNotFound]: checking $instance_id in $region"
                 local check_cmd=""
                 if [[ "$instance_id" =~ ^i- ]]; then
-                    check_cmd="aliyun ecs DescribeInstances --RegionId '$region' --InstanceIds '[\"$instance_id\"]'"
+                    check_cmd="_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun ecs DescribeInstances --RegionId '$region' --InstanceIds '$instance_id'"
                 elif [[ "$instance_id" =~ ^rm- ]]; then
-                    check_cmd="aliyun rds DescribeDBInstances --RegionId '$region' --DBInstanceId '$instance_id'"
+                    check_cmd="_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun rds DescribeDBInstances --RegionId '$region' --DBInstanceId '$instance_id'"
                 elif [[ "$instance_id" =~ ^r- ]]; then
-                    check_cmd="aliyun r-kvstore DescribeInstances --RegionId '$region' --InstanceId '$instance_id'"
+                    check_cmd="_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun r-kvstore DescribeInstances --RegionId '$region' --InstanceId '$instance_id'"
                 elif [[ "$instance_id" =~ ^lb- ]]; then
-                    check_cmd="aliyun slb DescribeLoadBalancers --RegionId '$region' --LoadBalancerId '$instance_id'"
+                    check_cmd="_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun slb DescribeLoadBalancers --RegionId '$region' --LoadBalancerId '$instance_id'"
                 elif [[ "$instance_id" =~ ^dds- ]]; then
-                    check_cmd="aliyun dds DescribeDBInstances --RegionId '$region' --DBInstanceId '$instance_id'"
+                    check_cmd="_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun dds DescribeDBInstances --RegionId '$region' --DBInstanceId '$instance_id'"
                 elif [[ "$instance_id" =~ ^pc- ]]; then
-                    check_cmd="aliyun polardb DescribeDBClusters --RegionId '$region' --DBClusterId '$instance_id'"
+                    check_cmd="_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun polardb DescribeDBClusters --RegionId '$region' --DBClusterIds '$instance_id'"
                 elif [[ "$instance_id" =~ ^eip- ]]; then
-                    check_cmd="aliyun vpc DescribeEipAddresses --RegionId '$region' --AllocationId '$instance_id'"
+                    check_cmd="_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun vpc DescribeEipAddresses --RegionId '$region' --AllocationId '$instance_id'"
                 elif [[ "$instance_id" =~ ^vpc- ]]; then
-                    check_cmd="aliyun vpc DescribeVpcs --RegionId '$region' --VpcId '$instance_id'"
+                    check_cmd="_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun vpc DescribeVpcs --RegionId '$region' --VpcId '$instance_id'"
                 elif [[ "$instance_id" =~ ^c[a-zA-Z0-9]{9,}$ ]]; then
-                    check_cmd="aliyun cs DescribeClusterDetail --ClusterId '$instance_id'"
+                    check_cmd="_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun cs DescribeClusterDetail --ClusterId '$instance_id'"
                 elif [[ "$instance_id" =~ ^(nas-|file-) ]]; then
-                    check_cmd="aliyun nas DescribeFileSystems --FileSystemId '$instance_id'"
+                    check_cmd="_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun nas DescribeFileSystems --FileSystemId '$instance_id'"
                 fi
 
                 local exists=false

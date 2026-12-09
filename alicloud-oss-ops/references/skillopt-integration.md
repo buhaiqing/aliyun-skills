@@ -50,7 +50,7 @@ LANGFUSE_SECRET_KEY=sk-lf-...
 ### Direct Command
 
 ```bash
-aliyun oss DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun oss ls
 ```
 
 ### Wrapper Script

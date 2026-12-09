@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun bssopenapi DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun bssopenapi QueryAccountBalance --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-billing-ops
-./scripts/bssopenapi-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/bssopenapi-harness-wrapper.sh QueryAccountBalance --RegionId cn-hangzhou
 ```
 
 ## Langfuse Tracing

@@ -18,7 +18,7 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun redis DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun r-kvstore DescribeInstances --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script

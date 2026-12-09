@@ -244,9 +244,9 @@ skillopt_repair_error() {
 
             if [[ -n "$instance_id" && -n "$region" ]]; then
                 skillopt_log "repair[LoadBalancerNotFound|ResourceNotFound]: checking $instance_id in $region"
-                if aliyun ecs DescribeInstances \
+                if _SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun ecs DescribeInstances \
                         --RegionId "$region" \
-                        --InstanceIds "[\"$instance_id\"]" >/dev/null 2>&1; then
+                        --InstanceIds "$instance_id" >/dev/null 2>&1; then
                     skillopt_log "repair[LoadBalancerNotFound|ResourceNotFound]: instance exists, retrying"
                     if skillopt_run_aliyun "$product" "$action" "${params[@]}"; then
                         repair_failed=0

@@ -71,6 +71,23 @@ See [docs/harness-integration-guide.md](docs/harness-integration-guide.md) for e
 
 ## Recent Updates
 
+- ✅ **CLI 真值修复 S1/S2/S3 + 兼容性测试修复** (2026-12-09):
+  - S1: 34 个 `references/skillopt-integration.md` 的 `DescribeInstances` / `--skillopt-enable`
+    示例替换为各产品真实只读 API;仅最新 CLI 支持的产品按实测注明插件与版本事实。
+  - S1b: 5 个 wrapper 的 `PRODUCT` 默认值修正 (billing→bssopenapi, cen→cbn,
+    eip/nat→vpc, waf→waf-openapi)。
+  - S2: 45 个 `scripts/harness-lib.sh` 修正 `--DBClusterId`→`--DBClusterIds`、
+    `--InstanceIds [\"…\"]`→`--InstanceIds $id`;repair 探测统一走
+    `_SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun` (AGENTS.md §15.8 wrapper-first)。
+  - S3: 区域探针统一为 `ecs DescribeRegions` (多数产品不暴露该 API)。
+  - S4: 41 个 `test-skillopt-backward-compatibility.sh` 修正无效产品/API、
+    Test 2 改为凭据无关、`references/skillopt-lib.sh`→`scripts/skillopt-lib.sh`。
+  - ActionTrail 文档按官方文档校正: `LookupInsightEvents` 跨度 93 天(非 30),
+    `LookupEvents` 无文档化跨度上限,保留期 90 天。
+  - 验证: 41/41 兼容性测试全 ✓; S1 审计 0 违规; `bash -n` 全通过;
+    `validate_all_skills.py --strict` 47/47; `skill_docs_test.py` 5 passed;
+    `validate-wrapper-first-docs.sh` 45 PASS / 0 FAIL。
+
 - ✅ **Wrapper-First P1 batch cleanup: 39 个 skill 全部清零** (2026-07-30):
   - 起点: validate-wrapper-first-docs.sh `5 PASS / 39 FAIL` (44 total)
   - 终点: `44 PASS / 0 FAIL` — 全部 44 个 product skill 完整通过

@@ -18,7 +18,7 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun ecs DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun ecs DescribeInstances --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script

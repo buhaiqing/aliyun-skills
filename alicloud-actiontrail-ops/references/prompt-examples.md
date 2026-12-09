@@ -149,7 +149,7 @@ Trail 被停止、删除或权限被修改的事件？输出时间线并标出�
 ```
 
 > Insight 查询用 `--LookupAttribute.1.Key InsightType --LookupAttribute.1.Value <type>`；
-> 时间跨度 ≤ 30 天，起始时间需在 90 天内。
+> 时间跨度 ≤ 93 天（服务端错误文本可能仍写 30），起始时间需在 90 天内。
 
 ---
 
@@ -484,5 +484,5 @@ i-bp1xxxxxxxx 被删除了。请通过 ActionTrail 找到删除时间和操作�
 | “看投递成功率指标” | `DescribeTrailDeliveryMetricData` **SDK-only**；CLI 用 `GetTrailStatus` + 事件量统计替代 |
 | “按 RegionId 查 Trail” | ActionTrail API 无 `--RegionId` 参数；`--region` 只是全局端点开关 |
 | “用 --EventName 过滤事件” | 无此 flag；用 `--LookupAttribute.1.Key EventName` |
-| “一次查 90 天 Insight” | `LookupInsightEvents` 跨度上限 30 天，需分段查询 |
+| “一次查 90 天 Insight” | `LookupInsightEvents` 文档跨度上限 93 天（起始 90 天），可整段查询；错误文本仍可能提示 30 天 |
 | “删除 Trail 不用确认” | 破坏性操作必须显式确认，agent 会拒绝静默执行 |

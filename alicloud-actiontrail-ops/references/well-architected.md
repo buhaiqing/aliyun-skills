@@ -31,4 +31,4 @@ Event storage: free for 90 days. OSS delivery for long-term (use lifecycle rules
 
 ## 性能 (Performance)
 
-`LookupEvents`: retention 90 days, default window last 7 days, 50 results per page, 10 calls/s. `LookupInsightEvents`: span <= 30 days, start within 90 days, 24h generation delay after enabling.
+`LookupEvents`: retention 90 days, default window last 7 days, 50 results per page, 10 calls/s. `LookupInsightEvents`: span <= 93 days, start within 90 days, 24h generation delay after enabling.

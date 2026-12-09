@@ -115,7 +115,7 @@ Valid `InsightType` values (7): `IpInsight`, `ApiCallRateInsight`,
 `TrailConcealmentInsight`.
 
 > `LookupInsightEvents` filters through `--LookupAttribute.n.Key/Value`; it has **no**
-> `--InsightType` flag. Time span is capped at **30 days**, start time within **90 days**.
+> `--InsightType` flag. Time span is capped at **93 days**, start time within **90 days**.
 
 ### Data Replenishment Operations
 
@@ -286,7 +286,7 @@ aliyun actiontrail EnableInsight --InsightType TrailConcealmentInsight
 aliyun actiontrail LookupInsightEvents \
   --LookupAttribute.1.Key InsightType --LookupAttribute.1.Value IpInsight
 
-# Query with time range (span <= 30 days, within 90 days)
+# Query with time range (span <= 93 days, within 90 days)
 aliyun actiontrail LookupInsightEvents \
   --LookupAttribute.1.Key InsightType --LookupAttribute.1.Value ApiCallRateInsight \
   --StartTime "2026-05-01T00:00:00Z" \

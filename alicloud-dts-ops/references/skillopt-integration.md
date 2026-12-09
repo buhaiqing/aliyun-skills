@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun dts DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun dts DescribeDtsJobs --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-dts-ops
-./scripts/dts-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/dts-harness-wrapper.sh DescribeDtsJobs --RegionId cn-hangzhou
 ```
 
 ## Langfuse Tracing

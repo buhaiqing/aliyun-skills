@@ -237,7 +237,7 @@ skillopt_repair_error() {
             done
             if [[ -n "$region" ]]; then
                 skillopt_log "repair[ResourceNotFound]: checking region=$region with DescribeVpcs"
-                if aliyun vpc DescribeVpcs --RegionId "$region" >/dev/null 2>&1; then
+                if _SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun vpc DescribeVpcs --RegionId "$region" >/dev/null 2>&1; then
                     skillopt_log "repair[ResourceNotFound]: retrying original command"
                     if skillopt_run_aliyun "$product" "$action" "${params[@]}"; then
                         repair_failed=0

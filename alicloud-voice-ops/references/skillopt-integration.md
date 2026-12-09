@@ -18,14 +18,16 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun dyvmsapi DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun dyvmsapi ListCallTask --PageNumber 1 --RegionId cn-hangzhou
 ```
+
+> Not exposed by the system `aliyun` 3.3.23; verified with 3.6.1. The `aliyun-cli-dyvmsapi` plugin provides it (min CLI 3.3.1).
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-voice-ops
-./scripts/dyvmsapi-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/dyvmsapi-harness-wrapper.sh ListCallTask --PageNumber 1 --RegionId cn-hangzhou
 ```
 
 ## Langfuse Tracing
@@ -55,7 +57,7 @@ When `SKILLOPT_LANGFUSE_ENABLED=true`, all wrapper executions are automatically 
 source .env
 export ALIBABA_CLOUD_ACCESS_KEY_ID ALIBABA_CLOUD_ACCESS_KEY_SECRET ALIBABA_CLOUD_REGION_ID
 export SKILLOPT_LANGFUSE_ENABLED=true LANGFUSE_HOST LANGFUSE_PUBLIC_KEY LANGFUSE_SECRET_KEY
-./scripts/voice-harness-wrapper.sh QueryCallStatistics
+./scripts/voice-harness-wrapper.sh ListCallTask --PageNumber 1
 
 # Check local trace
 ls -lt .runtime/traces/alicloud-voice-ops/ | head -3

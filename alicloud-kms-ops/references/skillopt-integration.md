@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun kms DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun kms ListKeys --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-kms-ops
-./scripts/kms-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/kms-harness-wrapper.sh ListKeys --RegionId cn-hangzhou
 ```
 
 ## Langfuse Tracing

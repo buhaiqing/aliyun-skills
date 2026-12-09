@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun ram DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun ram ListUsers --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-ram-ops
-./scripts/ram-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/ram-harness-wrapper.sh ListUsers --RegionId cn-hangzhou
 ```
 
 ## Langfuse Tracing

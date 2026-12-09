@@ -29,5 +29,4 @@ echo -n "Test 6: SKILLOPT_SKILL_TAG... "
 grep -q 'SKILLOPT_SKILL_TAG="alicloud-agentrun-ops"' "$SDIR/scripts/harness-lib.sh" && echo "✓" || echo "✗"
 echo -n "Test 7: Integration doc exists... "
 [ -f "$SDIR/references/skillopt-integration.md" ] && echo "✓" || echo "✗"
-[ -f "$SDIR/references/skillopt-lib.sh" ] && echo "✗ (stale references/ copy)" || true
 echo "=============================================="

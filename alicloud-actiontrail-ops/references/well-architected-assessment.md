@@ -91,7 +91,7 @@ This document evaluates the ActionTrail skill's operations against Alibaba Cloud
 ### Query Cost Controls
 
 - `LookupEvents`: default window is the last 7 days; `MaxResults` max 50; paginate with `NextToken`
-- `LookupInsightEvents`: span <= 30 days, start within 90 days
+- `LookupInsightEvents`: span <= 93 days, start within 90 days
 - Older events: query the OSS/SLS delivery target instead of the ActionTrail API
 
 ---

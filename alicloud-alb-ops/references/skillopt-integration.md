@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun alb DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun alb ListLoadBalancers --RegionId cn-hangzhou --endpoint alb.cn-hangzhou.aliyuncs.com
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-alb-ops
-./scripts/alb-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/alb-harness-wrapper.sh ListLoadBalancers --RegionId cn-hangzhou --endpoint alb.cn-hangzhou.aliyuncs.com
 ```
 
 ## Langfuse Tracing
@@ -55,7 +55,7 @@ When `SKILLOPT_LANGFUSE_ENABLED=true`, all wrapper executions are automatically 
 source .env
 export ALIBABA_CLOUD_ACCESS_KEY_ID ALIBABA_CLOUD_ACCESS_KEY_SECRET ALIBABA_CLOUD_REGION_ID
 export SKILLOPT_LANGFUSE_ENABLED=true LANGFUSE_HOST LANGFUSE_PUBLIC_KEY LANGFUSE_SECRET_KEY
-./scripts/alb-harness-wrapper.sh ListLoadBalancers --RegionId cn-hangzhou
+./scripts/alb-harness-wrapper.sh ListLoadBalancers --RegionId cn-hangzhou --endpoint alb.cn-hangzhou.aliyuncs.com
 
 # Check local trace
 ls -lt .runtime/traces/alicloud-alb-ops/ | head -3

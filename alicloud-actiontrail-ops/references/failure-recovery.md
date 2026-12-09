@@ -22,10 +22,10 @@
 | `InvalidParameterCombination` | 400 | LookupEvents, LookupInsightEvents, GetInsightsEventsCount | No | HALT; `EndTime` must be later than `StartTime` |
 | `InvalidParameterStartTime` | 400 | LookupEvents, LookupInsightEvents | No | HALT; ISO 8601 UTC, e.g. `2026-05-01T00:00:00Z` |
 | `InvalidParameterEndTime` | 400 | LookupEvents, LookupInsightEvents | No | HALT; ISO 8601 UTC; must pair with `StartTime` |
-| `InvalidParameterDateOutOfRange` | 400 | LookupInsightEvents | No | HALT; shrink the window — **span <= 30 days** |
+| `InvalidParameterDateOutOfRange` | 400 | LookupInsightEvents | No | HALT; shrink the window — documented **span <= 93 days** (server text may say 30) |
 | `InvalidParameterStartTimeOutOfDate` | 400 | LookupInsightEvents | No | HALT; start time must be within the last **90 days** |
 | `InvalidParameterStartTimeExceedsCurrent` | 400 | LookupInsightEvents | No | HALT; start time is in the future |
-| `InvalidTimeRangeException` | 400 | GetInsightsEventsCount, LookupInsightEvents | No | HALT; span **<= 30 days** and `EndTime` > `StartTime` |
+| `InvalidTimeRangeException` | 400 | GetInsightsEventsCount, LookupInsightEvents | No | HALT; span **<= 30 days** (GetInsightsEventsCount) / **<= 93 days** (LookupInsightEvents) and `EndTime` > `StartTime` |
 | `InvalidQueryParameter` | 400 | LookupEvents, LookupInsightEvents, all `GetAccessKeyLastUsed*` | No | HALT; check parameter names/types (`LookupAttribute`, `AccessKey`, `ServiceName`) |
 | `InsightTypeNotAvailable` | 400 | EnableInsight | No | HALT; use one of `IpInsight`, `ApiCallRateInsight`, `ApiErrorRateInsight`, `AkInsight`, `PolicyChangeInsight`, `PasswordChangeInsight`, `TrailConcealmentInsight` |
 | `InsightTypeNotValid` | 400 | EnableInsight / DisableInsight | No | HALT; the type string is misspelled |
@@ -71,12 +71,11 @@ END=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)
 aliyun actiontrail LookupEvents --StartTime "$START" --EndTime "$END" --MaxResults 50
 ```
 
-Caps (per API, from the published error codes): `LookupInsightEvents` and
-`GetInsightsEventsCount` both cap the span at **30 days**
-(`InvalidParameterDateOutOfRange` / `InvalidTimeRangeException`), and
-`LookupInsightEvents` requires `StartTime` within the last **90 days**
-(`InvalidParameterStartTimeOutOfDate`); its parameter description also mentions a
-93-day truncation, so treat 30 days as the safe bound. `LookupEvents` has **no
-documented span cap**, only the **90-day** retention window and a 7-day default when
-`StartTime`/`EndTime` are both omitted. For events older than 90 days, query the
-OSS/SLS delivery target instead.
+Caps: `LookupInsightEvents` documents a **93-day** span
+(`InvalidParameterDateOutOfRange` / `InvalidTimeRangeException` text may still
+say 30) and a `StartTime` within the last **90 days**
+(`InvalidParameterStartTimeOutOfDate`); `GetInsightsEventsCount` caps the span
+at **30 days**. `LookupEvents` has **no documented span cap**, only the
+**90-day** retention window and a 7-day default when `StartTime`/`EndTime` are
+both omitted. For events older than 90 days, query the OSS/SLS delivery target
+instead.

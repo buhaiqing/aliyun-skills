@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/harness-lib.sh"
 
-PRODUCT="waf"
+PRODUCT="waf-openapi"
 if [[ ${#} -gt 0 && ("$1" == "waf" || "$1" == "waf2") ]]; then
     PRODUCT="$1"
     shift

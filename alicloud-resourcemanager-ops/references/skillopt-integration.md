@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun resourcemanager DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun resourcemanager ListAccounts --RegionId cn-hangzhou --endpoint resourcemanager.aliyuncs.com
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-resourcemanager-ops
-./scripts/resourcemanager-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/resourcemanager-harness-wrapper.sh ListAccounts --RegionId cn-hangzhou --endpoint resourcemanager.aliyuncs.com
 ```
 
 ## Langfuse Tracing
@@ -55,7 +55,7 @@ When `SKILLOPT_LANGFUSE_ENABLED=true`, all wrapper executions are automatically 
 source .env
 export ALIBABA_CLOUD_ACCESS_KEY_ID ALIBABA_CLOUD_ACCESS_KEY_SECRET ALIBABA_CLOUD_REGION_ID
 export SKILLOPT_LANGFUSE_ENABLED=true LANGFUSE_HOST LANGFUSE_PUBLIC_KEY LANGFUSE_SECRET_KEY
-./scripts/resourcemanager-harness-wrapper.sh ListAccounts
+./scripts/resourcemanager-harness-wrapper.sh ListAccounts --endpoint resourcemanager.aliyuncs.com
 
 # Check local trace
 ls -lt .runtime/traces/alicloud-resourcemanager-ops/ | head -3

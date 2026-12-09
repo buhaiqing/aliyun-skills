@@ -247,7 +247,7 @@ skillopt_repair_error() {
             if $has_dbid_param; then
                 skillopt_log "repair[ResourceNotFound]: checking DbId $db_id"
                 local exists=false
-                if aliyun dms ListDatabases --PageSize 100 2>/dev/null | grep -q "\"DbId\":\"$db_id\""; then
+                if _SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun dms ListDatabases --PageSize 100 2>/dev/null | grep -q "\"DbId\":\"$db_id\""; then
                     exists=true
                 fi
                 if $exists; then

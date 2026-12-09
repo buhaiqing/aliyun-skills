@@ -150,7 +150,7 @@ User Actions (Console/API/SDK/CLI)
 | `LookupEvents` rate | 10 calls/s (`Throttling`) |
 | `LookupEvents` `MaxResults` | 1-50 per call |
 | `LookupEvents` time window | default last 7 days when no `StartTime`/`EndTime`; retention 90 days |
-| `LookupInsightEvents` window | span <= 30 days, start within 90 days |
+| `LookupInsightEvents` window | span <= 93 days (documented; stale error text says 30), start within 90 days |
 | `LookupInsightEvents` rate | 10 calls/s (`Throttling`) |
 | `DescribeTrails` / `GetTrailStatus` / `DescribeRegions` rate | 100 calls/s |
 | Data event selector `EventSelectors` array | max 20 elements per `PutDataEventSelector` call |

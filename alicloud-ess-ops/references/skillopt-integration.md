@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun ess DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun ess DescribeScalingGroups --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-ess-ops
-./scripts/ess-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/ess-harness-wrapper.sh DescribeScalingGroups --RegionId cn-hangzhou
 ```
 
 ## Langfuse Tracing

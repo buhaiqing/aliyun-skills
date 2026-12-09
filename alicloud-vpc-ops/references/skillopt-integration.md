@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun vpc DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun vpc DescribeVpcs --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-vpc-ops
-./scripts/vpc-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/vpc-harness-wrapper.sh DescribeVpcs --RegionId cn-hangzhou
 ```
 
 ## Langfuse Tracing

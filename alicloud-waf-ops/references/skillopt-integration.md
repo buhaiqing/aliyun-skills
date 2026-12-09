@@ -18,14 +18,14 @@ legacy `skillopt-lib.sh` symlink) sources
 ### Direct Command
 
 ```bash
-aliyun waf DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+aliyun waf-openapi DescribeInstance --RegionId cn-hangzhou
 ```
 
 ### Wrapper Script
 
 ```bash
 cd $(pwd)/alicloud-waf-ops
-./scripts/waf-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+./scripts/waf-harness-wrapper.sh DescribeInstance --RegionId cn-hangzhou
 ```
 
 ## Langfuse Tracing
@@ -55,7 +55,7 @@ When `SKILLOPT_LANGFUSE_ENABLED=true`, all wrapper executions are automatically 
 source .env
 export ALIBABA_CLOUD_ACCESS_KEY_ID ALIBABA_CLOUD_ACCESS_KEY_SECRET ALIBABA_CLOUD_REGION_ID
 export SKILLOPT_LANGFUSE_ENABLED=true LANGFUSE_HOST LANGFUSE_PUBLIC_KEY LANGFUSE_SECRET_KEY
-./scripts/waf-harness-wrapper.sh DescribeInstanceInfo --RegionId cn-hangzhou
+./scripts/waf-harness-wrapper.sh DescribeInstance --RegionId cn-hangzhou
 
 # Check local trace
 ls -lt .runtime/traces/alicloud-waf-ops/ | head -3
