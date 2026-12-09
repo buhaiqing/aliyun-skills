@@ -1,0 +1,23 @@
+{
+  "conclusion": "基本符合",
+  "confidence_band": "medium",
+  "counts": {
+    "effective": 4,
+    "fail": 0,
+    "na": 0,
+    "partial": 1,
+    "pass": 3,
+    "unknown": 0
+  },
+  "deterministic_share": 1.0,
+  "evidence_coverage_ratio": 0.75,
+  "high_risk_flags": [],
+  "official_style_score": 75.0,
+  "partial_ratio": 0.25,
+  "score_interval": [
+    75.0,
+    75.0
+  ],
+  "technical_scope_score": 100.0,
+  "unknown_ratio": 0.0
+}

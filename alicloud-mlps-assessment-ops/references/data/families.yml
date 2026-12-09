@@ -1,20 +1,501 @@
-# Semantic families shared across levels (one entry per family).
+# 跨级语义家族（family）：一行一条，按域归并 L2/L3 同名控制点。
 #
-# `default_*` fields fill a control only when the entry leaves the field unset;
-# an explicit control field always wins.
+# default_domain / default_owner / default_risk_class / default_applicability
+# 只在控制条目不声明该字段时填充；显式字段优先。
 families:
-  boundary-protection:
-    default_domain: BND
-    title: 边界防护
-    default_applicability:
-      status: applicable
-      condition: ""
+  anti-static:
+    title: "防静电"
+    default_domain: PHY
+    default_owner: alibaba-cloud
     default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
 
-  security-organization:
-    default_domain: ORG
-    title: 安全管理机构
-    default_applicability:
-      status: applicable
-      condition: ""
+  anti-theft:
+    title: "防盗窃和防破坏"
+    default_domain: PHY
+    default_owner: alibaba-cloud
     default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  asset-management:
+    title: "资产管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  audit-management:
+    title: "审计管理"
+    default_domain: CTR
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  authorization-approval:
+    title: "授权和审批"
+    default_domain: ORG
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  backup-recovery-management:
+    title: "备份与恢复管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  boundary-access-control:
+    title: "访问控制"
+    default_domain: BND
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  boundary-audit:
+    title: "安全审计"
+    default_domain: BND
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  boundary-protection:
+    title: "边界防护"
+    default_domain: BND
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  boundary-trusted-verification:
+    title: "可信验证"
+    default_domain: BND
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  central-control:
+    title: "集中管控"
+    default_domain: CTR
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  change-management:
+    title: "变更管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  communication-cooperation:
+    title: "沟通和合作"
+    default_domain: ORG
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  communication-transmission:
+    title: "通信传输"
+    default_domain: NET
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  compute-access-control:
+    title: "访问控制"
+    default_domain: CMP
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  compute-audit:
+    title: "安全审计"
+    default_domain: CMP
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  compute-intrusion-prevention:
+    title: "入侵防范"
+    default_domain: CMP
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  compute-malware-prevention:
+    title: "恶意代码防范"
+    default_domain: CMP
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  compute-trusted-verification:
+    title: "可信验证"
+    default_domain: CMP
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  configuration-management:
+    title: "配置管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  contingency-plan:
+    title: "应急预案管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  crypto-management:
+    title: "密码管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  data-backup:
+    title: "数据备份恢复"
+    default_domain: CMP
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  data-confidentiality:
+    title: "数据保密性"
+    default_domain: CMP
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  data-integrity:
+    title: "数据完整性"
+    default_domain: CMP
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  device-maintenance:
+    title: "设备维护管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  em-protection:
+    title: "电磁防护"
+    default_domain: PHY
+    default_owner: alibaba-cloud
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  engineering-implementation:
+    title: "工程实施"
+    default_domain: BLD
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  environment-management:
+    title: "环境管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  external-access:
+    title: "外部人员访问管理"
+    default_domain: PER
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  fire-protection:
+    title: "防火"
+    default_domain: PHY
+    default_owner: alibaba-cloud
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  grading-filing:
+    title: "定级和备案"
+    default_domain: BLD
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  identity-authentication:
+    title: "身份鉴别"
+    default_domain: CMP
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  incident-response:
+    title: "安全事件处置"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  intrusion-prevention:
+    title: "入侵防范"
+    default_domain: BND
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  level-evaluation:
+    title: "等级测评"
+    default_domain: BLD
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  lightning-protection:
+    title: "防雷击"
+    default_domain: PHY
+    default_owner: alibaba-cloud
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  malware-prevention:
+    title: "恶意代码防范"
+    default_domain: BND
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  management-system:
+    title: "管理制度"
+    default_domain: POL
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  media-management:
+    title: "介质管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  net-trusted-verification:
+    title: "可信验证"
+    default_domain: NET
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  network-architecture:
+    title: "网络架构"
+    default_domain: NET
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  ops-malware-management:
+    title: "恶意代码防范管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  ops-security-management:
+    title: "网络和系统安全管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  org-positions:
+    title: "岗位设置"
+    default_domain: ORG
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  outsourced-development:
+    title: "外包软件开发"
+    default_domain: BLD
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  outsourced-ops:
+    title: "外包运维管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  personal-information:
+    title: "个人信息保护"
+    default_domain: CMP
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  personnel-offboarding:
+    title: "人员离岗"
+    default_domain: PER
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  personnel-recruitment:
+    title: "人员录用"
+    default_domain: PER
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  physical-access:
+    title: "物理访问控制"
+    default_domain: PHY
+    default_owner: alibaba-cloud
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  physical-location:
+    title: "物理位置选择"
+    default_domain: PHY
+    default_owner: alibaba-cloud
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  policy-publication:
+    title: "制定和发布"
+    default_domain: POL
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  policy-review:
+    title: "评审和修订"
+    default_domain: POL
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  power-supply:
+    title: "电力供应"
+    default_domain: PHY
+    default_owner: alibaba-cloud
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  product-procurement:
+    title: "产品采购和使用"
+    default_domain: BLD
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  residual-information:
+    title: "剩余信息保护"
+    default_domain: CMP
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  review-inspection:
+    title: "审核和检查"
+    default_domain: ORG
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  security-design:
+    title: "安全方案设计"
+    default_domain: BLD
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  security-management:
+    title: "安全管理"
+    default_domain: CTR
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  security-policy:
+    title: "安全策略"
+    default_domain: POL
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  security-training:
+    title: "安全意识教育和培训"
+    default_domain: PER
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  self-development:
+    title: "自行软件开发"
+    default_domain: BLD
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  service-provider:
+    title: "服务供应商选择"
+    default_domain: BLD
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  staffing:
+    title: "人员配备"
+    default_domain: ORG
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  system-delivery:
+    title: "系统交付"
+    default_domain: BLD
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  system-management:
+    title: "系统管理"
+    default_domain: CTR
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  temperature-humidity:
+    title: "温湿度控制"
+    default_domain: PHY
+    default_owner: alibaba-cloud
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  testing-acceptance:
+    title: "测试验收"
+    default_domain: BLD
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  vulnerability-management:
+    title: "漏洞和风险管理"
+    default_domain: OPS
+    default_owner: customer
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}
+
+  water-protection:
+    title: "防水和防潮"
+    default_domain: PHY
+    default_owner: alibaba-cloud
+    default_risk_class: medium
+    default_applicability: {status: applicable, condition: ""}

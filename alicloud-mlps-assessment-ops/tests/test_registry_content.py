@@ -1,0 +1,106 @@
+"""Production registry content gates (PLAN Task 9).
+
+The production registry is the runtime source of truth for control ids, owner,
+risk and evidence specs. These tests build it from the YAML sources and assert
+the content invariants a delivery cannot silently lose: canonical ids, L2/L3
+coverage, platform ownership for physical controls, evidence wiring that passes
+the registry validator, lineage (`extractor_version`), and the recorded
+knowledge-compilation decisions.
+"""
+
+import sys
+from pathlib import Path
+
+import yaml
+
+SKILL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SKILL / "scripts"))
+
+DATA = SKILL / "references" / "data"
+
+from build_registry import build_index  # noqa: E402
+from validate_registry import validate_index  # noqa: E402
+
+
+def _index():
+    return build_index(DATA)
+
+
+def _clause_letters(index, clause):
+    return {
+        control["control_id"].rsplit(".", 1)[1]
+        for control in index["controls"]
+        if control["control_id"].startswith("GB/T 22239-2019:%s." % clause)
+    }
+
+
+def test_production_registry_is_valid_and_complete():
+    index = _index()
+    assert validate_index(index) == []
+    controls = index["controls"]
+    assert len(controls) >= 168, len(controls)
+    assert {control["level"] for control in controls} == {2, 3}
+    ids = [control["control_id"] for control in controls]
+    assert len(ids) == len(set(ids))
+    assert all(control_id.startswith("GB/T 22239-2019:") for control_id in ids)
+    # Both baseline levels carry real content, not a single-level corpus.
+    assert sum(1 for control in controls if control["level"] == 2) >= 90
+    assert sum(1 for control in controls if control["level"] == 3) >= 150
+
+
+def test_physical_controls_are_platform_owned():
+    controls = _index()["controls"]
+    physical = [control for control in controls if control["domain"] == "PHY"]
+    assert physical
+    assert all(control["owner"] == "alibaba-cloud" for control in physical)
+
+
+def test_every_control_resolves_owner_risk_and_evidence():
+    index = _index()
+    registered = set(index["verdict_rules"])
+    for control in index["controls"]:
+        where = control["control_id"]
+        assert control["owner"] in ("customer", "alibaba-cloud", "shared"), where
+        assert control["risk_class"] in ("high", "medium", "low", "none"), where
+        assert control["risk_basis"], where
+        if control["risk_class"] == "high":
+            # A high-risk judgment must cite a 附录G / 判例 basis, never a guess.
+            assert "附录G" in control["risk_basis"] or "高风险判例" in control["risk_basis"], where
+        specs = control["evidence_spec"]
+        assert specs, where
+        for spec in specs:
+            assert spec["kind"] in ("api_response", "config_rule", "document"), where
+            assert spec["probe"], where
+            assert spec["predicate"], where
+            assert spec["mapping_strength"] in ("full", "partial"), where
+            rule_id = spec["judged_by"].split(":", 1)[1]
+            assert rule_id in registered, (where, rule_id)
+        assert control["family"], where
+
+
+def test_every_control_has_extractor_version_and_sub_items():
+    index = _index()
+    for control in index["controls"]:
+        where = control["control_id"]
+        assert control["extractor_version"].startswith("manual@2019-clause-v1"), where
+        for spec in control["evidence_spec"]:
+            if spec["predicate"].startswith("sub_items."):
+                clause = where.rsplit(".", 1)[0].split(":")[1]
+                assert set(control["required_sub_items"]) == _clause_letters(
+                    index, clause
+                ), where
+
+
+def test_compilation_decisions_are_recorded():
+    decisions = yaml.safe_load(
+        (DATA / "compilation-decisions.yml").read_text(encoding="utf-8")
+    )["decisions"]
+    kinds = {decision["decision"] for decision in decisions}
+    assert {"compile", "no_dense_retrieval"} <= kinds
+    for decision in decisions:
+        assert decision["decision"] in ("compile", "no_dense_retrieval")
+        assert decision["rationale"].strip()
+        assert decision["re_evaluation_triggers"]
+        amortization = decision["amortization"]
+        assert amortization["Q"]
+        assert amortization["p_h"]

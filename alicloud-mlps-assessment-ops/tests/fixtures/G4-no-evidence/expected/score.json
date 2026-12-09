@@ -1,0 +1,23 @@
+{
+  "conclusion": "不符合",
+  "confidence_band": "low",
+  "counts": {
+    "effective": 3,
+    "fail": 0,
+    "na": 0,
+    "partial": 0,
+    "pass": 0,
+    "unknown": 3
+  },
+  "deterministic_share": 0.0,
+  "evidence_coverage_ratio": 0.0,
+  "high_risk_flags": [],
+  "official_style_score": 0.0,
+  "partial_ratio": 0.0,
+  "score_interval": [
+    0.0,
+    100.0
+  ],
+  "technical_scope_score": 0.0,
+  "unknown_ratio": 1.0
+}

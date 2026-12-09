@@ -16,6 +16,13 @@ from mlps_assess import (
 )
 from mlps_fixtures import make_bundle
 
+# Golden bundles (tests/fixtures/G1..G7) store a fixed as_of / collected_at.
+# Pin the engine clock to that fixture instant so INV-05 freshness is a property
+# of the fixture, not of the wall clock; fixture-relative helpers stay consistent
+# because make_bundle derives its timestamps from NOW_UTC.
+GOLDEN_NOW = "2026-12-10T02:15:03Z"
+mlps_assess.NOW_UTC = GOLDEN_NOW
+
 def test_build_index_is_deterministic():
     a = build_index(REG_MIN)
     assert a == build_index(REG_MIN)
@@ -428,3 +435,22 @@ def test_bundle_from_bundle_recomputes_without_credentials(tmp_path, monkeypatch
 def test_bundle_exits_1_on_edited_score(tmp_path):
     bundle = make_bundle(tmp_path, mutate="edited_score")
     assert main(["bundle", "--from-bundle", str(bundle)]) == 1
+
+
+# ---------------------------------------------------------------------------
+# Task 8: golden bundles G1-G7
+# ---------------------------------------------------------------------------
+
+GOLDEN = SKILL / "tests" / "fixtures"
+CASES = ["G1-full-pass", "G2-level2-baseline", "G3-typical-gaps", "G4-no-evidence",
+         "G5-all-na", "G6-high-risk-veto", "G7-extension-denominator"]
+
+@pytest.mark.parametrize("case", CASES)
+def test_golden_bundle(case):
+    bundle = GOLDEN / case
+    assert main(["bundle", "--from-bundle", str(bundle)]) == 0
+    expected = json.loads((bundle / "expected" / "score.json").read_text())
+    actual = json.loads((bundle / "score.json").read_text())
+    assert actual["conclusion"] == expected["conclusion"]
+    assert actual["official_style_score"] == expected["official_style_score"]
+    assert validate_bundle(bundle) == []

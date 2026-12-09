@@ -1,0 +1,20 @@
+{
+  "conclusion": "insufficient_scope",
+  "confidence_band": "low",
+  "counts": {
+    "effective": 0,
+    "fail": 0,
+    "na": 3,
+    "partial": 0,
+    "pass": 0,
+    "unknown": 0
+  },
+  "deterministic_share": 0.0,
+  "evidence_coverage_ratio": 0.0,
+  "high_risk_flags": [],
+  "official_style_score": null,
+  "partial_ratio": 0.0,
+  "score_interval": null,
+  "technical_scope_score": null,
+  "unknown_ratio": 0.0
+}

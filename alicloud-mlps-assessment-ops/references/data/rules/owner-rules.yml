@@ -1,7 +1,7 @@
-# Responsibility resolution (spec §6.5). First matching rule wins.
+# 责任方解析（SPEC §6.5）：控制项声明 owner 时不生效，仅当 owner 缺失时按首条命中填充。
 #
-# A control may declare `owner` explicitly; these rules only fill the gap when
-# it does not, and document the resolution basis.
+# 本 registry 的 family 默认值已给出 owner（families.yml default_owner），
+# 这些规则保留为缺省兜底并记录判定依据。
 rules:
   - id: OR-01
     match_domain: PHY

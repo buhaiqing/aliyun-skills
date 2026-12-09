@@ -1,0 +1,25 @@
+{
+  "conclusion": "不符合",
+  "confidence_band": "high",
+  "counts": {
+    "effective": 10,
+    "fail": 1,
+    "na": 0,
+    "partial": 0,
+    "pass": 9,
+    "unknown": 0
+  },
+  "deterministic_share": 1.0,
+  "evidence_coverage_ratio": 1.0,
+  "high_risk_flags": [
+    "GB/T 22239-2019:8.1.3.3.a"
+  ],
+  "official_style_score": 90.0,
+  "partial_ratio": 0.0,
+  "score_interval": [
+    90.0,
+    90.0
+  ],
+  "technical_scope_score": 90.0,
+  "unknown_ratio": 0.0
+}

@@ -1,0 +1,67 @@
+# 知识编译决策记录（SPEC §6.9 / TODO「Knowledge compilation」）。
+#
+# 记录「为什么编译、为什么不建 dense/向量检索腿、摊销假设、失效条件」。
+# 本文件不参与判定，不计入 baseline_version（build_registry.py 只哈希
+# clause-registry / families / patches / evidence-map / owner-rules / verdict-rules）；
+# 报告附录 E 只引用 decision_id，让下一个标准版本不必重新论证。
+version: 1
+standard: GB/T 22239-2019
+corpus:
+  scope: 7.1 安全通用要求（第二级）+ 8.1 安全通用要求（第三级），每个带字母分项一条
+  control_count: 315
+  compiled_artifact: references/data/index.json
+  compiled_sections:
+    - clause-registry.yml
+    - families.yml
+    - patches/L3-general.yml
+    - patches/L3-cloud.yml
+    - rules/evidence-map.yml
+    - rules/owner-rules.yml
+    - rules/verdict-rules.yml
+
+decisions:
+  - decision_id: KD-001
+    decision: compile
+    scope: 条款 registry → 带类型的 index.json（family + patch 编译管线）
+    rationale: >-
+      判定与取证只按 control_id 精确命中，条款文本、域、责任方、风险等级、证据规格在
+      评估开始前就固定，运行期不再检索或重读标准。编译把「条款语义 + 证据路径 + 判定
+      规则」一次性钉死，使同一份证据在不同轮次、不同评估人之间得到同一结论，并让
+      baseline_version 能绑定报告附录 E——每次语义变更都会移动版本号，从而暴露
+      「结论基于哪一版条款基线」。
+    amortization:
+      Q: "评估次数 × 条款数；Q ≥ 1 次评估 × 313 条即视为摊薄"
+      Q_assumption: >-
+        假设一个客户在每个标准版本上至少做 1 次预评估 + 1 次整改后复评（Q ≈ 2 × 313），
+        同一份 index.json 被多次复用；编译为一次性成本。
+      p_h: "≈ 1.0（结构化查找命中率：运行时按 control_id 精确 join）"
+      p_h_assumption: >-
+        只要查询是 control_id / 域 / 级别过滤，命中率为 1.0；未命中即条款不在 scope，
+        由 registry 显式报 unknown，而不是退化为模糊检索。
+    re_evaluation_triggers:
+      - 语料从单一标准扩展为多标准（如 GB/T 22239 与行业标准并行），需要跨标准条款对齐
+      - 出现实测的查找漏检基线（运行时 control_id 未命中率 > 0 且有业务影响）
+      - 条款基线变更频率高到「一次性编译」不再是主要成本
+
+  - decision_id: KD-002
+    decision: no_dense_retrieval
+    scope: 运行期证据/条款检索
+    rationale: >-
+      运行期的查询形状是「给定 control_id 取条款与证据规格」和「按域/级别枚举」，
+      不是自然语言语义搜索。dense/向量检索只会引入近邻误召回（把相邻条款的证据
+      算到本条上），并增加一个与判定无关的依赖；当前没有任何「结构化查找漏检」的
+      实测基线支撑它。真正的检索风险不在召回，而在证据门：没有证据必须判 unknown
+      （INV-01/03/09），这一点由判定树保证，与检索方式无关。
+    amortization:
+      Q: "同 KD-001（Q ≥ 313 条 × 1 次评估）"
+      Q_assumption: >-
+        精确查找的成本随条款数线性增长但在毫秒级；引入向量索引的固定成本（嵌入模型、
+        索引构建、召回评估）在任何 Q 下都无法被「更快查找」摊薄。
+      p_h: "≈ 1.0（精确 id 查找）"
+      p_h_assumption: >-
+        查询键是规范 control_id；若未来主查询变成「哪些条款涉及 MFA」这类语义问题，
+        p_h 会下降，届时先加 section-anchor 索引，再评估向量检索。
+    re_evaluation_triggers:
+      - 主查询变为自然语言/跨条款语义问题（而非 control_id 精确定位）
+      - 出现可复现的结构化查找漏检（同一问题连续多次检索不到已知条款）
+      - 语料规模增长到人工维护的 family/index 无法覆盖（新增标准或条款量级翻倍）
