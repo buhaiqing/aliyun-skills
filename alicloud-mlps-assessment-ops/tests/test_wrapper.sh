@@ -15,6 +15,9 @@ capture() { CAP_RC=0; CAP_OUT="$( "$@" 2>&1 )" || CAP_RC=$?; }
 assert_rc() { [[ "$CAP_RC" -eq "$1" ]] || fail "$2: expected exit $1, got $CAP_RC (output: $CAP_OUT)"; }
 assert_out() { [[ "$CAP_OUT" == *"$1"* ]] || fail "$2: '$1' missing from output: $CAP_OUT"; }
 
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
 # --- product resolver ---
 [[ "$(mlps_resolve_product config)" == "config" ]]
 [[ "$(mlps_resolve_product sts)" == "sts" ]]
@@ -74,13 +77,44 @@ CAP_OUT="$( MLPS_READ_ONLY_POLICY="/nonexistent/read-only-policy.json" \
     mlps_policy_check config DescribeComplianceSummary 2>&1 )" || CAP_RC=$?
 assert_rc 2 "missing policy fails closed"
 
+# Shipped policy: allowlisted read allowed, unknown action denied.
+capture mlps_policy_check config ListConfigRules
+assert_rc 0 "shipped policy allows config ListConfigRules"
+
+# Malformed schema fails closed. A string services entry must NOT degrade into
+# substring matching ("Describe" would match "DescribeComplianceSummary").
+cat > "$TMP_DIR/bad-services.json" <<'JSON'
+{"version": 1, "default": "deny",
+ "services": {"config": "DescribeComplianceSummary", "sts": ["GetCallerIdentity"]},
+ "write_actions": ["StartConfigRuleEvaluation"],
+ "write_action_policy": "explicit_confirmation"}
+JSON
+CAP_RC=0
+CAP_OUT="$( MLPS_READ_ONLY_POLICY="$TMP_DIR/bad-services.json" \
+    mlps_policy_check config Describe 2>&1 )" || CAP_RC=$?
+assert_rc 2 "string services entry fails closed"
+assert_out "not an array" "string services entry error message"
+
+# Same discipline for write_actions: a string there must not substring-match.
+cat > "$TMP_DIR/bad-write.json" <<'JSON'
+{"version": 1, "default": "deny",
+ "services": {"config": ["ListConfigRules"]},
+ "write_actions": "StartConfigRuleEvaluation",
+ "write_action_policy": "explicit_confirmation"}
+JSON
+CAP_RC=0
+CAP_OUT="$( MLPS_READ_ONLY_POLICY="$TMP_DIR/bad-write.json" \
+    mlps_policy_check config ListConfigRules 2>&1 )" || CAP_RC=$?
+assert_rc 2 "string write_actions fails closed"
+assert_out ".write_actions" "string write_actions error message"
+
 # --- dispatch through the wrapper ---
 capture bash scripts/mlps-harness-wrapper.sh
 assert_rc 1 "no-arg usage"
 assert_out "Usage:" "no-arg usage"
 
-STUB_DIR="$(mktemp -d)"
-trap 'rm -rf "$STUB_DIR"' EXIT
+STUB_DIR="$TMP_DIR/bin"
+mkdir -p "$STUB_DIR"
 cat > "$STUB_DIR/aliyun" <<'STUB'
 #!/bin/bash
 printf 'stub-aliyun: %s\n' "$*"
@@ -88,7 +122,7 @@ STUB
 chmod +x "$STUB_DIR/aliyun"
 export PATH="$STUB_DIR:$PATH"
 export _SKILLOPT_SKIP_WRAPPER_CHECK=1
-export ALIYUN_SKILLS_RUNTIME_ROOT="$STUB_DIR/runtime"
+export ALIYUN_SKILLS_RUNTIME_ROOT="$TMP_DIR/runtime"
 export SKILLOPT_ENABLED=false
 
 capture bash scripts/mlps-harness-wrapper.sh ListConfigRules

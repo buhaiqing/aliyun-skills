@@ -197,6 +197,7 @@ mlps_resolve_product() {
 mlps_policy_check() {
     local product="$1" action="$2"
     local policy="${MLPS_READ_ONLY_POLICY:-${_SKILLOPT_SKILL_ROOT}/assets/read-only-policy.json}"
+    local write_type svc_type
 
     if [[ ! -f "$policy" ]]; then
         echo "[mlps] read-only policy not found: $policy (refusing $product $action)" >&2
@@ -207,7 +208,23 @@ mlps_policy_check() {
         exit 2
     fi
 
-    if jq -e --arg a "$action" '(.write_actions // []) | index($a) != null' \
+    # Schema guard. A string where an array belongs turns index() into a
+    # substring probe ("Describe" would match "DescribeComplianceSummary"), so a
+    # malformed policy must fail closed instead of degrading to a looser match.
+    write_type="$(jq -r '(.write_actions // []) | type' "$policy" 2>/dev/null)" || write_type="invalid"
+    svc_type="$(jq -r --arg p "$product" '(.services[$p] // []) | type' "$policy" 2>/dev/null)" \
+        || svc_type="invalid"
+    if [[ "$write_type" != "array" ]]; then
+        echo "[mlps] read-only policy malformed: .write_actions is $write_type, not an array (refusing $product $action)" >&2
+        exit 2
+    fi
+    if [[ "$svc_type" != "array" ]]; then
+        echo "[mlps] read-only policy malformed: .services.$product is $svc_type, not an array (refusing $product $action)" >&2
+        exit 2
+    fi
+
+    if jq -e --arg a "$action" \
+        '(.write_actions // []) as $w | ($w | type == "array") and ($w | index($a) != null)' \
         "$policy" >/dev/null 2>&1; then
         if [[ -n "${MLPS_WRITE_CONFIRMATION:-}" ]]; then
             echo "[mlps] write action $product $action allowed by MLPS_WRITE_CONFIRMATION" >&2
@@ -218,7 +235,8 @@ mlps_policy_check() {
     fi
 
     if jq -e --arg p "$product" --arg a "$action" \
-        '(.services[$p] // []) | index($a) != null' "$policy" >/dev/null 2>&1; then
+        '(.services[$p] // []) as $s | ($s | type == "array") and ($s | index($a) != null)' \
+        "$policy" >/dev/null 2>&1; then
         return 0
     fi
 
