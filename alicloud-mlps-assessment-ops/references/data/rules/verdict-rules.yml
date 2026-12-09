@@ -62,6 +62,86 @@ rules:
     domain: OPS
     description: "安全运维管理-变更管理"
     evidence_path: "manual_doc+interview"
+  CLOUD.cloud-audit:
+    family: cloud-audit
+    domain: CLOUD
+    description: "云计算安全扩展要求-安全审计"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-boundary-access-control:
+    family: cloud-boundary-access-control
+    domain: CLOUD
+    description: "云计算安全扩展要求-访问控制"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-central-control:
+    family: cloud-central-control
+    domain: CLOUD
+    description: "云计算安全扩展要求-集中管控"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-compute-access-control:
+    family: cloud-compute-access-control
+    domain: CLOUD
+    description: "云计算安全扩展要求-访问控制"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-compute-intrusion-prevention:
+    family: cloud-compute-intrusion-prevention
+    domain: CLOUD
+    description: "云计算安全扩展要求-入侵防范"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-data-backup:
+    family: cloud-data-backup
+    domain: CLOUD
+    description: "云计算安全扩展要求-数据备份恢复"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-data-integrity-confidentiality:
+    family: cloud-data-integrity-confidentiality
+    domain: CLOUD
+    description: "云计算安全扩展要求-数据完整性和保密性"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-environment-management:
+    family: cloud-environment-management
+    domain: CLOUD
+    description: "云计算安全扩展要求-云计算环境管理"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-identity-authentication:
+    family: cloud-identity-authentication
+    domain: CLOUD
+    description: "云计算安全扩展要求-身份鉴别"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-image-snapshot-protection:
+    family: cloud-image-snapshot-protection
+    domain: CLOUD
+    description: "云计算安全扩展要求-镜像和快照保护"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-infrastructure-location:
+    family: cloud-infrastructure-location
+    domain: CLOUD
+    description: "云计算安全扩展要求-基础设施位置"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-intrusion-prevention:
+    family: cloud-intrusion-prevention
+    domain: CLOUD
+    description: "云计算安全扩展要求-入侵防范"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-network-architecture:
+    family: cloud-network-architecture
+    domain: CLOUD
+    description: "云计算安全扩展要求-网络架构"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-provider-selection:
+    family: cloud-provider-selection
+    domain: CLOUD
+    description: "云计算安全扩展要求-云服务商选择"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-residual-information:
+    family: cloud-residual-information
+    domain: CLOUD
+    description: "云计算安全扩展要求-剩余信息保护"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-supply-chain:
+    family: cloud-supply-chain
+    domain: CLOUD
+    description: "云计算安全扩展要求-供应链管理"
+    evidence_path: "platform_attestation+manual_doc"
   ORG.communication-cooperation:
     family: communication-cooperation
     domain: ORG

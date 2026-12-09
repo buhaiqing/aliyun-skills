@@ -43,7 +43,7 @@ def test_production_registry_is_valid_and_complete():
     index = _index()
     assert validate_index(index) == []
     controls = index["controls"]
-    assert len(controls) >= 347, len(controls)
+    assert len(controls) >= 422, len(controls)
     assert {control["level"] for control in controls} == {2, 3}
     ids = [control["control_id"] for control in controls]
     assert len(ids) == len(set(ids))
@@ -117,3 +117,49 @@ def test_compilation_decisions_are_recorded():
         amortization = decision["amortization"]
         assert amortization["Q"]
         assert amortization["p_h"]
+
+
+def test_cloud_extension_controls_are_present_and_cloud_domain():
+    index = _index()
+    controls = index["controls"]
+    cloud = [control for control in controls if control["domain"] == "CLOUD"]
+    ids = {control["control_id"] for control in cloud}
+
+    assert ids, "cloud extension requirements must be registered"
+    assert any(control["level"] == 2 for control in cloud)
+    assert any(control["level"] == 3 for control in cloud)
+    assert any(i.startswith("GB/T 22239-2019:7.2.") for i in ids)
+    assert any(i.startswith("GB/T 22239-2019:8.2.") for i in ids)
+    # One control per verifiable item: L2 7.2 has 29 items, L3 8.2 has 46.
+    assert len([i for i in ids if i.startswith("GB/T 22239-2019:7.2.")]) == 29
+    assert len([i for i in ids if i.startswith("GB/T 22239-2019:8.2.")]) == 46
+
+    for control in cloud:
+        assert control["domain"] == "CLOUD", control["control_id"]
+        assert control["level"] in (2, 3), control["control_id"]
+        assert control["owner"] in ("shared", "customer", "alibaba-cloud")
+        assert control["applicability"]["status"] == "conditional"
+        assert "component_absent" in control["applicability"]["condition"]
+        for spec in control["evidence_spec"]:
+            assert spec["mapping_strength"] == "partial", control["control_id"]
+            assert spec["kind"] == "document", control["control_id"]
+            assert spec["judged_by"] == "rule:CLOUD.%s" % control["family"]
+
+
+def test_cloud_sub_items_are_never_assumed():
+    cloud = {
+        control["control_id"]: control
+        for control in _index()["controls"]
+        if control["domain"] == "CLOUD"
+    }
+    for control_id, control in cloud.items():
+        uses_sub_items = any(
+            str(spec.get("predicate", "")).startswith(("sub_items.", "sub_items_"))
+            for spec in control["evidence_spec"]
+        )
+        if uses_sub_items:
+            assert control.get("required_sub_items"), control_id
+    # Clause-level cloud controls (no letter) declare an explicit empty item set.
+    singles = [cid for cid in cloud if not re.search(r"\.[a-z]$", cid)]
+    assert len(singles) == 5, singles
+    assert all(cloud[cid].get("required_sub_items") == [] for cid in singles)

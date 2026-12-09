@@ -185,8 +185,8 @@ python3 -c "import json;d=json.load(open('references/data/index.json'));print(d[
 
 | 缺口 | 影响 | 改进 |
 |---|---|---|
-| 条款内容人工校对未完成（约 168 子条款） | 覆盖不全 | 按 family 分批校对，先 L3 通用要求 |
-| 证据映射未覆盖 SAS/ActionTrail 全量 | 部分条款只能 `unknown` | 补 `evidence-map.yml` 并跑 `build_registry.py` |
+| 条款文本来源依赖公开副本；7.1.10.10 页面版式损坏、8.1.3.2 c)–e) 仅镜像可读（见 TODO G-3） | 个别条款措辞可能偏差 | 拿到正式印刷本后人工复核这两处；ID/字母集合已逐条比对 |
+| 探针名与平台材料类型尚未在真实账号验证（TODO G-4） | 真实运行时可能拿到空证据，退化为 `unknown` | Track 2 只读端到端一次，按实际返回修正 `evidence-map.yml` |
 
 ## 7. 复评触发条件
 

@@ -87,6 +87,118 @@ families:
     default_risk_class: medium
     default_applicability: {status: applicable, condition: ""}
 
+  cloud-audit:
+    title: "安全审计"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-boundary-access-control:
+    title: "访问控制"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-central-control:
+    title: "集中管控"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-compute-access-control:
+    title: "访问控制"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-compute-intrusion-prevention:
+    title: "入侵防范"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-data-backup:
+    title: "数据备份恢复"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-data-integrity-confidentiality:
+    title: "数据完整性和保密性"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-environment-management:
+    title: "云计算环境管理"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-identity-authentication:
+    title: "身份鉴别"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-image-snapshot-protection:
+    title: "镜像和快照保护"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-infrastructure-location:
+    title: "基础设施位置"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-intrusion-prevention:
+    title: "入侵防范"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-network-architecture:
+    title: "网络架构"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-provider-selection:
+    title: "云服务商选择"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-residual-information:
+    title: "剩余信息保护"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
+  cloud-supply-chain:
+    title: "供应链管理"
+    default_domain: CLOUD
+    default_owner: shared
+    default_risk_class: medium
+    default_applicability: {status: conditional, condition: "仅当部署形态包含云计算平台或使用云服务时适用；非云部署判 na，reason_code=component_absent"}
+
   communication-cooperation:
     title: "沟通和合作"
     default_domain: ORG
