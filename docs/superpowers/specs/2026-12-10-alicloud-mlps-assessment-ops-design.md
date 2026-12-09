@@ -199,10 +199,12 @@ canonical_ref = "GB/T 22239-2019:8.1.7.2.b"     # 报告与 trace 唯一引用�
 
 ### 6.9 数据文件
 
-`references/data/clause-registry.yml`、`families.yml`、`patches/L3-general.yml`、`patches/L3-cloud.yml`、`rules/owner-rules.yml`、`rules/evidence-map.yml`、build 产物 `index.json`。全部可版本化；运行时只读 `index.json`。
+`references/data/clause-registry.yml`、`families.yml`、`patches/L3-general.yml`、`patches/L3-cloud.yml`、`rules/owner-rules.yml`、`rules/evidence-map.yml`、`compilation-decisions.yml`、build 产物 `index.json`。全部可版本化；运行时只读 `index.json`。
+
+`compilation-decisions.yml` 是知识编译的决策记录（复利资产）：记录"为什么编译、为什么**不**建 dense/向量检索腿、摊销假设（`Q` = 评估次数 × 条款数，`p_h` = 结构化查找命中率）、失效条件（语料变成多标准或出现实测查找漏检基线时重新评估）"。它不参与判定，**不**计入 `baseline_version`；只在报告附录 E 引用其 `decision_id`，让下一个标准版本不必重新论证。
 
 `evidence-map.yml` 每条映射必须产出 `evidence_spec: [{kind, probe, predicate, mapping_strength}]`，build 时 join 进 `baseline.json`；`predicate` 必须是能对证据 `claims` 复算的表达式。`verdict-rules.yml` 承载判定树实现参数（TTL、NA 告警阈值、高风险判例集合引用、结论阈值），`judged_by` 只允许引用其中已登记 rule id（如 `rule:CTR.audit-retention`）。
-registry 条目另含 `risk_class`（high/medium/low/none）与 `risk_basis`（附录 G 或高风险判定指引判例号）。`baseline_version = sha256(registry + families + patches + evidence-map + owner-rules + verdict-rules)` 前 12 位，写入 `baseline.json` 并出现在报告附录 E。
+registry 条目另含 `risk_class`（high/medium/low/none）与 `risk_basis`（附录 G 或高风险判定指引判例号）。每个条目还带 `extractor_version`（生成该条目的抽取器版本，如 `manual@2019-clause-v1`），为后续标准版本提供 lineage。`baseline_version = sha256(registry + families + patches + evidence-map + owner-rules + verdict-rules)` 前 12 位，写入 `baseline.json` 并出现在报告附录 E。
 
 ## 7. 证据与判定模型
 
@@ -238,6 +240,25 @@ registry 条目另含 `risk_class`（high/medium/low/none）与 `risk_basis`（�
 ```
 
 要点：`payload_ref` 必须存在且 sha256 一致；`params_ref` 单独落盘；`verdict_hint` **只是提示，不参与判定**；`claims` 是机器可复算的断言，纯自然语言结论不算证据。TTL 为设计参数（api_response 7d、config_rule 24h、document 180d、interview 90d、scan_report 7d、screenshot 7d）；过期证据只能降级为 interpretive。
+
+**文档类证据的逐字 span 溯源（知识编译 Step 3）**：`type ∈ {document, interview, screenshot}` 时必须额外带 `span_ref`，并允许其作为 `pass` 依据：
+
+```json
+{
+  "extractor_version": "ocr@v2",
+  "span_ref": {
+    "source_id": "DOC-0003",
+    "source_ref": "evidence/DOC-0003.src.txt",
+    "source_sha256": "1b2c...f0",
+    "char_start": 1042,
+    "char_end": 1187,
+    "excerpt": "审计记录留存不少于六个月……",
+    "excerpt_sha256": "7d1e...a9"
+  }
+}
+```
+
+规则：`char_start < char_end` 且 `char_end ≤ len(source)`；`sha256(source[char_start:char_end]) == excerpt_sha256`；`excerpt` 必须与切片逐字一致。**定位不到 span 的 claim 直接丢弃，不修补、不回填**——该证据不能支撑 `pass`（判定树第 5 条按"证据类型不在允许集合"处理，最高 `partial`）。`extractor_version` 记录产生该证据文本的抽取器版本，供 registry/evidence lineage 对齐（与 §6.9 条目字段同名同义）。云 API 证据不需要 `span_ref`：它们的等价物是 `payload_ref + payload_sha256 + claims`。
 
 ### 7.2 控制项结果（control result）
 
@@ -284,6 +305,7 @@ INV-10 SCORE_RECOMPUTABLE          重算 == score.json（1e-6）∧ 分母一�
 INV-11 OWNER_AND_REMEDIATION        partial/fail ⇒ gap、action、owner 齐全且符合责任矩阵
 INV-12 APPEND_ONLY_WITH_SUPERSEDE   修订必须指向同 control 更早记录
 INV-13 CONFIG_RULE_VERDICT_CAP      evidence.type=config_rule 且 mapping_strength=partial ⇒ verdict≤partial；升为 pass 必须有 semantic_equivalence_justified=true + approved_by
+INV-14 DOC_EVIDENCE_SPAN_RESOLVES  verdict=pass 且依据含 document/interview/screenshot ⇒ 该证据 span_ref 齐全 ∧ source 文件存在 ∧ char_start<char_end≤len(source) ∧ sha256(source[char_start:char_end])=excerpt_sha256 ∧ excerpt 逐字等于切片
 ```
 
 ### 7.4 判定树
@@ -300,6 +322,7 @@ INV-13 CONFIG_RULE_VERDICT_CAP      evidence.type=config_rule 且 mapping_streng
    config_rule 证据缺省 cap=partial（见 INV-13，B3 防线）。
 4. 证据互相矛盾                        -> unknown（人工裁决，gap="证据冲突"）
 5. 证据类型不在允许集合（仅截图/访谈）  -> 最高 partial，interpretive
+5b. 文档类证据缺 span_ref 或偏移不合法    -> 该证据不可作 pass 依据（降为 partial 或 unknown）
 6. 需语义判断（如最小权限）             -> interpretive，必须引用证据并写理由
 ```
 
@@ -529,7 +552,7 @@ alicloud-mlps-assessment-ops/
 │   ├── prompt-examples.md
 │   ├── rubric.md
 │   ├── prompt-templates.md
-│   └── data/                    # clause-registry.yml, families.yml, patches/, rules/{owner-rules,evidence-map,verdict-rules}.yml, index.json
+│   └── data/                    # clause-registry.yml, families.yml, patches/, rules/{owner-rules,evidence-map,verdict-rules}.yml, compilation-decisions.yml, index.json
 ├── assets/
 │   ├── eval_queries.json
 │   ├── example-config.yaml

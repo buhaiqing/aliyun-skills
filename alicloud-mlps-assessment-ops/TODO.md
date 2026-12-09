@@ -18,3 +18,13 @@ Product-local backlog for 等保 2.0 / MLPS (GB/T 22239-2019) pre-assessment.
 
 - [ ] Track 2 real-account read-only end-to-end run; record `[BLOCKED:no-credentials]` when credentials are unavailable — never claim verified.
 - [ ] Registry entries remain UNVERIFIED until checked against the official 2019-01-08 API reference and the GB/T 22239-2019 clause text.
+
+## Knowledge compilation (decided, now in the SPEC)
+
+Adopted: compiled read-only `index.json` (typed + versioned via `baseline_version = sha256(...)[:12]`), family+patch compile pipeline (`build_registry.py`), evidence-first serving with no dense/vector leg (queries are exact `control_id` lookups; a retrieval ranking would only compete with the harness), and evidence gate by construction (`INV-01/03/09`: no evidence ⇒ `unknown`, never `pass`).
+
+Written into the design (do not re-derive):
+
+- SPEC §7.1 / §7.3 INV-14 / §7.4 step 5b: document-class evidence carries `span_ref` (verbatim excerpt + offsets + `excerpt_sha256`); a claim that does not resolve to a live span is dropped and cannot support `pass`. Task 3 checks structure, Task 5 enforces content (INV-14).
+- SPEC §6.9: `extractor_version` on every registry entry; `compilation-decisions.yml` records the compile decision, the deliberate absence of a dense leg, `Q`/`p_h`, and the re-evaluation triggers. Task 9 creates/enforces both.
+- Re-evaluate only when the corpus becomes multi-standard or a measured lookup-miss baseline appears; the next cheap step would be a section-anchor index, not a vector DB.
