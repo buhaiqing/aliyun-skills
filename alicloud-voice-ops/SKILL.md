@@ -71,7 +71,7 @@ metadata:
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | Valid Alibaba Cloud credentials | `aliyun sts GetCallerIdentity` | Returns user identity | HALT — Configure ALIBABA_CLOUD_ACCESS_KEY_ID/SECRET |
-| Dyvmsapi plugin installed | `aliyun plugin list | grep dyvmsapi` | Plugin exists | HALT — Run `aliyun plugin install --names aliyun-cli-dyvmsapi` |
+| Dyvmsapi plugin installed | `aliyun plugin list \| grep dyvmsapi` | Plugin exists | HALT — Run `aliyun plugin install --names aliyun-cli-dyvmsapi` |
 | Target region is configured | `echo $ALIBABA_CLOUD_REGION_ID` | Non-empty value | HALT — Set ALIBABA_CLOUD_REGION_ID |
 
 ## Delegation Rules

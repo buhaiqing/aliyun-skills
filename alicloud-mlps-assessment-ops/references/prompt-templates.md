@@ -47,6 +47,12 @@ metadata:
   score_interval / confidence_band / conclusion / counts
 - report-templates.md：§1 章节、§2 摘要句模板、§3 D1–D5 逐字文本
 
+记忆预检（编排器注入，只读，只用于避免重复已失败写法，不得据此改动判定）：
+- 近期执行：{{recent_executions}}
+- 已知陷阱：{{known_traps}}
+- 策略提示：{{strategy_hints}}
+- 成功模式：{{success_patterns}}
+
 硬约束：
 1. gaps[] 只能挂在 verdict ∈ {partial, fail, unknown} 的条款上（AN-03）；
    给 pass 条款写 gap 会被拒。

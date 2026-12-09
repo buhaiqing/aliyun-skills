@@ -888,10 +888,13 @@ def validate_bundle(bundle_dir):
                 add("INV-16", control_id, "pass with weak-only evidence")
             # The registry spec strength is authoritative; a collector cannot
             # self-declare "full" to bypass a partial mapping (spec §7.4, R5).
-            spec_full = any(
-                isinstance(spec, dict)
-                and spec.get("mapping_strength") == "full"
+            config_specs = [
+                spec
                 for spec in (control or {}).get("evidence_spec") or []
+                if isinstance(spec, dict) and spec.get("kind") == "config_rule"
+            ]
+            spec_full = bool(config_specs) and all(
+                spec.get("mapping_strength") == "full" for spec in config_specs
             )
             for record in records:
                 if record.get("type") != "config_rule":

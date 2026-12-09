@@ -481,6 +481,25 @@ def test_public_redaction_hides_secrets_and_ids():
     assert "[REDACTED]" in redacted
 
 
+def test_mixed_config_specs_need_approval_for_pass(tmp_path):
+    """One partial config spec is enough to require justification, even if another is full."""
+    bundle = make_bundle(tmp_path)
+    baseline = json.loads((bundle / "baseline.json").read_text())
+    for control in baseline["controls"]:
+        specs = control.get("evidence_spec") or []
+        if specs:
+            specs.append(dict(specs[0], kind="config_rule", mapping_strength="partial"))
+    (bundle / "baseline.json").write_text(json.dumps(baseline, ensure_ascii=False))
+
+    def edit(row):
+        row["type"] = "config_rule"
+        row.pop("semantic_equivalence_justified", None)
+        row.pop("approved_by", None)
+
+    _rewrite_evidence(bundle, edit)
+    assert "INV-13" in {v["inv"] for v in validate_bundle(bundle)}
+
+
 def test_self_declared_full_cannot_bypass_partial_spec(tmp_path):
     """A collector-written `mapping_strength: full` must not lift a partial spec."""
     bundle = make_bundle(tmp_path)
