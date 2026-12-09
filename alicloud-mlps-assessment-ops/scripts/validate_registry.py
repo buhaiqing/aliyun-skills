@@ -107,6 +107,14 @@ def validate_index(index):
         if not isinstance(family, str) or not family:
             errors.append("%s: family must be a non-empty string" % label)
 
+        summary = control.get("summary")
+        if not isinstance(summary, str) or not summary.strip():
+            errors.append("%s: summary must be a non-empty string" % label)
+
+        risk_basis = control.get("risk_basis")
+        if not isinstance(risk_basis, str) or not risk_basis.strip():
+            errors.append("%s: risk_basis must be a non-empty string" % label)
+
         owner = control.get("owner")
         if not _is_choice(owner, OWNERS):
             errors.append(
@@ -140,8 +148,23 @@ def validate_index(index):
             if not isinstance(spec, dict):
                 errors.append("%s: must be an object" % where)
                 continue
-            if not spec.get("kind"):
-                errors.append("%s.kind: must be a non-empty evidence type" % where)
+            kind = spec.get("kind")
+            if not isinstance(kind, str) or not kind.strip():
+                errors.append(
+                    "%s.kind: must be a non-empty evidence type, got %r"
+                    % (where, kind)
+                )
+            probe = spec.get("probe")
+            if not isinstance(probe, str) or not probe.strip():
+                errors.append(
+                    "%s.probe: must be a non-empty string, got %r" % (where, probe)
+                )
+            predicate = spec.get("predicate")
+            if not isinstance(predicate, str) or not predicate.strip():
+                errors.append(
+                    "%s.predicate: must be a non-empty string, got %r"
+                    % (where, predicate)
+                )
             if not _is_choice(spec.get("mapping_strength"), MAPPING_STRENGTHS):
                 errors.append(
                     "%s.mapping_strength: must be one of %s, got %r"

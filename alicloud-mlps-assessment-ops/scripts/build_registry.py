@@ -38,6 +38,10 @@ REQUIRED_FILES = (
 FAMILY_DEFAULT_FIELDS = ("domain", "owner", "risk_class", "applicability")
 
 
+class RegistryBuildError(ValueError):
+    """Registry sources cannot be merged into an index (actionable one-liner)."""
+
+
 def canonical_json(obj):
     """Stable serialization used for hashing: sorted keys, no spaces."""
     return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
@@ -51,24 +55,34 @@ def _load_yaml(path):
 
 
 def _load_patches(patches_dir):
+    """Load patch documents as ``(filename, document)`` in lexical file order."""
     if not patches_dir.is_dir():
         return []
-    return [_load_yaml(path) for path in sorted(patches_dir.glob("*.yml"))]
+    return [
+        (path.name, _load_yaml(path))
+        for path in sorted(patches_dir.glob("*.yml"))
+    ]
 
 
-def _merge_controls(base_controls, patch_docs):
+def _merge_controls(base_controls, patches):
     """Apply patches in load order; later patches win per field."""
     merged = {}
-    for entry in base_controls:
-        control_id = entry.get("control_id")
+    for position, entry in enumerate(base_controls):
+        control_id = entry.get("control_id") if isinstance(entry, dict) else None
         if not control_id:
-            raise ValueError("clause registry entry missing control_id: %r" % entry)
+            raise RegistryBuildError(
+                "clause-registry.yml: controls[%d] is missing control_id" % position
+            )
         merged[control_id] = dict(entry)
-    for doc in patch_docs:
-        for entry in doc.get("controls") or []:
-            control_id = entry.get("control_id")
+    for filename, doc in patches:
+        if not isinstance(doc, dict):
+            raise RegistryBuildError("%s: patch document must be a mapping" % filename)
+        for position, entry in enumerate(doc.get("controls") or []):
+            control_id = entry.get("control_id") if isinstance(entry, dict) else None
             if not control_id:
-                raise ValueError("patch entry missing control_id: %r" % entry)
+                raise RegistryBuildError(
+                    "%s: controls[%d] is missing control_id" % (filename, position)
+                )
             target = merged.setdefault(control_id, {"control_id": control_id})
             target.update(entry)
     return merged
@@ -110,7 +124,13 @@ def _resolve_owner(control, owner_rules):
 
 
 def build_index(data_dir):
-    """Build ``{"baseline_version", "controls", "verdict_rules"}`` from data_dir."""
+    """Build the clause-registry index from ``data_dir``.
+
+    Returns ``{"baseline_version": <12 hex>, "controls": [<control>, ...],
+    "verdict_rules": {<rule id>: <rule>}}``. ``verdict_rules`` is an additive
+    field: it lets ``validate_registry.validate_index`` resolve ``judged_by``
+    targets from the index alone, because the runtime reads only ``index.json``.
+    """
     data_dir = Path(data_dir)
     documents = {name: _load_yaml(data_dir / name) for name in REQUIRED_FILES}
     patches = _load_patches(data_dir / "patches")
@@ -124,7 +144,8 @@ def build_index(data_dir):
     material = {
         "registry": registry,
         "families": documents["families.yml"],
-        "patches": patches,
+        # Patch documents only: filenames must not move the baseline version.
+        "patches": [doc for _, doc in patches],
         "evidence_map": documents["rules/evidence-map.yml"],
         "owner_rules": documents["rules/owner-rules.yml"],
         "verdict_rules": documents["rules/verdict-rules.yml"],
@@ -150,6 +171,7 @@ def build_index(data_dir):
     return {
         "baseline_version": baseline_version,
         "controls": controls,
+        # Additive contract: registered rule ids keep validate_index self-contained.
         "verdict_rules": verdict_rules,
     }
 
@@ -162,7 +184,11 @@ def main(argv=None):
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args(argv)
 
-    index = build_index(args.data_dir)
+    try:
+        index = build_index(args.data_dir)
+    except RegistryBuildError as exc:
+        print("build_registry: %s" % exc, file=sys.stderr)
+        return 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(
         json.dumps(index, ensure_ascii=False, indent=2, sort_keys=True) + "\n",

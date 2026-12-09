@@ -1,4 +1,4 @@
-import json, re, sys
+import json, re, shutil, subprocess, sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -47,3 +47,66 @@ def test_patch_overrides_base_field():
     )
     assert bnd["risk_class"] == "high"
     assert validate_index(index) == []
+
+
+def test_summary_and_risk_basis_required():
+    cid = "GB/T 22239-2019:8.1.3.2.a"
+    for field in ("summary", "risk_basis"):
+        index = build_index(REG_MIN)
+        index["controls"][0].pop(field)
+        errors = validate_index(index)
+        assert any(cid in e and field in e for e in errors), errors
+
+        index["controls"][0][field] = ""
+        errors = validate_index(index)
+        assert any(cid in e and field in e for e in errors), errors
+
+
+def test_evidence_spec_fields_must_be_typed():
+    cid = "GB/T 22239-2019:8.1.3.2.a"
+    index = build_index(REG_MIN)
+    spec = index["controls"][0]["evidence_spec"][0]
+
+    spec["probe"] = ""
+    spec["predicate"] = 123
+    errors = validate_index(index)
+    assert any(cid in e and ".probe" in e for e in errors), errors
+    assert any(cid in e and ".predicate" in e for e in errors), errors
+
+    del spec["predicate"]
+    errors = validate_index(index)
+    assert any(cid in e and ".predicate" in e for e in errors), errors
+
+    del spec["kind"]
+    errors = validate_index(index)
+    assert any(cid in e and ".kind" in e for e in errors), errors
+
+
+def test_build_index_carries_verdict_rules():
+    index = build_index(REG_MIN)
+    seeded = {"CTR.audit-retention", "BND.boundary-communication", "ORG.committee-charter"}
+    assert seeded <= set(index["verdict_rules"])
+
+
+def test_cli_reports_bad_patch_entry(tmp_path):
+    data = tmp_path / "data"
+    shutil.copytree(REG_MIN, data)
+    (data / "patches" / "L3-bad.yml").write_text(
+        "controls:\n  - risk_class: high\n", encoding="utf-8"
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(SKILL / "scripts" / "build_registry.py"),
+            "--data-dir",
+            str(data),
+            "--out",
+            str(tmp_path / "index.json"),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1
+    assert "L3-bad.yml" in result.stderr
+    assert "[0]" in result.stderr
+    assert "Traceback" not in result.stderr
