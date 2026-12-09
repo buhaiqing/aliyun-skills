@@ -1,4 +1,6 @@
 import json, re, shutil, subprocess, sys
+
+import pytest
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -8,7 +10,10 @@ REG_MIN = SKILL / "tests" / "fixtures" / "registry-min"
 from build_registry import build_index
 from validate_registry import validate_index
 import mlps_assess
-from mlps_assess import cap_verdict, judge_bundle, judge_control
+from mlps_assess import (
+    cap_verdict, conclusion, judge_bundle, judge_control, main,
+    render_report, score, validate_bundle, write_public_artifacts,
+)
 from mlps_fixtures import make_bundle
 
 def test_build_index_is_deterministic():
@@ -270,3 +275,156 @@ def test_judge_bundle_is_idempotent_and_covers_every_control(tmp_path):
     baseline = json.loads((bundle / "baseline.json").read_text(encoding="utf-8"))
     expected = sorted(c["control_id"] for c in baseline["controls"])
     assert [r["control_id"] for r in first] == expected
+
+
+# ---------------------------------------------------------------------------
+# Task 4: scoring and conclusion order
+# ---------------------------------------------------------------------------
+
+
+def _c(v, cov="evidenced", risk="low", domain="CTR"):
+    return {"verdict": v, "coverage": cov, "risk_class": risk, "domain": domain}
+
+
+def test_all_na_is_insufficient_scope():
+    s = score([_c("na")], {"controls": []}, {})
+    assert s["official_style_score"] is None
+    assert s["conclusion"] == "insufficient_scope"
+
+
+def test_high_risk_fail_vetoes_score():
+    controls = [_c("pass") for _ in range(9)] + [_c("fail", risk="high")]
+    s = score(controls, {"controls": []}, {})
+    assert s["official_style_score"] == 90.0
+    assert s["conclusion"] == "不符合"
+
+
+def test_unknown_not_in_numerator():
+    s = score([_c("pass"), _c("unknown", "unevidenced")], {"controls": []}, {})
+    assert s["official_style_score"] == 50.0
+    assert s["score_interval"] == [50.0, 100.0]
+
+
+def test_extension_requirements_are_in_official_denominator():
+    controls = [_c("pass", domain="CTR"), _c("unknown", "unevidenced", domain="CLOUD")]
+    s = score(controls, {"controls": []}, {})
+    assert s["official_style_score"] == 50.0
+    assert s["technical_scope_score"] == 50.0
+
+
+def test_management_unknown_only_dents_official_style():
+    controls = [_c("pass", domain="CTR"), _c("unknown", "unevidenced", domain="ORG")]
+    s = score(controls, {"controls": []}, {})
+    assert s["official_style_score"] == 50.0
+    assert s["technical_scope_score"] == 100.0
+
+
+def test_conclusion_boundaries():
+    assert conclusion(90.0, .9, [], 0, 10) == "基本符合"
+    assert conclusion(59.9, .9, [], 0, 10) == "不符合"
+    assert conclusion(95.0, .9, [], .10, 10) == "基本符合（暂定）"
+    assert conclusion(95.0, .9, [], .01, 10) == "符合"
+    assert conclusion(95.0, .9, ["C-高风险"], .01, 10) == "基本符合"
+
+
+# ---------------------------------------------------------------------------
+# Task 5: bundle invariants
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("mutate,expected_inv", [
+    ("pass_without_evidence", "INV-01"),
+    ("na_without_approved_by", "INV-02"),
+    ("natural_language_pass", "INV-09"),
+    ("edited_score", "INV-10"),
+    ("missing_supersedes", "INV-12"),
+    ("config_rule_pass_without_justification", "INV-13"),
+    ("doc_pass_with_broken_span", "INV-14"),
+    ("pass_without_required_sub_item", "INV-15"),
+])
+def test_adversarial_invariants(tmp_path, mutate, expected_inv):
+    bundle = make_bundle(tmp_path, mutate=mutate)
+    assert expected_inv in {v["inv"] for v in validate_bundle(bundle)}
+
+
+def test_payload_tamper_is_inv07(tmp_path):
+    bundle = make_bundle(tmp_path)
+    (bundle / "evidence" / "EV-0001.payload.json").write_text('{"tampered": true}')
+    assert "INV-07" in {v["inv"] for v in validate_bundle(bundle)}
+
+
+def test_secret_in_payload_is_inv08(tmp_path):
+    bundle = make_bundle(tmp_path, secret_in_payload="LTAI5tExampleExample")
+    assert "INV-08" in {v["inv"] for v in validate_bundle(bundle)}
+
+
+def test_stale_config_rule_is_inv05(tmp_path):
+    bundle = make_bundle(tmp_path, evidence_age_hours=25)
+    assert "INV-05" in {v["inv"] for v in validate_bundle(bundle)}
+
+
+def test_orphan_evidence_is_inv06(tmp_path):
+    bundle = make_bundle(tmp_path, orphan_control="GB/T 22239-2019:9.9.9.9.a")
+    assert "INV-06" in {v["inv"] for v in validate_bundle(bundle)}
+
+
+def test_physical_owner_mismatch_is_inv11(tmp_path):
+    bundle = make_bundle(tmp_path, mutate="physical_to_customer")
+    assert "INV-11" in {v["inv"] for v in validate_bundle(bundle)}
+
+
+def test_clean_bundle_has_no_violations(tmp_path):
+    assert validate_bundle(make_bundle(tmp_path)) == []
+
+
+# ---------------------------------------------------------------------------
+# Task 6: rendering and redaction
+# ---------------------------------------------------------------------------
+
+
+def test_report_has_mandatory_disclaimers(tmp_path):
+    report = render_report(make_bundle(tmp_path))
+    for phrase in ["不构成 GB/T 22239-2019 符合性测评结论",
+                   "规则\"合规\"仅指符合规则定义本身",
+                   "不构成法律意见"]:
+        assert phrase in report
+    assert report.strip().endswith("本报告为预评估/自评估，不是等保测评报告。")
+
+
+def test_report_never_claims_official(tmp_path):
+    report = render_report(make_bundle(tmp_path))
+    assert "通过测评" not in report
+    assert "达到 3 级要求" not in report
+
+
+def test_public_report_has_no_identifiers(tmp_path):
+    bundle = make_bundle(tmp_path)
+    write_public_artifacts(bundle)
+    public = (bundle / "report.public.md").read_text()
+    assert not re.search(r"LTAI[0-9A-Za-z]{12,}", public)
+    assert not re.search(r"\bi-[a-z0-9]{8,}\b", public)
+    assert not re.search(r"\b\d{16}\b", public)
+    assert "evidence/" not in public
+
+
+def test_summary_counts_come_from_matrix(tmp_path):
+    bundle = make_bundle(tmp_path)
+    report = render_report(bundle)
+    assert "适用条款" in report and "已覆盖" in report
+
+
+# ---------------------------------------------------------------------------
+# Task 7: offline bundle recompute CLI
+# ---------------------------------------------------------------------------
+
+
+def test_bundle_from_bundle_recomputes_without_credentials(tmp_path, monkeypatch):
+    bundle = make_bundle(tmp_path)
+    monkeypatch.delenv("ALIBABA_CLOUD_ACCESS_KEY_ID", raising=False)
+    monkeypatch.delenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET", raising=False)
+    assert main(["bundle", "--from-bundle", str(bundle)]) == 0
+
+
+def test_bundle_exits_1_on_edited_score(tmp_path):
+    bundle = make_bundle(tmp_path, mutate="edited_score")
+    assert main(["bundle", "--from-bundle", str(bundle)]) == 1
