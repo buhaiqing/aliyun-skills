@@ -161,6 +161,27 @@ def _invalid_sub_item(evidence_list):
     return None
 
 
+def _required_sub_items(control):
+    """Declared required sub-item keys (registry contract); ``[]`` if absent."""
+    raw = control.get("required_sub_items")
+    if not isinstance(raw, list):
+        return []
+    return [str(item) for item in raw if isinstance(item, str) and item.strip()]
+
+
+def _missing_required_sub_items(control, evidence_list):
+    """Required sub-items for which no evidence reported a value, sorted."""
+    required = _required_sub_items(control)
+    if not required:
+        return []
+    reported = set()
+    for record in evidence_list:
+        sub_items = record.get("sub_items")
+        if isinstance(sub_items, dict):
+            reported.update(str(key) for key in sub_items)
+    return [item for item in required if item not in reported]
+
+
 def _literal(text):
     text = text.strip()
     if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
@@ -385,6 +406,14 @@ def judge_control(control, evidence, rules, now_utc=None):
     invalid = _invalid_sub_item(evidence_list)
     if invalid is not None:
         result["gap"] = "分项 %s 取值类型非法（%s），需布尔值证据后复判" % invalid
+        result["remediation"] = _remediation(control, "unknown")
+        return result
+
+    # 4c. The clause's declared sub-items are the denominator: a required
+    # sub-item nobody reported is unknown, never silently dropped from a pass.
+    missing = _missing_required_sub_items(control, evidence_list)
+    if missing:
+        result["gap"] = "缺少分项 %s 的证据，无法判定" % "、".join(missing)
         result["remediation"] = _remediation(control, "unknown")
         return result
 

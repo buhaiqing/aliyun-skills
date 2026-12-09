@@ -204,7 +204,7 @@ canonical_ref = "GB/T 22239-2019:8.1.7.2.b"     # 报告与 trace 唯一引用�
 `compilation-decisions.yml` 是知识编译的决策记录（复利资产）：记录"为什么编译、为什么**不**建 dense/向量检索腿、摊销假设（`Q` = 评估次数 × 条款数，`p_h` = 结构化查找命中率）、失效条件（语料变成多标准或出现实测查找漏检基线时重新评估）"。它不参与判定，**不**计入 `baseline_version`；只在报告附录 E 引用其 `decision_id`，让下一个标准版本不必重新论证。
 
 `evidence-map.yml` 每条映射必须产出 `evidence_spec: [{kind, probe, predicate, mapping_strength}]`，build 时 join 进 `baseline.json`；`predicate` 必须是能对证据 `claims` 复算的表达式。`verdict-rules.yml` 承载判定树实现参数（TTL、NA 告警阈值、高风险判例集合引用、结论阈值），`judged_by` 只允许引用其中已登记 rule id（如 `rule:CTR.audit-retention`）。
-registry 条目另含 `risk_class`（high/medium/low/none）与 `risk_basis`（附录 G 或高风险判定指引判例号）。每个条目还带 `extractor_version`（生成该条目的抽取器版本，如 `manual@2019-clause-v1`），为后续标准版本提供 lineage。`baseline_version = sha256(registry + families + patches + evidence-map + owner-rules + verdict-rules)` 前 12 位，写入 `baseline.json` 并出现在报告附录 E。
+registry 条目另含 `risk_class`（high/medium/low/none）与 `risk_basis`（附录 G 或高风险判定指引判例号）。每个条目还带 `extractor_version`（生成该条目的抽取器版本，如 `manual@2019-clause-v1`），为后续标准版本提供 lineage。**使用 `sub_items.all_satisfied` 谓词的条目必须声明 `required_sub_items: ["a","b",…]`**——这是条款分项的**分母**，由 GB/T 原文逐项抄录，不允许从证据反推。缺声明时 `validate_registry.py` 直接报错，运行期若某必需分项没有任何证据报告，判定为 `unknown`（绝不因为"证据只报了两项"就判 `pass`）。`baseline_version = sha256(registry + families + patches + evidence-map + owner-rules + verdict-rules)` 前 12 位，写入 `baseline.json` 并出现在报告附录 E。
 
 ## 7. 证据与判定模型
 
@@ -306,6 +306,7 @@ INV-11 OWNER_AND_REMEDIATION        partial/fail ⇒ gap、action、owner 齐全
 INV-12 APPEND_ONLY_WITH_SUPERSEDE   修订必须指向同 control 更早记录
 INV-13 CONFIG_RULE_VERDICT_CAP      evidence.type=config_rule 且 mapping_strength=partial ⇒ verdict≤partial；升为 pass 必须有 semantic_equivalence_justified=true + approved_by
 INV-14 DOC_EVIDENCE_SPAN_RESOLVES  verdict=pass 且依据含 document/interview/screenshot ⇒ 该证据 span_ref 齐全 ∧ source 文件存在 ∧ char_start<char_end≤len(source) ∧ sha256(source[char_start:char_end])=excerpt_sha256 ∧ excerpt 逐字等于切片
+INV-15 SUB_ITEM_DENOMINATOR        control 声明 required_sub_items ⇒ verdict∈{pass,partial,fail} 时 sub_items 覆盖全部必需分项；缺任一项只允许 unknown/na
 ```
 
 ### 7.4 判定树
@@ -323,6 +324,7 @@ INV-14 DOC_EVIDENCE_SPAN_RESOLVES  verdict=pass 且依据含 document/interview/
 4. 证据互相矛盾                        -> unknown（人工裁决，gap="证据冲突"）
 5. 证据类型不在允许集合（仅截图/访谈）  -> 最高 partial，interpretive
 5b. 文档类证据缺 span_ref 或偏移不合法    -> 该证据不可作 pass 依据（降为 partial 或 unknown）
+5c. 必需分项中有任何一项无证据报告       -> unknown（分项集合 = registry 的 required_sub_items，不随证据增减）
 6. 需语义判断（如最小权限）             -> interpretive，必须引用证据并写理由
 ```
 

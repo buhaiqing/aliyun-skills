@@ -204,6 +204,62 @@ def test_judge_bundle_threads_explicit_clock(tmp_path):
     assert all(item["judged_at"] == "2020-01-01T00:00:00Z" for item in results)
 
 
+def test_missing_required_sub_item_is_unknown_not_pass():
+    control = {
+        "control_id": "GB/T 22239-2019:8.1.4.3.b",
+        "required_sub_items": ["a", "b", "c"],
+        "evidence_spec": [
+            {"kind": "api_response", "predicate": "sub_items.all_satisfied",
+             "mapping_strength": "full"}
+        ],
+    }
+    ev = {"EV-1": {"evidence_id": "EV-1", "type": "api_response",
+                   "claims": [{"path": "$.a", "op": "eq", "value": True}],
+                   "sub_items": {"a": True, "b": True}}}
+    result = judge_control(control, ev, {})
+    assert result["verdict"] == "unknown"
+    assert "c" in result["gap"]
+
+
+def test_all_required_sub_items_present_can_pass():
+    control = {
+        "control_id": "GB/T 22239-2019:8.1.4.3.b",
+        "required_sub_items": ["a", "b"],
+        "evidence_spec": [
+            {"kind": "api_response", "predicate": "sub_items.all_satisfied",
+             "mapping_strength": "full", "judged_by": "rule:CTR.audit-retention"}
+        ],
+    }
+    ev = {"EV-1": {"evidence_id": "EV-1", "type": "api_response",
+                   "sub_items": {"a": True, "b": True}}}
+    assert judge_control(control, ev, {})["verdict"] == "pass"
+
+
+def test_sub_item_predicate_requires_declared_required_items():
+    index = {
+        "baseline_version": "0" * 12,
+        "verdict_rules": {"CTR.audit-retention": {"family": "audit-retention"}},
+        "controls": [{
+            "control_id": "GB/T 22239-2019:8.1.4.3.b",
+            "level": 3,
+            "domain": "CTR",
+            "family": "audit-retention",
+            "summary": "审计记录保护",
+            "owner": "customer",
+            "risk_class": "high",
+            "risk_basis": "附录 G",
+            "applicability": {"status": "applicable"},
+            "evidence_spec": [{"kind": "api_response",
+                               "probe": "SLS",
+                               "predicate": "sub_items.all_satisfied",
+                               "mapping_strength": "full",
+                               "judged_by": "rule:CTR.audit-retention"}],
+        }],
+    }
+    errors = validate_index(index)
+    assert any("required_sub_items" in e for e in errors)
+
+
 def test_judge_bundle_is_idempotent_and_covers_every_control(tmp_path):
     """Re-judging the same bundle yields identical bytes and the exact control set."""
     bundle = make_bundle(tmp_path)

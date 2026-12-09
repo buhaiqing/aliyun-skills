@@ -31,6 +31,8 @@ APPLICABILITY_STATUSES = ("applicable", "conditional")
 
 RULE_PREFIX = "rule:"
 
+SUB_ITEM_PREDICATES = ("sub_items.all_satisfied", "sub_items_all_satisfied")
+
 
 def _is_choice(value, choices):
     return isinstance(value, str) and value in choices
@@ -142,6 +144,36 @@ def validate_index(index):
         if not isinstance(evidence_spec, list) or not evidence_spec:
             errors.append("%s: evidence_spec must be a non-empty list" % label)
             continue
+
+        required_items = control.get("required_sub_items")
+        uses_sub_items = any(
+            isinstance(spec, dict)
+            and spec.get("predicate") in SUB_ITEM_PREDICATES
+            for spec in evidence_spec
+        )
+        if required_items is None:
+            if uses_sub_items:
+                errors.append(
+                    "%s: required_sub_items is mandatory when a predicate uses "
+                    "sub_items.all_satisfied" % label
+                )
+        elif not isinstance(required_items, list) or not required_items:
+            errors.append("%s: required_sub_items must be a non-empty list" % label)
+        else:
+            seen_items = set()
+            for position, item in enumerate(required_items):
+                if not isinstance(item, str) or not item.strip():
+                    errors.append(
+                        "%s: required_sub_items[%d] must be a non-empty string, got %r"
+                        % (label, position, item)
+                    )
+                    continue
+                if item in seen_items:
+                    errors.append(
+                        "%s: required_sub_items[%d] duplicates %r"
+                        % (label, position, item)
+                    )
+                seen_items.add(item)
 
         for position, spec in enumerate(evidence_spec):
             where = "%s: evidence_spec[%d]" % (label, position)

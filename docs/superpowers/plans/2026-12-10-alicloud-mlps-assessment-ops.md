@@ -285,6 +285,7 @@ git commit -m "feat(mlps): add clause registry contract and validators"
 - Produces: `VERDICT_RANK = {"unknown": 0, "fail": 1, "partial": 2, "pass": 3}`, `MACHINE_EVIDENCE_TYPES = frozenset({"api_response", "config_rule", "scan_report"})`, `TTL_HOURS` (`api_response` 168, `config_rule` 24, `document` 4320, `interview` 2160, `scan_report` 168, `screenshot` 168, `log_sample` 168).
 - Produces: `cap_verdict(raw: str, mapping_strength: str, evidence_types: set[str], semantic_justified: bool = False) -> str`.
 - Produces: `judge_control(control: dict, evidence: dict[str, dict], rules: dict, now_utc: str | None = None) -> dict` (fields `control_id, level, applicability, owner, coverage, verdict, evidence_ids, gap, remediation, confidence, sub_items, judged_by, judged_at`). `now_utc=None` uses the module constant `NOW_UTC`.
+- Produces: sub-item denominator gate (spec §6.9/§7.4 step 5c): when a control declares `required_sub_items` and any required key is absent from all matched evidence `sub_items`, the verdict is `unknown` with a gap naming the missing keys — the declared clause items are the denominator, never the reported ones.
 - Produces: document-class span gate (spec §7.1/§7.4 step 5b): when the `pass` basis includes `document|interview|screenshot` evidence whose `span_ref` is missing or structurally invalid (`source_id/source_ref/source_sha256` empty, `char_start >= char_end`, non-int offsets), that evidence cannot support `pass` — cap the verdict at `partial` with a gap naming the evidence. The judge checks structure only; content hashing is INV-14 in Task 5.
 - Produces: `judge_bundle(bundle_dir: Path, now_utc: str | None = None) -> list[dict]`; CLI `mlps_assess.py judge --bundle <dir>` writes `controls.jsonl`.
 - Produces: fixture helper `make_bundle(tmp_path, controls=None, evidence=None, score=None, mutate=None, evidence_age_hours=None, orphan_control=None, secret_in_payload=None) -> Path` (writes a valid bundle; `mutate` applies the named adversarial mutation; account id `1234567890123456`, instance id `i-bp1example123`).
@@ -433,7 +434,7 @@ git commit -m "feat(mlps): dual-scope scoring with conservative conclusions"
 
 ---
 
-### Task 5: Bundle validation (INV-01 … INV-14)
+### Task 5: Bundle validation (INV-01 … INV-15)
 
 **Files:**
 - Create: `alicloud-mlps-assessment-ops/scripts/validate-assessment-bundle.py`
@@ -461,6 +462,7 @@ from mlps_fixtures import make_bundle
     ("missing_supersedes", "INV-12"),
     ("config_rule_pass_without_justification", "INV-13"),
     ("doc_pass_with_broken_span", "INV-14"),
+    ("pass_without_required_sub_item", "INV-15"),
 ])
 def test_adversarial_invariants(tmp_path, mutate, expected_inv):
     bundle = make_bundle(tmp_path, mutate=mutate)
@@ -510,6 +512,7 @@ Implement each exactly as spec §7.3:
 - INV-12: a superseding record's `supersedes` points to an earlier line with the same control id.
 - INV-13: config_rule evidence with `mapping_strength=partial` ⇒ verdict rank ≤ partial; pass requires `semantic_equivalence_justified: true` and `approved_by`.
 - INV-14: a `pass` whose basis includes `document|interview|screenshot` evidence ⇒ that evidence has a complete `span_ref` (`source_id`, `source_ref`, `source_sha256`, `char_start`, `char_end`, `excerpt`, `excerpt_sha256`), the source file resolves inside the bundle, `char_start < char_end <= len(source)`, `sha256(source[char_start:char_end]) == excerpt_sha256`, and `excerpt` equals the slice verbatim. Mirror the `sha256`/path-containment helpers INV-07 already uses; do not re-declare them.
+- INV-15: a control that declares `required_sub_items` may only carry `pass|partial|fail` when the result's `sub_items` cover every required key; otherwise only `unknown|na`. Recomputed from the baseline control, not from the result's own list (otherwise the check is tautological).
 
 - [ ] **Step 4: Run tests**
 
@@ -724,7 +727,7 @@ git commit -m "test(mlps): add golden bundles G1-G7"
 **Interfaces:**
 - Consumes: the Task 2 schema.
 - Produces: the production `index.json` used by every L2/L3 run.
-- Produces: `extractor_version` on every control (spec §6.9), and `compilation-decisions.yml` (spec §6.9: `decision_id`, decision, rationale, amortization assumption `Q`/`p_h`, re-evaluation triggers). `validate_index` must require a non-empty `extractor_version`; `compilation-decisions.yml` stays out of `baseline_version`.
+- Produces: `extractor_version` on every control (spec §6.9), `required_sub_items` on every control whose `evidence_spec` uses a `sub_items.*` predicate (spec §6.9: the clause's sub-item denominator, transcribed from GB/T, never derived from evidence), and `compilation-decisions.yml` (spec §6.9: `decision_id`, decision, rationale, amortization assumption `Q`/`p_h`, re-evaluation triggers). `validate_index` must require non-empty `extractor_version` and, for `sub_items` predicates, a non-empty duplicate-free `required_sub_items`; `compilation-decisions.yml` stays out of `baseline_version`.
 
 - [ ] **Step 1: Write the failing registry tests**
 
@@ -927,7 +930,7 @@ git commit -m "feat(mlps): complete skill docs, assets, and matrix entry"
 
 ## Self-Review Notes
 
-- Spec coverage: every §10.1 file is created by a task; every §7.3 invariant (INV-01…INV-14) has a Task 5 test; every §7.5 output has a Task 4 test; §9.4 disclaimers are Task 6; §10.6 gates are Task 12.
+- Spec coverage: every §10.1 file is created by a task; every §7.3 invariant (INV-01…INV-15) has a Task 5 test; every §7.5 output has a Task 4 test; §9.4 disclaimers are Task 6; §10.6 gates are Task 12.
 - Knowledge compilation (spec §6.9/§7.1): `compilation-decisions.yml` is created by Task 9; `extractor_version` is enforced by Task 9's registry test; document-class `span_ref` is enforced structurally by Task 3 and by content in Task 5 (INV-14); `evidence-mapping.md` (Task 10) documents it, `troubleshooting.md` (Task 11) carries the INV-14 failure code.
 - Type consistency: `cap_verdict(raw, mapping_strength, evidence_types, semantic_justified)` is used unchanged by judge and INV-13; `validate_bundle` returns `{"inv","target","detail"}` everywhere; `judge_control`/`judge_bundle` take `now_utc=None`.
 - Review Focus lines 1–5 map to Task 3/5 (TTL), Task 3 (null sub-item), Task 4 (all-NA), Task 5 (EV_MISMATCH), Task 6 (public redaction).
