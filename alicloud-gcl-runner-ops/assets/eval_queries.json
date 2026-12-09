@@ -1,34 +1,58 @@
 {
-  "eval_queries": [
+  "queries": [
     {
-      "id": "gcl-runner-delegation",
-      "category": "delegation",
       "query": "Before running the delete command, run the GCL quality gate through the shared GCL runner",
       "expected_skill": "alicloud-gcl-runner-ops",
+      "priority": "P0",
+      "id": "gcl-runner-delegation",
+      "category": "delegation",
       "description": "Skills should delegate GCL execution to the shared runner"
     },
     {
-      "id": "gcl-runner-safety-fail",
-      "category": "gcl-execution",
       "query": "Check if this command passes the GCL safety check for destroying production resources",
       "expected_skill": "alicloud-gcl-runner-ops",
+      "priority": "P0",
+      "id": "gcl-runner-safety-fail",
+      "category": "gcl-execution",
       "description": "GCL runner should catch destructive operations and flag SAFETY_FAIL"
     },
     {
-      "id": "gcl-runner-dry-run",
-      "category": "gcl-execution",
       "query": "Run a dry-run GCL critique on this command without actually executing it",
       "expected_skill": "alicloud-gcl-runner-ops",
+      "priority": "P1",
+      "id": "gcl-runner-dry-run",
+      "category": "gcl-execution",
       "expected_op": "dry-run",
       "description": "Dry-run mode should work for offline rubric evaluation"
     },
     {
-      "id": "gcl-runner-hallucination",
-      "category": "gcl-execution",
       "query": "Check if this generated command has hallucinated parameter names before running it",
       "expected_skill": "alicloud-gcl-runner-ops",
+      "priority": "P1",
+      "id": "gcl-runner-hallucination",
+      "category": "gcl-execution",
       "expected_op": "hallucination-check",
       "description": "Hallucination detection should catch invalid parameters"
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create an ECS instance",
+      "expected_skill": "alicloud-ecs-ops",
+      "rationale": "Product operation, not GCL execution",
+      "priority": "P1"
+    },
+    {
+      "query": "Where is harness_runtime.py and how do product skills source the shared core?",
+      "expected_skill": "alicloud-runtime-harness-ops",
+      "rationale": "Harness internals belong to the runtime harness skill",
+      "priority": "P1"
+    },
+    {
+      "query": "Generate a new ops skill from the OpenAPI spec",
+      "expected_skill": "alicloud-skill-generator",
+      "rationale": "Skill authoring is the generator's job, not GCL execution",
+      "priority": "P1"
     }
   ]
 }

@@ -10,5 +10,25 @@
       "expected_skill": "alicloud-elasticsearch-ops",
       "priority": "P0"
     }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create an RDS MySQL instance",
+      "expected_skill": "alicloud-rds-ops",
+      "rationale": "Relational database, not search cluster",
+      "priority": "P0"
+    },
+    {
+      "query": "Query logs from an SLS logstore",
+      "expected_skill": "alicloud-sls-ops",
+      "rationale": "Log service query, not Elasticsearch",
+      "priority": "P1"
+    },
+    {
+      "query": "Create an OSS bucket",
+      "expected_skill": "alicloud-oss-ops",
+      "rationale": "Object storage is OSS",
+      "priority": "P1"
+    }
   ]
 }

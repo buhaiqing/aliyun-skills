@@ -1,7 +1,10 @@
 {
   "skill": "alicloud-clickhouse-ops",
   "cli_applicability": "dual-path",
-  "editions": ["enterprise", "classic"],
+  "editions": [
+    "enterprise",
+    "classic"
+  ],
   "version": "1.0.0",
   "queries": [
     {
@@ -183,6 +186,26 @@
       "expected_skill": "alicloud-clickhouse-ops",
       "priority": "P1",
       "edition": "enterprise"
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create an RDS MySQL instance",
+      "expected_skill": "alicloud-rds-ops",
+      "rationale": "Relational database provisioning is RDS, not ClickHouse analytics",
+      "priority": "P0"
+    },
+    {
+      "query": "Run a slow query analysis on my PolarDB",
+      "expected_skill": "alicloud-das-ops",
+      "rationale": "Database diagnostics is DAS",
+      "priority": "P1"
+    },
+    {
+      "query": "Query logs from an SLS logstore",
+      "expected_skill": "alicloud-sls-ops",
+      "rationale": "Log retrieval is SLS; ClickHouse is the analytical engine, not the log service",
+      "priority": "P1"
     }
   ]
 }

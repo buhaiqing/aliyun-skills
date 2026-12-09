@@ -1,0 +1,17 @@
+{
+  "queries": [
+    {"query": "按标签对客户做一次全链路健康检查", "expected_skill": "alicloud-aiops-cruise", "priority": "P0"},
+    {"query": "排查从 EIP 到 RDS 整条链路的故障根因", "expected_skill": "alicloud-aiops-cruise", "priority": "P0"},
+    {"query": "做大促前 3 倍流量的容量预检", "expected_skill": "alicloud-aiops-cruise", "priority": "P1"},
+    {"query": "对业务系统做安全合规巡检（安全组 + ActionTrail）", "expected_skill": "alicloud-aiops-cruise", "priority": "P1"},
+    {"query": "给我这个业务系统的阿里云资源拓扑和健康全景", "expected_skill": "alicloud-aiops-cruise", "priority": "P1"},
+    {"query": "跑一次 30 天趋势预测看容量够不够", "expected_skill": "alicloud-aiops-cruise", "priority": "P1"}
+  ],
+  "negative_queries": [
+    {"query": "查一下这台 ECS 的 CPU 使用率", "expected_skill": "alicloud-ecs-ops", "rationale": "Single-resource query, not a cross-layer cruise", "priority": "P1"},
+    {"query": "查看 SLB 的监控指标", "expected_skill": "alicloud-cms-ops", "rationale": "Metrics-only request, no link-reasoning needed", "priority": "P1"},
+    {"query": "扫描网络资源生成拓扑图", "expected_skill": "alicloud-topo-discovery", "rationale": "Pure topology discovery without health diagnosis", "priority": "P1"},
+    {"query": "帮我创建一个 ECS 实例", "expected_skill": "alicloud-ecs-ops", "rationale": "Write operation; cruise is read-only", "priority": "P0"},
+    {"query": "查看本月账单", "expected_skill": "alicloud-billing-ops", "rationale": "Billing intent", "priority": "P1"}
+  ]
+}

@@ -10,5 +10,25 @@
       "expected_skill": "alicloud-cms-ops",
       "priority": "P0"
     }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create an ECS instance",
+      "expected_skill": "alicloud-ecs-ops",
+      "rationale": "Resource provisioning, not monitoring",
+      "priority": "P0"
+    },
+    {
+      "query": "Who deleted my ECS instance?",
+      "expected_skill": "alicloud-actiontrail-ops",
+      "rationale": "Audit event lookup is ActionTrail",
+      "priority": "P1"
+    },
+    {
+      "query": "Configure an SLS log alert",
+      "expected_skill": "alicloud-sls-ops",
+      "rationale": "SLS log alerts belong to the SLS skill",
+      "priority": "P1"
+    }
   ]
 }

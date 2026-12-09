@@ -1,22 +1,33 @@
-[
-  {
-    "query": "How do I share Langfuse session across CMS and ECS skills?",
-    "should_trigger": true,
-    "expected_skill": "alicloud-runtime-harness-ops"
-  },
-  {
-    "query": "Where is harness_runtime.py and how do product skills source the shared core?",
-    "should_trigger": true,
-    "expected_skill": "alicloud-runtime-harness-ops"
-  },
-  {
-    "query": "Where is skillopt_runtime.py and how do product skills source the shared core?",
-    "should_trigger": true,
-    "expected_skill": "alicloud-skillopt-ops"
-  },
-  {
-    "query": "Create an ECS instance in cn-hangzhou",
-    "should_trigger": false,
-    "expected_skill": "alicloud-ecs-ops"
-  }
-]
+{
+  "queries": [
+    {
+      "query": "How do I share Langfuse session across CMS and ECS skills?",
+      "expected_skill": "alicloud-runtime-harness-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "Where is harness_runtime.py and how do product skills source the shared core?",
+      "expected_skill": "alicloud-runtime-harness-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "Where is skillopt_runtime.py and how do product skills source the shared core?",
+      "expected_skill": "alicloud-skillopt-ops",
+      "priority": "P0"
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create an ECS instance in cn-hangzhou",
+      "expected_skill": "alicloud-ecs-ops",
+      "rationale": "ECS product operation, not framework runtime work",
+      "priority": "P1"
+    },
+    {
+      "query": "Before running the delete command, run the GCL quality gate",
+      "expected_skill": "alicloud-gcl-runner-ops",
+      "rationale": "GCL execution is owned by alicloud-gcl-runner-ops",
+      "priority": "P1"
+    }
+  ]
+}

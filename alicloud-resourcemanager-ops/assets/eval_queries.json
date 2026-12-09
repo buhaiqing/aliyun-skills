@@ -15,5 +15,25 @@
       "expected_skill": "alicloud-resourcemanager-ops",
       "priority": "P1"
     }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create a RAM user",
+      "expected_skill": "alicloud-ram-ops",
+      "rationale": "Identity creation is RAM; Resource Manager only organises accounts/resources",
+      "priority": "P0"
+    },
+    {
+      "query": "Check my Alibaba Cloud bill",
+      "expected_skill": "alicloud-billing-ops",
+      "rationale": "Billing-only intent",
+      "priority": "P1"
+    },
+    {
+      "query": "Create a VPC",
+      "expected_skill": "alicloud-vpc-ops",
+      "rationale": "Network provisioning, not account/resource structure",
+      "priority": "P1"
+    }
   ]
 }

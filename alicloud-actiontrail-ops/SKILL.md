@@ -247,7 +247,7 @@ operations CLI does not expose.
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | SDK / deps | Import client; version matches `metadata.api_profile` | No import error | Document install pin |
-| CLI / deps | `aliyun version` | Exit code 0 | Document CLI install |
+| CLI / deps | `aliyun version` | >= 3.3.23 | Install/upgrade CLI (§14.0) or fall back to JIT Go SDK |
 | Credentials | Construct credential from env | Non-empty keys | HALT; user configures env |
 | Region | `aliyun actiontrail DescribeRegions` | Region supported | Suggest valid region |
 | Trail name | Validate name: 6-36 chars, lowercase start, alphanumeric/hyphen/underscore | Valid name | Ask user for valid name |
@@ -1118,6 +1118,7 @@ Destructive trail operations SHOULD run through GCL before returning results.
 - [GCL Prompt Templates](references/prompt-templates.md) — Generator / Critic prompts
 - [Knowledge Base](references/knowledge-base.md) — Fault patterns (5 AT patterns + 2 cross-product scenarios)
 - [Integration](references/integration.md) — JIT Go SDK integration
+- [Advanced Query SDK Runbook](references/advanced-query-sdk.md) — Executable Go client for Advanced Query templates/history, lifecycle events, data event services, governance metrics
 - [Monitoring](references/monitoring.md) — Monitoring and observability
 - [Prompts](references/prompt-examples.md) — AIOps prompt templates
 

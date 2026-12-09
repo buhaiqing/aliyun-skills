@@ -20,5 +20,25 @@
       "expected_skill": "alicloud-nat-ops",
       "priority": "P1"
     }
+  ],
+  "negative_queries": [
+    {
+      "query": "Allocate an EIP and bind it to an ECS instance",
+      "expected_skill": "alicloud-eip-ops",
+      "rationale": "EIP allocation is the EIP skill's job",
+      "priority": "P1"
+    },
+    {
+      "query": "Configure a VPC route table",
+      "expected_skill": "alicloud-vpc-ops",
+      "rationale": "Route table management belongs to VPC",
+      "priority": "P0"
+    },
+    {
+      "query": "Configure an SLB listener",
+      "expected_skill": "alicloud-slb-ops",
+      "rationale": "Load balancer listener, not NAT",
+      "priority": "P1"
+    }
   ]
 }

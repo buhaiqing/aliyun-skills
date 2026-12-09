@@ -5,7 +5,7 @@
 ### SDK Package
 
 ```bash
-go get github.com/alibabacloud-go/actiontrail-20200706/v4/client
+go get github.com/alibabacloud-go/actiontrail-20200706/v3/client
 go get github.com/alibabacloud-go/darabonba-openapi/v2/client
 go get github.com/alibabacloud-go/tea
 ```
@@ -22,7 +22,7 @@ import (
 
     openapi "github.com/alibabacloud-go/darabonba-openapi/v2/client"
     "github.com/alibabacloud-go/tea/tea"
-    actiontrail "github.com/alibabacloud-go/actiontrail-20200706/v4/client"
+	actiontrail "github.com/alibabacloud-go/actiontrail-20200706/v3/client"
 )
 
 func main() {
@@ -118,7 +118,7 @@ mkdir -p /tmp/actiontrail-sdk && cd /tmp/actiontrail-sdk
 go mod init actiontrail-sdk
 
 # Step 3: Install SDK
-go get github.com/alibabacloud-go/actiontrail-20200706/v4/client
+go get github.com/alibabacloud-go/actiontrail-20200706/v3/client
 go get github.com/alibabacloud-go/darabonba-openapi/v2/client
 go get github.com/alibabacloud-go/tea
 
@@ -137,6 +137,6 @@ GOPROXY_MIRRORS=(
 )
 
 for proxy in "${GOPROXY_MIRRORS[@]}"; do
-    GOPROXY="$proxy" go get github.com/alibabacloud-go/actiontrail-20200706/v4/client && break
+    GOPROXY="$proxy" go get github.com/alibabacloud-go/actiontrail-20200706/v3/client && break
 done
 ```

@@ -1,0 +1,17 @@
+{
+  "queries": [
+    {"query": "帮我做一次 FinOps 分析，看看哪些资源在浪费钱", "expected_skill": "alicloud-aiops-ml", "priority": "P0"},
+    {"query": "检测一下云资源的成本异常", "expected_skill": "alicloud-aiops-ml", "priority": "P0"},
+    {"query": "按 CPU/内存/成本把资源聚类分组", "expected_skill": "alicloud-aiops-ml", "priority": "P1"},
+    {"query": "预测下个月的成本", "expected_skill": "alicloud-aiops-ml", "priority": "P1"},
+    {"query": "生成一份 FinOps 巡检分析报告", "expected_skill": "alicloud-aiops-ml", "priority": "P1"},
+    {"query": "把资源清单按标签补全 product/env/owner", "expected_skill": "alicloud-aiops-ml", "priority": "P1"}
+  ],
+  "negative_queries": [
+    {"query": "创建一台 ECS 实例", "expected_skill": "alicloud-ecs-ops", "rationale": "Single-product CRUD, not analytics", "priority": "P0"},
+    {"query": "查一下本月账单明细", "expected_skill": "alicloud-billing-ops", "rationale": "Billing-only query", "priority": "P1"},
+    {"query": "给 RAM 用户授权", "expected_skill": "alicloud-ram-ops", "rationale": "Permission management", "priority": "P1"},
+    {"query": "删除闲置的云盘", "expected_skill": "alicloud-ecs-ops", "rationale": "Write operation; this skill is read-only", "priority": "P1"},
+    {"query": "查看 RDS 慢 SQL", "expected_skill": "alicloud-das-ops", "rationale": "Single-product diagnostics", "priority": "P1"}
+  ]
+}

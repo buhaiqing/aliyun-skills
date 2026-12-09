@@ -35,5 +35,25 @@
       "expected_skill": "alicloud-redis-ops",
       "priority": "P1"
     }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create an RDS MySQL instance",
+      "expected_skill": "alicloud-rds-ops",
+      "rationale": "Relational database, not Redis",
+      "priority": "P0"
+    },
+    {
+      "query": "Analyze slow SQL",
+      "expected_skill": "alicloud-das-ops",
+      "rationale": "SQL diagnostics is DAS",
+      "priority": "P1"
+    },
+    {
+      "query": "Set up a MongoDB cluster",
+      "expected_skill": "alicloud-mongodb-ops",
+      "rationale": "MongoDB is a different database product",
+      "priority": "P1"
+    }
   ]
 }

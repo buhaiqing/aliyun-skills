@@ -25,5 +25,25 @@
       "expected_skill": "alicloud-ack-ops",
       "priority": "P2"
     }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create an ECI instance for a batch job",
+      "expected_skill": "alicloud-eci-ops",
+      "rationale": "Serverless container instance lifecycle is ECI, not ACK cluster management",
+      "priority": "P1"
+    },
+    {
+      "query": "Deploy a function to Function Compute",
+      "expected_skill": "alicloud-fc-ops",
+      "rationale": "Function Compute is a different serverless product",
+      "priority": "P1"
+    },
+    {
+      "query": "Create an ECS instance",
+      "expected_skill": "alicloud-ecs-ops",
+      "rationale": "ECS VM provisioning, not Kubernetes orchestration",
+      "priority": "P0"
+    }
   ]
 }

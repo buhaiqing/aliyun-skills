@@ -1,0 +1,17 @@
+{
+  "queries": [
+    {"query": "扫描一下我们账号的网络资源，生成拓扑图", "expected_skill": "alicloud-topo-discovery", "priority": "P0"},
+    {"query": "导出 VPC 下的资源清单", "expected_skill": "alicloud-topo-discovery", "priority": "P0"},
+    {"query": "把云资源导出成 Terraform HCL", "expected_skill": "alicloud-topo-discovery", "priority": "P1"},
+    {"query": "创建一个基础设施基线快照", "expected_skill": "alicloud-topo-discovery", "priority": "P1"},
+    {"query": "比较两个 baseline 的配置差异", "expected_skill": "alicloud-topo-discovery", "priority": "P1"},
+    {"query": "用 assume-role 跨账号扫描资源", "expected_skill": "alicloud-topo-discovery", "priority": "P2"}
+  ],
+  "negative_queries": [
+    {"query": "创建一个 VPC 和交换机", "expected_skill": "alicloud-vpc-ops", "rationale": "Resource creation; discovery is read-only", "priority": "P0"},
+    {"query": "ECS 实例启动失败帮我排查", "expected_skill": "alicloud-ecs-ops", "rationale": "Fault troubleshooting, not inventory", "priority": "P1"},
+    {"query": "查一下本月账单", "expected_skill": "alicloud-billing-ops", "rationale": "Billing query", "priority": "P1"},
+    {"query": "用 terraform apply 创建资源", "expected_skill": "alicloud-terraform-ops", "rationale": "HCL execution is Terraform ops; discovery only exports HCL", "priority": "P1"},
+    {"query": "配置安全组规则", "expected_skill": "alicloud-vpc-ops", "rationale": "Security policy change, not an audit", "priority": "P1"}
+  ]
+}

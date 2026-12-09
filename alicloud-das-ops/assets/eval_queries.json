@@ -15,5 +15,25 @@
       "expected_skill": "alicloud-das-ops",
       "priority": "P1"
     }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create an RDS MySQL instance",
+      "expected_skill": "alicloud-rds-ops",
+      "rationale": "Instance lifecycle is RDS; DAS only diagnoses",
+      "priority": "P0"
+    },
+    {
+      "query": "Set up a Redis cache",
+      "expected_skill": "alicloud-redis-ops",
+      "rationale": "Redis provisioning is a different product skill",
+      "priority": "P1"
+    },
+    {
+      "query": "Check my Alibaba Cloud bill",
+      "expected_skill": "alicloud-billing-ops",
+      "rationale": "Billing-only intent",
+      "priority": "P1"
+    }
   ]
 }

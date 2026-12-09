@@ -144,6 +144,120 @@ def get_metadata_type(skill_dir: Path) -> str | None:
     return type_match.group(1) if type_match else None
 
 
+PRIORITIES = {"P0", "P1", "P2"}
+
+
+def _nonempty_str(value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+_SHARED_FAMILY: set[str] | None = None
+
+
+def shared_framework_family() -> set[str]:
+    """Skill names whose metadata.type is a shared-framework variant (cached)."""
+    global _SHARED_FAMILY
+    if _SHARED_FAMILY is None:
+        _SHARED_FAMILY = {
+            item.name for item in REPO_ROOT.glob("alicloud-*-ops")
+            if item.is_dir() and get_metadata_type(item) in SHARED_FRAMEWORK_TYPES
+        }
+    return _SHARED_FAMILY
+
+
+def validate_eval_queries(skill_name: str, path: Path, report: ValidationReport,
+                          shared_family: set[str] | None = None) -> bool:
+    """Validate assets/eval_queries.json against the canonical schema.
+
+    Canonical schema (consumed by scripts/skill_evolution/build_dataset.py):
+        {"queries":          [{query, expected_skill, priority?, ...}],
+         "negative_queries": [{query, expected_skill|null, rationale, ...}]}
+
+    `queries` are prompts the skill MUST handle (expected_skill == this skill,
+    or another shared-framework skill when the eval file is shared through a
+    hardlink between alias directories). `negative_queries` are near-misses it
+    must NOT handle; expected_skill names the real owner, or null when no skill
+    in the catalog owns the intent.
+    """
+    rel = "assets/eval_queries.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        report.add_error(skill_name, rel, f"Invalid JSON: {e}")
+        return False
+
+    ok = True
+    if not isinstance(data, dict):
+        report.add_error(skill_name, rel, "must be an object with 'queries' and 'negative_queries' (flat list is not supported)")
+        return False
+
+    known_skills = {p.name for p in REPO_ROOT.glob("alicloud-*") if p.is_dir()}
+    seen: set[str] = set()
+
+    def check_item(group: str, index: int, item) -> None:
+        nonlocal ok
+        where = f"{group}[{index}]"
+        if not isinstance(item, dict):
+            report.add_error(skill_name, rel, f"{where}: must be an object")
+            ok = False
+            return
+        query = item.get("query")
+        if not _nonempty_str(query):
+            report.add_error(skill_name, rel, f"{where}: missing non-empty 'query'")
+            ok = False
+            return
+        if query.strip().lower() in seen:
+            report.add_warning(skill_name, rel, f"{where}: duplicate query: {query[:60]}")
+        seen.add(query.strip().lower())
+
+        owner = item.get("expected_skill")
+        if group == "queries":
+            allowed = owner == skill_name or (
+                shared_family is not None
+                and skill_name in shared_family
+                and owner in shared_family
+            )
+            if not allowed:
+                report.add_error(skill_name, rel, f"{where}: expected_skill must be '{skill_name}' (got {owner!r})")
+                ok = False
+        else:
+            if owner == skill_name and not (shared_family and skill_name in shared_family):
+                report.add_error(skill_name, rel, f"{where}: negative query owned by this skill: {query[:60]}")
+                ok = False
+            elif owner is not None and owner not in known_skills:
+                report.add_warning(skill_name, rel, f"{where}: unknown expected_skill {owner!r}")
+            if not _nonempty_str(item.get("rationale")):
+                report.add_error(skill_name, rel, f"{where}: missing non-empty 'rationale'")
+                ok = False
+
+        priority = item.get("priority")
+        if priority is not None and priority not in PRIORITIES:
+            report.add_error(skill_name, rel, f"{where}: priority must be one of {sorted(PRIORITIES)} (got {priority!r})")
+            ok = False
+
+    queries = data.get("queries")
+    if not isinstance(queries, list) or not queries:
+        report.add_error(skill_name, rel, "'queries' must be a non-empty list")
+        ok = False
+    else:
+        for i, item in enumerate(queries):
+            check_item("queries", i, item)
+
+    negatives = data.get("negative_queries")
+    if negatives is None:
+        report.add_warning(skill_name, rel, "missing 'negative_queries' key (no trigger-boundary coverage)")
+    elif not isinstance(negatives, list):
+        report.add_error(skill_name, rel, "'negative_queries' must be a list")
+        ok = False
+    elif not negatives:
+        report.add_warning(skill_name, rel, "'negative_queries' is empty (no trigger-boundary coverage)")
+    else:
+        for i, item in enumerate(negatives):
+            check_item("negative_queries", i, item)
+
+    return ok
+
+
 def required_files_for_skill(skill_name: str, skill_dir: Path) -> list[str]:
     """Return required file list based on skill metadata type."""
     metadata_type = get_metadata_type(skill_dir)
@@ -188,13 +302,10 @@ def validate_skill(skill_dir: Path, report: ValidationReport) -> bool:
                 # Version might be nested in metadata block
                 pass
 
-    # Validate eval_queries.json is valid JSON
+    # Validate eval_queries.json: valid JSON + canonical schema
     eval_queries = skill_dir / "assets" / "eval_queries.json"
     if eval_queries.exists():
-        try:
-            json.loads(eval_queries.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as e:
-            report.add_error(skill_name, "assets/eval_queries.json", f"Invalid JSON: {e}")
+        if not validate_eval_queries(skill_name, eval_queries, report, shared_framework_family()):
             is_valid = False
 
     if is_valid:

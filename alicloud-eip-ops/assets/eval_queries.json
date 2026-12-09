@@ -20,5 +20,25 @@
       "expected_skill": "alicloud-eip-ops",
       "priority": "P1"
     }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create a VPC and a vSwitch",
+      "expected_skill": "alicloud-vpc-ops",
+      "rationale": "VPC network provisioning is not EIP management",
+      "priority": "P0"
+    },
+    {
+      "query": "Configure a NAT gateway SNAT rule",
+      "expected_skill": "alicloud-nat-ops",
+      "rationale": "NAT gateway configuration belongs to the NAT skill",
+      "priority": "P1"
+    },
+    {
+      "query": "Create an ECS instance",
+      "expected_skill": "alicloud-ecs-ops",
+      "rationale": "ECS lifecycle, not public IP allocation",
+      "priority": "P1"
+    }
   ]
 }

@@ -113,17 +113,17 @@
     {
       "query": "RDS 数据库巡检",
       "expected_skill": "alicloud-rds-ops",
-      "priority": "P3"
+      "priority": "P2"
     },
     {
       "query": "RDS CPU 告警怎么诊断",
       "expected_skill": "alicloud-rds-ops",
-      "priority": "P3"
+      "priority": "P2"
     },
     {
       "query": "查看数据库 HA 高可用配置",
       "expected_skill": "alicloud-rds-ops",
-      "priority": "P3"
+      "priority": "P2"
     },
     {
       "query": "删除数据库账号",

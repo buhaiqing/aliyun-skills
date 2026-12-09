@@ -25,5 +25,25 @@
       "expected_skill": "alicloud-ram-ops",
       "priority": "P1"
     }
+  ],
+  "negative_queries": [
+    {
+      "query": "Create an ECS instance",
+      "expected_skill": "alicloud-ecs-ops",
+      "rationale": "Compute provisioning, not identity management",
+      "priority": "P0"
+    },
+    {
+      "query": "Check my Alibaba Cloud bill",
+      "expected_skill": "alicloud-billing-ops",
+      "rationale": "Billing-only intent",
+      "priority": "P1"
+    },
+    {
+      "query": "Create a KMS key",
+      "expected_skill": "alicloud-kms-ops",
+      "rationale": "Key management is KMS, not RAM",
+      "priority": "P1"
+    }
   ]
 }

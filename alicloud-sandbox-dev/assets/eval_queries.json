@@ -1,0 +1,16 @@
+{
+  "queries": [
+    {"query": "帮我开发一个 FC Sandbox Sidecar 代理", "expected_skill": "alicloud-sandbox-dev", "priority": "P0"},
+    {"query": "实现 ACS3-HMAC-SHA256 签名调用 Sandbox API", "expected_skill": "alicloud-sandbox-dev", "priority": "P0"},
+    {"query": "把 Code Interpreter 集成到我们的 Java 业务容器", "expected_skill": "alicloud-sandbox-dev", "priority": "P1"},
+    {"query": "用 Go 写一个 BrowserTool 代理", "expected_skill": "alicloud-sandbox-dev", "priority": "P1"},
+    {"query": "实现 WebSocket TTY 交互终端", "expected_skill": "alicloud-sandbox-dev", "priority": "P1"},
+    {"query": "做 sandbox 状态同步和凭据轮换", "expected_skill": "alicloud-sandbox-dev", "priority": "P1"}
+  ],
+  "negative_queries": [
+    {"query": "在沙箱里执行一段 Python 代码", "expected_skill": "alicloud-agentrun-ops", "rationale": "Runtime execution against Sandbox APIs, not sidecar development", "priority": "P0"},
+    {"query": "创建一个 Kubernetes 集群", "expected_skill": "alicloud-ack-ops", "rationale": "Kubernetes infrastructure management", "priority": "P1"},
+    {"query": "给 RAM 用户授权", "expected_skill": "alicloud-ram-ops", "rationale": "RAM permission management", "priority": "P1"},
+    {"query": "创建一台 ECS 实例", "expected_skill": "alicloud-ecs-ops", "rationale": "Cloud product operation, not sandbox development", "priority": "P1"}
+  ]
+}
