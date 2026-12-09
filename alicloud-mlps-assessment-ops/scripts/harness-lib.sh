@@ -189,6 +189,43 @@ mlps_resolve_product() {
     esac
 }
 
+# --- MLPS read-only policy gate ---
+# Deny-by-default enforcement of assets/read-only-policy.json (P12 fact source).
+# A missing or unparsable policy is fatal — it never degrades to an implicit
+# allow. Write actions need an explicit, current-session confirmation recorded
+# in MLPS_WRITE_CONFIRMATION; the value is the user's own words (audit trail).
+mlps_policy_check() {
+    local product="$1" action="$2"
+    local policy="${MLPS_READ_ONLY_POLICY:-${_SKILLOPT_SKILL_ROOT}/assets/read-only-policy.json}"
+
+    if [[ ! -f "$policy" ]]; then
+        echo "[mlps] read-only policy not found: $policy (refusing $product $action)" >&2
+        exit 2
+    fi
+    if ! jq -e . "$policy" >/dev/null 2>&1; then
+        echo "[mlps] read-only policy is not valid JSON: $policy (refusing $product $action)" >&2
+        exit 2
+    fi
+
+    if jq -e --arg a "$action" '(.write_actions // []) | index($a) != null' \
+        "$policy" >/dev/null 2>&1; then
+        if [[ -n "${MLPS_WRITE_CONFIRMATION:-}" ]]; then
+            echo "[mlps] write action $product $action allowed by MLPS_WRITE_CONFIRMATION" >&2
+            return 0
+        fi
+        echo "[mlps] write action $product $action requires explicit user confirmation (MLPS_WRITE_CONFIRMATION)" >&2
+        exit 2
+    fi
+
+    if jq -e --arg p "$product" --arg a "$action" \
+        '(.services[$p] // []) | index($a) != null' "$policy" >/dev/null 2>&1; then
+        return 0
+    fi
+
+    echo "[mlps] action $product $action is not in the read-only allowlist" >&2
+    exit 2
+}
+
 if [ -n "$BASH_VERSION" ]; then
     export -f skillopt_init skillopt_log skillopt_is_readonly_action \
               skillopt_extract_error_code skillopt_run_aliyun skillopt_repair_error \
