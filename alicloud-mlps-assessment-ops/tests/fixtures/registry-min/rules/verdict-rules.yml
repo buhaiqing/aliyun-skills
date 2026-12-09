@@ -1,0 +1,13 @@
+# Verdict-tree implementation parameters.
+#
+# Only ids registered here may be referenced by an evidence_spec `judged_by`.
+rules:
+  CTR.audit-retention:
+    family: audit
+    description: 审计记录留存不少于六个月
+  BND.boundary-communication:
+    family: boundary-protection
+    description: 跨边界的访问和数据流经受控接口通信
+  ORG.committee-charter:
+    family: security-organization
+    description: 网络安全工作委员会或领导小组成立并留存章程

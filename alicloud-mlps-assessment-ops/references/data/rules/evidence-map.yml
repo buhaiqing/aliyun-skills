@@ -1,0 +1,21 @@
+# Evidence specifications joined onto controls by control_id at build time.
+#
+# kind            evidence type (api_response / config_rule / document / …)
+# probe           the read-only probe that produces the evidence
+# predicate       expression re-computable against evidence.claims
+# mapping_strength  full = probe proves the clause; partial = one component only
+# judged_by       rule:<id> registered in rules/verdict-rules.yml
+mappings:
+  GB/T 22239-2019:8.1.3.2.a:
+    - kind: config_rule
+      probe: config:mlps-boundary-acl
+      predicate: "$.complianceType == 'COMPLIANT'"
+      mapping_strength: partial
+      judged_by: rule:BND.boundary-communication
+
+  GB/T 22239-2019:8.1.7.1.b:
+    - kind: document
+      probe: doc:security-committee-charter
+      predicate: "$.approved == true"
+      mapping_strength: full
+      judged_by: rule:ORG.committee-charter

@@ -1,0 +1,20 @@
+# Semantic families shared across levels (one entry per family).
+#
+# `default_*` fields fill a control only when the entry leaves the field unset;
+# an explicit control field always wins.
+families:
+  boundary-protection:
+    default_domain: BND
+    title: 边界防护
+    default_applicability:
+      status: applicable
+      condition: ""
+    default_risk_class: medium
+
+  security-organization:
+    default_domain: ORG
+    title: 安全管理机构
+    default_applicability:
+      status: applicable
+      condition: ""
+    default_risk_class: medium

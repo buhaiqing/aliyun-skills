@@ -8,7 +8,8 @@ Product-local backlog for 等保 2.0 / MLPS (GB/T 22239-2019) pre-assessment.
 - [x] `assets/read-only-policy.json`: deny-by-default read-only fact source (`config`, `sts`, `sas`, `actiontrail`, `resourcemanager`) + explicit-confirmation write actions
 - [x] `SKILL.md`: trigger/scope, Runtime Rules (`EXECUTION MANDATORY RULE`)
 - [ ] `scripts/mlps_assess.py`: deterministic `judge` / `score` / `validate` / `render` / `bundle` entrypoint
-- [ ] `references/data/`: clause registry (YAML patches + compiled `index.json`) and build/validate scripts
+- [x] `references/data/`: seed clause registry (YAML patches + compiled `index.json`) and `scripts/build_registry.py` / `scripts/validate_registry.py`
+- [ ] Full L2/L3 clause content (≥168 controls) and complete Config/SAS/ActionTrail evidence map
 - [ ] References: `core-concepts.md`, `api-sdk-usage.md`, `cli-usage.md`, `troubleshooting.md`, `integration.md`, `well-architected-assessment.md`, `mlps-control-model.md`, `evidence-mapping.md`, `assessment-workflow.md`, `coverage-scoring.md`, `management-requirements-checklist.md`, `report-templates.md`, `prompt-examples.md`, `rubric.md`, `prompt-templates.md`
 - [ ] Assets: `eval_queries.json` (10 positive / 10 negative), `example-config.yaml`, `templates/`
 - [ ] Tests: `tests/test_mlps_assess.py` with golden (G1-G7) and adversarial (A1-A15) fixtures

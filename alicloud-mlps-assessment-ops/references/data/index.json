@@ -1,0 +1,65 @@
+{
+  "baseline_version": "280b9ea40f01",
+  "controls": [
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.3.2.a",
+      "domain": "BND",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:BND.boundary-communication",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:mlps-boundary-acl"
+        }
+      ],
+      "family": "boundary-protection",
+      "level": 3,
+      "owner": "customer",
+      "risk_basis": "高风险判例-CLOUD-01（管理端口公网暴露）",
+      "risk_class": "high",
+      "summary": "跨越边界的访问和数据流经受控接口通信"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.7.1.b",
+      "domain": "ORG",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:ORG.committee-charter",
+          "kind": "document",
+          "mapping_strength": "full",
+          "predicate": "$.approved == true",
+          "probe": "doc:security-committee-charter"
+        }
+      ],
+      "family": "security-organization",
+      "level": 3,
+      "owner": "shared",
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "成立网络安全工作委员会或领导小组并明确职责"
+    }
+  ],
+  "verdict_rules": {
+    "BND.boundary-communication": {
+      "description": "跨边界的访问和数据流经受控接口通信",
+      "family": "boundary-protection"
+    },
+    "CTR.audit-retention": {
+      "description": "审计记录留存不少于六个月",
+      "family": "audit"
+    },
+    "ORG.committee-charter": {
+      "description": "网络安全工作委员会或领导小组成立并留存章程",
+      "family": "security-organization"
+    }
+  }
+}
