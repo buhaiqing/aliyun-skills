@@ -1,0 +1,22 @@
+[
+  {"query": "查看配置审计里保有中和已删除的 ECS 资源清单", "should_trigger": true},
+  {"query": "Show the configuration change timeline for resource i-bp1abcdef in cn-hangzhou", "should_trigger": true},
+  {"query": "哪些合规规则当前是不合规状态？列出来", "should_trigger": true},
+  {"query": "这个合规包的整体合规率是多少", "should_trigger": true},
+  {"query": "DescribeComplianceSummary breakdown by resource type", "should_trigger": true},
+  {"query": "账号组里成员账号的资源清单怎么查", "should_trigger": true},
+  {"query": "配置审计的资源投递渠道（SLS/OSS/MNS）在哪配置", "should_trigger": true},
+  {"query": "Which resource types does Cloud Config support?", "should_trigger": true},
+  {"query": "不合规资源的自动修正怎么配置", "should_trigger": true},
+  {"query": "帮我启动一次合规规则的单次评估", "should_trigger": true},
+  {"query": "查看我这个月的阿里云账单费用明细", "should_trigger": false},
+  {"query": "Create a RAM user and attach a policy", "should_trigger": false},
+  {"query": "谁删除了我的 ECS？查一下操作审计事件", "should_trigger": false},
+  {"query": "Security Center agent is offline on my ECS instances", "should_trigger": false},
+  {"query": "配置 WAF 域名防护规则", "should_trigger": false},
+  {"query": "创建一个 RDS MySQL 实例", "should_trigger": false},
+  {"query": "ECS 实例启动失败，帮我排查", "should_trigger": false},
+  {"query": "Create a KMS key for disk encryption", "should_trigger": false},
+  {"query": "开启 DDoS 高防实例的清洗阈值", "should_trigger": false},
+  {"query": "配置 SLS 日志告警规则", "should_trigger": false}
+]

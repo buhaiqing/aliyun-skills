@@ -555,6 +555,7 @@ SKILL_MAX_ITER = {
     "alicloud-waf-ops": 2,
     "alicloud-sls-ops": 2,
     "alicloud-terraform-ops": 2,
+    "alicloud-config-ops": 2,
     # recommended (max_iter=3)
     "alicloud-slb-ops": 3,
     "alicloud-ack-ops": 3,

@@ -1,6 +1,6 @@
 # Skill 功能矩阵 (Skill Matrix)
 
-> 速览：本仓库共有 **52 个 `alicloud-*` 技能目录**（全部含 `SKILL.md`，详见下方两个表）。
+> 速览：本仓库共有 **54 个 `alicloud-*` 技能目录**（全部含 `SKILL.md`，详见下方两个表）。
 > 下表按 **能力维度** 标注每个技能能做什么，帮助你快速找到对应技能，而不是逐个翻 `SKILL.md`。
 > 完整触发词与参数见各技能目录下的 `SKILL.md`。
 > 客观列（生命周期/监控告警/诊断排障）可由 `python3 scripts/gen_skill_matrix.py generate` 从 frontmatter 自动生成；CI 通过 `check` 子命令检测漂移。安全合规等主观列仍需人工维护。
@@ -50,6 +50,7 @@
 | `sas-ops` | 安全中心 SAS | — | ✅ | ✅ | ✅ | 主机安全、漏洞/基线 |
 | `waf-ops` | Web 应用防火墙 | — | — | ✅ | ✅ | 网站防护、规则配置 |
 | `cms-ops` | 云监控 CMS | — | ✅ | — | — | 指标/告警/大盘/健康巡检 |
+| `config-ops` | 配置审计 Cloud Config | ✅ | ✅ | ✅ | ✅ | 资源清单/配置时间线/合规规则（账号组与合规包为 2020-09-07 SDK-only） |
 | `das-ops` | 数据库自治 DAS | — | ✅ | ✅ | — | 慢 SQL/性能/连接诊断 |
 | `actiontrail-ops` | 操作审计 | — | — | ✅ | ✅ | 账号操作溯源 |
 | `billing-ops` | 费用中心 | — | ✅ | — | — | 账单/成本/订单 |

@@ -66,6 +66,7 @@ aliyun-skills/
 ├── alicloud-billing-ops/              # Billing
 ├── alicloud-cen-ops/                  # Cloud Enterprise Network (CEN)
 ├── alicloud-cms-ops/                  # Cloud Monitor Service (CMS)
+├── alicloud-config-ops/               # Cloud Config (配置审计) — resource inventory, compliance rules
 ├── alicloud-das-ops/                  # Database Autonomy Service (DAS)
 ├── alicloud-dms-ops/                  # Data Management Service (DMS)
 ├── alicloud-dns-ops/                  # DNS (Alibaba Cloud DNS)

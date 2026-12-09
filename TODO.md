@@ -6,6 +6,7 @@
 - ✅ Add Alibaba Cloud Performance Testing Service (PTS/性能测试) operations skill: `alicloud-pts-ops` v1.0.0 (dual-path CLI plugin + SDK, SkillOpt, GCL recommended)
 - ✅ Add Alibaba Cloud DNS (云解析DNS) operations skill: `alicloud-dns-ops` v1.0.0 (dual-path CLI + SDK, SkillOpt, GCL recommended)
 - ✅ Add Alibaba Cloud SSL Certificate (SSL证书) operations skill: `alicloud-cert-ops` v1.0.0
+- ✅ Add Alibaba Cloud Cloud Config (配置审计) operations skill: `alicloud-config-ops` v1.0.0 (CLI 2019-01-08 + SDK 2020-09-07 documented, Runtime Harness wrappers, GCL required)
 
 ## SkillOpt Integration (Self-Repair Framework)
 

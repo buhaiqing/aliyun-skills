@@ -5,7 +5,7 @@ per AGENTS.md §15.8 (Wrapper-First Execution Rule) and the
 ``scripts/validate-wrapper-first-docs.sh`` gate.
 
 Earlier session fixed 5 skills (redis + terraform/voice/vpc/waf). This
-test now covers all 44 product skills so any future SKILL.md that drops
+test now covers all 45 product skills so any future SKILL.md that drops
 the legacy-shim literal will fail CI.
 
 Wrapper slugs are taken from the actual `*-harness-wrapper.sh` filenames
@@ -34,7 +34,7 @@ TARGET_SKILLS = [
     ("alicloud-voice-ops",       "dyvmsapi"),
     ("alicloud-vpc-ops",         "vpc"),
     ("alicloud-waf-ops",         "waf"),
-    # This batch (the remaining 39 product skills)
+    # This batch (the remaining 40 product skills)
     ("alicloud-ack-ops",              "ack"),
     ("alicloud-actiontrail-ops",      "actiontrail"),
     ("alicloud-advisor-ops",          "advisor"),
@@ -47,6 +47,7 @@ TARGET_SKILLS = [
     ("alicloud-cert-ops",             "cert"),
     ("alicloud-clickhouse-ops",       "clickhouse"),
     ("alicloud-cms-ops",              "cms"),
+    ("alicloud-config-ops",           "config"),
     ("alicloud-das-ops",              "das"),
     ("alicloud-dms-ops",              "dms"),
     ("alicloud-dns-ops",              "dns"),

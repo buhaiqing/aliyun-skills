@@ -1,0 +1,98 @@
+# alicloud-config-ops — example variables and delivery-channel shapes.
+#
+# Copy this file to a private path before editing. NEVER commit real account
+# IDs, ARNs, bucket/project names, or credentials.
+# Credentials are resolved from the environment only (${ENV} placeholders).
+
+# ---------------------------------------------------------------------------
+# Shared run variables (anchor)
+# ---------------------------------------------------------------------------
+vars: &vars
+  region_id: "cn-hangzhou"                 # e.g. from ${ALIBABA_CLOUD_REGION_ID}; must be a region supporting Config
+  resource_type: "ACS::ECS::Instance"      # MUST come from GetSupportedResourceTypes — do not hand-invent
+  resource_id: "i-bp1xxxxxxxxxxxxxxxx"     # resource to inspect
+  rule_id: "cr-xxxxxxxxxxxxxxxx"           # MUST come from ListConfigRules or the user
+  page_size: 100                           # ListDiscoveredResources / timeline: 1-100
+  start_time: 1735689600000                 # Unix timestamp in MILLISECONDS (13 digits; API examples use 1605489195000)
+  end_time: 1738368000000                   # Unix timestamp in MILLISECONDS; omit to default to "now"
+
+# ---------------------------------------------------------------------------
+# Credentials — environment only; never inline a secret
+# ---------------------------------------------------------------------------
+credentials:
+  access_key_id: "${ALIBABA_CLOUD_ACCESS_KEY_ID}"
+  access_key_secret: "${ALIBABA_CLOUD_ACCESS_KEY_SECRET}"   # never echo or log
+
+# ---------------------------------------------------------------------------
+# Delivery channel defaults (anchor)
+# ---------------------------------------------------------------------------
+# Fields mirror PutDeliveryChannel / DescribeDeliveryChannels (2019-01-08):
+#   DeliveryChannelType, DeliveryChannelTargetArn,
+#   DeliveryChannelAssumeRoleArn, DeliveryChannelName, Status, Description.
+# Account IDs and targets are placeholders — fill from your environment.
+delivery_defaults: &delivery_defaults
+  delivery_channel_assume_role_arn: "acs:ram::${ALIBABA_CLOUD_ACCOUNT_ID}:role/${CONFIG_DELIVERY_ROLE}"
+  status: 1                                # 0 = disabled, 1 = enabled (default)
+  description: "Cloud Config resource snapshot and change delivery"
+
+# ---------------------------------------------------------------------------
+# Delivery channel variants — pick ONE per account
+# ---------------------------------------------------------------------------
+delivery_channel:
+  sls:
+    <<: *delivery_defaults
+    delivery_channel_type: "SLS"
+    delivery_channel_name: "config-sls"
+    # Format: acs:log:{RegionId}:{Aliuid}:project/{project}/logstore/{logstore}
+    delivery_channel_target_arn: "acs:log:${ALIBABA_CLOUD_REGION_ID}:${ALIBABA_CLOUD_ACCOUNT_ID}:project/${CONFIG_SLS_PROJECT}/logstore/${CONFIG_SLS_LOGSTORE}"
+
+  oss:
+    <<: *delivery_defaults
+    delivery_channel_type: "OSS"
+    delivery_channel_name: "config-oss"
+    # Format: acs:oss:{RegionId}:{Aliuid}:{bucketName}
+    delivery_channel_target_arn: "acs:oss:${ALIBABA_CLOUD_REGION_ID}:${ALIBABA_CLOUD_ACCOUNT_ID}:${CONFIG_OSS_BUCKET}"
+
+  mns:
+    <<: *delivery_defaults
+    delivery_channel_type: "MNS"
+    delivery_channel_name: "config-mns"
+    # Format: acs:mns:{RegionId}:{Aliuid}:/topics/{topicName}
+    delivery_channel_target_arn: "acs:mns:${ALIBABA_CLOUD_REGION_ID}:${ALIBABA_CLOUD_ACCOUNT_ID}:/topics/${CONFIG_MNS_TOPIC}"
+    # Optional; MNS only. Filters non-compliant events, e.g. risk level 1 = high.
+    delivery_channel_condition: '{"filterType":"RuleRiskLevel","value":"1","multiple":false}'
+
+# Update an existing channel: set delivery_channel_id (required when updating).
+# delivery_channel_id: "cd-xxxxxxxxxxxxxxxx"
+
+# ---------------------------------------------------------------------------
+# Operation defaults (inherit the shared vars)
+# ---------------------------------------------------------------------------
+operations:
+  list_discovered_resources:
+    <<: *vars
+    page_number: 1                         # starts at 1, increment until TotalCount reached
+    resource_deleted: 1                    # 0 = deleted, 1 = retained (API default is 1)
+    # regions / resource_types: comma-separated String per `aliyun config ... --help`
+
+  get_resource_configuration_timeline:
+    <<: *vars
+    limit: 100                             # 1-100, default 10
+    # continue with NextToken until the response token is empty
+
+  describe_config_rule:
+    <<: *vars                              # uses rule_id
+
+# ---------------------------------------------------------------------------
+# Safety
+# ---------------------------------------------------------------------------
+safety:
+  read_only_by_default: true
+  require_explicit_confirmation:
+    - StartConfigRuleEvaluation               # triggers a new evaluation, rewrites compliance results
+    - StopConfigRules                         # stops compliance monitoring for the rule
+    - DeleteConfigRules                       # irreversible: rule + evaluation history removed
+    - StartConfigurationRecorder              # enables resource tracking
+    - PutDeliveryChannel                      # changes where audit data is delivered
+  double_confirmation:
+    - DeleteConfigRules

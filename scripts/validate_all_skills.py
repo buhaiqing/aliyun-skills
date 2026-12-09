@@ -62,6 +62,7 @@ GCL_REQUIRED_SKILLS = [
     "alicloud-actiontrail-ops",
     "alicloud-cms-ops",
     "alicloud-waf-ops",
+    "alicloud-config-ops",
 ]
 
 

@@ -136,7 +136,7 @@
 | **TaskPlanner** | 根据现象匹配诊断模板，生成 DAG 执行计划 | "该按什么顺序查" |
 | **ExecutionEngine** | 按 DAG 调度 Skill 执行，并行/串行，过 GCL 门禁 | "动手查" |
 | **RootCauseAnalyzer** | 交叉分析多维度结果，推导因果链 + 置信度 | "根因是什么" |
-| **ToolRegistry** | 53 个 Skill 的统一注册与发现 | "有什么能力可用" |
+| **ToolRegistry** | 54 个 Skill 的统一注册与发现 | "有什么能力可用" |
 | **SessionStore** | 跨步骤保持上下文，支持暂停/恢复 | "上次查到哪了" |
 | **Memory** | Layer 1 执行记录 + Layer 2 失败模式 | "以前遇到过类似问题" |
 | **HITL Manager** | 破坏性操作审批，超时自动拒绝 | "这个操作需要人确认" |
@@ -225,7 +225,7 @@ Phase 1（当前）          Phase 2（预留）            Phase 3（预留）
 | 模块 | 说明 |
 |------|------|
 | **核心诊断引擎** | IntentParser + ContextEnricher + TaskPlanner + ExecutionEngine + RootCauseAnalyzer |
-| **Tool Registry** | 53 个 Skill → 统一 Tool Schema，按产品/现象/能力维度索引 |
+| **Tool Registry** | 54 个 Skill → 统一 Tool Schema，按产品/现象/能力维度索引 |
 | **诊断模板库** | 覆盖 Top 20 常见运维现象的声明式诊断模板 |
 | **REST API** | `/diagnose`、`/tasks`、`/check`、`/patrol`、`/hitl` |
 | **MCP Server** | SSE 模式，暴露 `diagnose`、`run_patrol`、`post_deploy_check` tools |
@@ -291,10 +291,11 @@ Phase 1（当前）          Phase 2（预留）            Phase 3（预留）
 | **REST API** | FastAPI + uvicorn | 异步支持好，自动 OpenAPI 文档 |
 | **MCP Server** | FastMCP | 官方推荐，SSE 流式支持好 |
 | **诊断模板** | YAML | 声明式，可读性强，Git 友好 |
-| **Tool Registry** | 内存 + JSON 缓存 | 53 个 Skill，不需要数据库 |
+| **Tool Registry** | 内存 + JSON 缓存 | 54 个 Skill，不需要数据库 |
 | **Session Store** | 文件 + JSON | Local-first，与现有 .runtime/ 一致 |
 | **Memory** | JSONL（复用现有） | Layer 1/2 已就绪，不需改动 |
 | **配置管理** | YAML + 环境变量 | 与现有模式一致 |
+| **配置审计（Config）** | Config 2019-01-08（CLI）+ 2020-09-07（SDK） | 核心 CLI 仅暴露旧版；账号组/合规包/修正需新版 SDK |
 
 ---
 
@@ -304,7 +305,7 @@ Phase 1（当前）          Phase 2（预留）            Phase 3（预留）
 现有 aliyun-skills                    新增 Agent Runtime
 ══════════════════                    ════════════════════
                                    
-SKILL.md × 53        ──读取──▶     Tool Registry
+SKILL.md × 54        ──读取──▶     Tool Registry
 harness-wrapper.sh   ──调用──▶     ExecutionEngine
 gcl_runner.py        ──嵌入──▶     GCL Gate
 harness-core-lib.sh  ──复用──▶     追踪/指标
