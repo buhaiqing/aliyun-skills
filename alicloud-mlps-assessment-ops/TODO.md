@@ -28,3 +28,10 @@ Written into the design (do not re-derive):
 - SPEC §7.1 / §7.3 INV-14 / §7.4 step 5b: document-class evidence carries `span_ref` (verbatim excerpt + offsets + `excerpt_sha256`); a claim that does not resolve to a live span is dropped and cannot support `pass`. Task 3 checks structure, Task 5 enforces content (INV-14).
 - SPEC §6.9: `extractor_version` on every registry entry; `compilation-decisions.yml` records the compile decision, the deliberate absence of a dense leg, `Q`/`p_h`, and the re-evaluation triggers. Task 9 creates/enforces both.
 - Re-evaluate only when the corpus becomes multi-standard or a measured lookup-miss baseline appears; the next cheap step would be a section-anchor index, not a vector DB.
+
+## GCL analysis-stage contracts (machine-enforced)
+
+- [x] `scripts/gcl_validate.py`: `CRIT-01..08` (Critic input isolation, rubric coverage, BLOCKER/abort consistency, frozen-input sha binding, fail-closed refs, round budget / no-progress, no deterministic fields) and `AN-01..07` (no fabricated controls/evidence, owner drift, verdict/score fields, negation-aware authority-phrase block)
+- [x] `tests/test_gcl_validate.py`: 24 cases covering SPEC §12 A16–A27
+- [ ] `references/rubric.md` + `references/prompt-templates.md` must embed the exact §11 schemas and the `gcl_validate.py` gate line (Task 11)
+- [ ] Renderer/orchestrator wiring: emit `analysis.json`, `critic-input.json`, `critic-report.json` into the session bundle before `render`
