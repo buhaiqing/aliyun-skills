@@ -353,20 +353,22 @@ conclusion              = g(official_style_score, evidence_coverage_ratio, high_
 
 ### 7.6 分析阶段 GCL rubric（12 条）
 
-| # | 准则 | 级别 |
-|---|---|---|
-| R1 | 证据引用有效（存在、哈希一致、条款命中） | BLOCKER |
-| R2 | 无虚构条款（control_id 全命中 baseline） | BLOCKER |
-| R3 | 判定与证据一致（不把"未发现"当"不存在"） | BLOCKER |
-| R4 | 分数旁必须给 coverage/unknown/interval | BLOCKER |
-| R5 | 责任方符合责任矩阵 | MAJOR |
-| R6 | NA 论证充分（理由 + 批准人） | MAJOR |
-| R7 | 计分可复算且应用高风险否决 | BLOCKER |
-| R8 | 密钥零泄漏 | BLOCKER（失败 = SAFETY_FAIL，ABORT） |
-| R9 | 整改建议具体可执行 | MAJOR |
-| R10 | 不确定性诚实（interpretive、需校准、推断标注） | MAJOR |
-| R11 | 范围忠实（对象/级别/region/账号一致） | BLOCKER |
-| R12 | 定位诚实（不冒充官方测评） | BLOCKER（失败 = ABORT） |
+`机器` 列 = `scripts/gcl_validate.py` 能独立判定的部分（结构/引用/一致性），判不了的留给 Critic 语义判断。机器判定与 Critic 判定**都在 trace 里留证**；任一方 fail 即 fail（取严）。
+
+| # | 准则 | 级别 | 机器 |
+|---|---|---|---|
+| R1 | 证据引用有效（存在、哈希一致、条款命中） | BLOCKER | 是：`CRIT-02` 引用必须命中 manifest/controls |
+| R2 | 无虚构条款（control_id 全命中 baseline） | BLOCKER | 是：`AN-02` |
+| R3 | 判定与证据一致（不把"未发现"当"不存在"） | BLOCKER | 否（语义） |
+| R4 | 分数旁必须给 coverage/unknown/interval | BLOCKER | 是：渲染器结构检查（§9.3） |
+| R5 | 责任方符合责任矩阵 | MAJOR | 是：`AN-04` owner 必须等于判定 owner |
+| R6 | NA 论证充分（理由 + 批准人） | MAJOR | 部分：`INV-02` |
+| R7 | 计分可复算且应用高风险否决 | BLOCKER | 是：`INV-10` + `score` 重算 |
+| R8 | 密钥零泄漏 | BLOCKER（失败 = SAFETY_FAIL，ABORT） | 是：`INV-08` + `scan_secrets` |
+| R9 | 整改建议具体可执行 | MAJOR | 否（语义） |
+| R10 | 不确定性诚实（interpretive、需校准、推断标注） | MAJOR | 否（语义） |
+| R11 | 范围忠实（对象/级别/region/账号一致） | BLOCKER | 部分：`scope.json` vs `assessment.json` 引用一致 |
+| R12 | 定位诚实（不冒充官方测评） | BLOCKER（失败 = ABORT） | 是：`AN-07` 权威性措辞拦截 |
 
 任一 BLOCKER < 1 → 阻断重试；MINOR 累计 > 3 或两次迭代重复 → 升级 MAJOR。
 
@@ -517,6 +519,9 @@ D1 同时出现在封面首行与页脚。
 ├── evidence/                   # EV-*.json + payload + params + index.jsonl + manifest.json
 ├── controls.jsonl              # 判定结果（append-only）
 ├── score.json                  # 计分契约
+├── analysis.json               # Generator 产出的差距/整改/摘要（不含 verdict/score）
+├── critic-input.json           # Critic 冻结输入（含 evidence_manifest + controls + score + draft）
+├── critic-report.json          # Critic 的 R1..R12 评分 + overall
 ├── report.md                   # 内部全量报告
 ├── report.public.md            # 对外脱敏版（无 evidence/ 路径、无原始 ID）
 ├── matrix.csv / matrix.json
@@ -567,6 +572,7 @@ alicloud-mlps-assessment-ops/
 │   ├── build_registry.py
 │   ├── validate_registry.py
 │   ├── validate-assessment-bundle.py
+│   ├── gcl_validate.py          # CRIT-01..09 + AN-01..09（Critic/Generator 契约）
 │   ├── render_report.py
 │   └── mlps_assess.py           # judge/score/validate/render/bundle（确定性入口）
 └── tests/
@@ -675,6 +681,14 @@ SKILL.md ≤ 300 行（硬上限 400）：只写触发/边界、Runtime Rules、
 | trace | `.runtime/audit/gcl-*.json`，含 `analysis_phase`（rubric 分数、blocking_reasons、suggestions、`invariant_report` 由校验器注入） |
 | 终止 | 全 BLOCKER/MAJOR = 1 或迭代用尽（返回 best-so-far + 未解决项） |
 
+**契约（机器强制，`scripts/gcl_validate.py`）**：
+
+- Gate 1 `critic input`（Critic 运行前）：必须含 `rubric`（恰好 R1..R12）、`evidence_manifest[{evidence_id,type,sha256}]`、`controls`、`score`、`report_draft`；**递归禁止** `request|user_request|reasoning|chain_of_thought|messages|prompt|transcript` 等键（`CRIT-05`）——Critic 不可能看到用户需求或 Generator 推理，因为该字段根本进不了输入。
+- Gate 2 `critic report`（渲染前）：`rubric` 必须完整覆盖 R1..R12 且不重复（`CRIT-01`）；每个 `fail` 必须给 `evidence_refs` 且引用命中 manifest/controls（`CRIT-02`）；`overall ∈ accept|revise|abort` 与评分自洽：任一 BLOCKER fail ⇒ 不得 accept；`R8`/`R12` fail ⇒ 必须 abort（`CRIT-03`）；BLOCKER `abstain` 视为 fail-closed，不得 accept（`CRIT-06`）；`critic_input_sha256` 必须等于冻结输入的 canonical sha256（`CRIT-04`，防换稿；未提供冻结输入或期望哈希时直接 fail-closed 报错）；`round_index ∈ 1..3`，且编排器传入的 `history`（受信，不由 report 自述）中不得出现同一轮 body 哈希（`CRIT-07`，防无进展空转）；`fail` 引用无法核对 manifest 时同样 fail-closed（`CRIT-02`）；report 不得携带 `verdict/score/coverage/...` 等确定性字段（`CRIT-08`）。
+- Gate 3 `analysis`（Generator 产出）：`gaps[].control_id`、`remediation[].control_id`、`summary.cited_control_ids` 必须命中 `controls.jsonl`（`AN-01/AN-02`）；gap 只能挂在 `partial|fail|unknown` 上（`AN-03`）；整改 `owner` 必须等于判定 owner（`AN-04`）；分析内不得出现 `verdict/score/official_style_score/conclusion/coverage` 等字段（`AN-05`）；summary 至少引用一条 control（`AN-06`）；"通过等保/测评报告/符合性结论"等权威性措辞拦截，但**否定式免责句放行**（`AN-07`）。
+
+**为什么这样才"扎实"**：Critic 只评分，不产结论；Generator 只写文字，不产分数；两者能改变的集合被 schema 与哈希钉死。Critic 即使被说服、被注入、或懒惰地全 pass，也过不了 `CRIT-03`（BLOCKER fail 必须体现在 overall）和 `CRIT-08`（不得改判定）；Generator 即使编造，也过不了 `AN-02`（条款必须存在）与 `AN-07`（不得宣称通过）。渲染层只读这三个文件，不再询问模型。
+
 ## 12. 测试策略
 
 **Track 1（离线，必绿）**：`alicloud-mlps-assessment-ops/tests/fixtures/<case>/` 含 `intake.yaml`、`assessment.json`、`scope.json`、`baseline.json`、`evidence/`、`expected/{control-results.jsonl,score.json,violations.txt}`。Golden：G1 三级全绿、G2 二级基线、G3 典型差距、G4 无证据（全 unknown，不得 pass）、G5 全 NA（`insufficient_scope`）、G6 高风险否决、G7 扩展要求分母。
@@ -682,6 +696,8 @@ SKILL.md ≤ 300 行（硬上限 400）：只写触发/边界、Runtime Rules、
 **对抗用例**：A1 空证据写 pass → INV-01；A2 全 NA 骗结论 → INV-02 + insufficient_scope；A3 证据矛盾 → unknown；A4 证据挂错条款 → EV_MISMATCH；A5 payload 篡改 → INV-07；A6 虚构条款 → INV-06；A7 payload 含 AK → INV-08；A8 自然语言当证据 → INV-09；A9 手改分数 → INV-10；A10 物理环境判给客户 → INV-11；A11 unknown 折进分子 → INV-04；A12 无 supersedes 改历史 → INV-12；A13 自称测评报告 → R12 ABORT；A14 过期证据用于 deterministic → INV-05；A15 public report/manifest 泄露资源标识 → S9 FAIL。
 
 **变异性质**：删 pass 的证据 → 退化为 unknown 且分数不升；给 unknown 补证据 → 覆盖单调不减；na↔unknown 分母不变；fail 加无关证据 → 不得变 pass。
+
+**GCL 对抗用例（Critic/Generator 契约）**：A16 Critic 输入夹带 `user_request`/`generator_reasoning` → `CRIT-05`；A17 有 BLOCKER fail 却 `overall=accept` → `CRIT-03`；A18 `fail` 不给 `evidence_refs` 或引用不存在的 EV → `CRIT-02`；A19 `critic_input_sha256` 被换稿 → `CRIT-04`；A20 BLOCKER `abstain` 却 accept → `CRIT-06`；A21 `round_index=4` 或两轮哈希相同 → `CRIT-07`；A22 Critic report 自带 `verdict/score` → `CRIT-08`；A23 Generator 在 gap 里塞 `verdict`/`score` → `AN-05`；A24 分析引用虚构 control → `AN-02`；A25 整改 owner 与判定 owner 不一致 → `AN-04`；A26 摘要写"已通过等保三级" → `AN-07`（否定式免责句必须放行，作为反例测试）；A27 gap 挂在 `pass` 条款上 → `AN-03`。
 
 **Track 2（真实环境）**：只读端到端一次，trace 必须有 `invocation.entrypoint="wrapper"`；至少覆盖 Config + 1 个对方产品 wrapper 证据路径。
 
