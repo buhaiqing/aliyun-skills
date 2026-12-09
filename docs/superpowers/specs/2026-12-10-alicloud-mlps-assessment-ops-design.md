@@ -348,8 +348,8 @@ confidence_band         = f(evidence_coverage_ratio, unknown_ratio, deterministi
 conclusion              = g(official_style_score, evidence_coverage_ratio, high_risk_flags)
 ```
 
-其中 `P/Pc/F/U` = pass/partial/fail/unknown 计数，`N_A` = 非 na 项数。`N_A = 0` 时不出百分比，结论 `insufficient_scope`。置信带 HIGH/MEDIUM/LOW 为设计参数（覆盖率 ≥0.85 且未知 ≤5% 且确定性占比 ≥0.7 才 HIGH；LOW 时只给区间与未知清单）。
-**结论合成规则（按序命中）**：`N_A=0 → insufficient_scope`；高风险 `fail` ≥1 → `不符合`；score <60 → `不符合`；60 ≤ score ≤90 → `基本符合`；score >90 且 `high_risk_flags` 非空 → `基本符合`；score >90 且 `unknown_ratio` >5% → `基本符合（暂定）`；否则 `符合`。带未知永不宣称“符合”（比官方更保守）。
+其中 `P/Pc/F/U` = pass/partial/fail/unknown 计数，`N_A` = 非 na 项数，`deterministic_share` 的分子只统计非 `na` 行。`N_A = 0` 时不出百分比，结论 `insufficient_scope`。置信带 HIGH/MEDIUM/LOW 为设计参数（覆盖率 ≥0.85 且未知 ≤5% 且确定性占比 ≥0.7 才 HIGH；LOW 时只给区间与未知清单）。
+**结论合成规则（按序命中）**：`N_A=0 → insufficient_scope`；`evidence_coverage_ratio=0` 且 `unknown_ratio=1` → `证据不足，无法给出结论`；高风险 `fail` ≥1 → `不符合`；score <60 → `不符合`；60 ≤ score ≤90 → `基本符合`；score >90 且 `high_risk_flags` 非空 → `基本符合`；score >90 且 `unknown_ratio` >5% → `基本符合（暂定）`；否则 `符合`。带未知永不宣称“符合”（比官方更保守）。
 控制结果字段名为 `coverage`（枚举 evidenced/partial/unevidenced）；计分侧字段名为 `evidence_coverage_ratio`，两者不得混用。
 
 ### 7.6 分析阶段 GCL rubric（12 条）

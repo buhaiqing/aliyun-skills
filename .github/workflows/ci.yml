@@ -112,6 +112,11 @@ jobs:
       - name: topo-discovery tests
         run: cd alicloud-topo-discovery && python -m pytest tests/ -v --tb=short
 
+      - name: MLPS skill tests
+        run: |
+          python3 -m pytest alicloud-mlps-assessment-ops/tests/ -q
+          bash alicloud-mlps-assessment-ops/tests/test_wrapper.sh
+
       - name: Product-skill doc/contract tests (43 skills)
         run: python3 -m pytest scripts/skill_docs_test.py -v --tb=short
 

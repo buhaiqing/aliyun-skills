@@ -309,14 +309,48 @@ def test_judge_bundle_is_idempotent_and_covers_every_control(tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def _c(v, cov="evidenced", risk="low", domain="CTR"):
-    return {"verdict": v, "coverage": cov, "risk_class": risk, "domain": domain}
+def _c(v, cov="evidenced", risk="low", domain="CTR", conf=None):
+    row = {"verdict": v, "coverage": cov, "risk_class": risk, "domain": domain}
+    if conf:
+        row["confidence"] = conf
+    return row
 
 
 def test_all_na_is_insufficient_scope():
     s = score([_c("na")], {"controls": []}, {})
     assert s["official_style_score"] is None
     assert s["conclusion"] == "insufficient_scope"
+
+
+def test_deterministic_share_ignores_na_rows():
+    controls = [_c("na", conf="deterministic")] * 5 + [_c("unknown", "unevidenced", conf="interpretive")]
+    s = score(controls, {"controls": []}, {})
+    assert s["deterministic_share"] == 0.0
+    assert s["confidence_band"] == "low"
+
+
+def test_confidence_band_high_requires_effective_deterministic_share():
+    controls = [_c("pass", conf="deterministic") for _ in range(9)] + [
+        _c("pass", conf="interpretive")
+    ]
+    s = score(controls, {"controls": []}, {})
+    assert s["deterministic_share"] == 0.9
+    assert s["confidence_band"] == "high"
+
+
+def test_conclusion_boundaries_90_and_91():
+    ninety = score([_c("pass")] * 90 + [_c("fail")] * 10, {"controls": []}, {})
+    ninety_one = score([_c("pass")] * 91 + [_c("fail")] * 9, {"controls": []}, {})
+    assert ninety["official_style_score"] == 90.0
+    assert ninety["conclusion"] == "基本符合"
+    assert ninety_one["official_style_score"] == 91.0
+    assert ninety_one["conclusion"] == "符合"
+
+
+def test_zero_coverage_is_insufficient_evidence():
+    s = score([_c("unknown", "unevidenced")] * 3, {"controls": []}, {})
+    assert s["evidence_coverage_ratio"] == 0.0
+    assert s["conclusion"] == "证据不足，无法给出结论"
 
 
 def test_high_risk_fail_vetoes_score():
@@ -548,7 +582,7 @@ CASES = ["G1-full-pass", "G2-level2-baseline", "G3-typical-gaps", "G4-no-evidenc
 @pytest.mark.parametrize("case", CASES)
 def test_golden_bundle(case):
     bundle = GOLDEN / case
-    assert main(["bundle", "--from-bundle", str(bundle)]) == 0
+    assert main(["bundle", "--from-bundle", str(bundle), "--no-render"]) == 0
     expected = json.loads((bundle / "expected" / "score.json").read_text())
     actual = json.loads((bundle / "score.json").read_text())
     assert actual["conclusion"] == expected["conclusion"]

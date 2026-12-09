@@ -27,7 +27,7 @@
 | `N_effective` | `N_A` = 非 `na` 项数（判定分母） |
 | `N_auto` / `N_semi` / `N_manual` / `N_none` | 四条证据路径各自数量 |
 | 取证路径覆盖率 | 已取证路径项 / `N_A` |
-| 机器判定率 | `confidence=deterministic` 项 / `N_A` |
+| 机器判定率 | 有效项中 `confidence=deterministic` 的计数 / `N_A`（`na` 不计分子） |
 
 **禁止输出单一"合规率"。** 任何符合率必须配三段式：判定分布 / 有效分母 / 覆盖构成。
 `N_na` 的分列同时是 NA 告警的输入（>30% 置顶 `[WARN]`，只统计三类理由）。
@@ -69,7 +69,7 @@ conclusion              = g(official_style_score, evidence_coverage_ratio, high_
 `score.json` 同时写：`official_style_score`、`technical_scope_score`、`score_interval`、
 `evidence_coverage_ratio`、`unknown_ratio`、`partial_ratio`、`deterministic_share`、
 `high_risk_flags`、`confidence_band`、`conclusion`、`counts`（含 `effective` 与 `na`）。
-`deterministic_share` = `confidence=deterministic` 项数 / `N_A`。
+`deterministic_share` = `verdict != na` 且 `confidence=deterministic` 的项数 / `N_A`；`na` 行即使带 `confidence=deterministic` 也不计入分子。
 
 `score_interval` 是**乐观上界**：把全部 `unknown` 当成会变成 `pass`。报告必须并列基数与区间，
 单点值不得脱离区间单独呈现。`N_A = 0` 时不出任何百分比（字段为 `null`）。
@@ -79,6 +79,7 @@ conclusion              = g(official_style_score, evidence_coverage_ratio, high_
 | # | 条件 | 结论 |
 |---|---|---|
 | 1 | `N_A = 0` | `insufficient_scope` |
+| 1b | `evidence_coverage_ratio = 0` ∧ `unknown_ratio = 1` | `证据不足，无法给出结论` |
 | 2 | 高风险项中 `verdict=fail` 的数量 ≥ 1 | `不符合` |
 | 3 | `official_style_score < 60` | `不符合` |
 | 4 | `60 ≤ official_style_score ≤ 90` | `基本符合` |

@@ -65,7 +65,7 @@ metadata:
 
 规则：
 
-1. `<conclusion>` 只能取 `符合 / 基本符合 / 基本符合（暂定） / 不符合 / insufficient_scope`，由 `score()` 按 SPEC §7.5 顺序合成，**禁止手写**。
+1. `<conclusion>` 只能取 `符合 / 基本符合 / 基本符合（暂定） / 不符合 / 证据不足，无法给出结论 / insufficient_scope`，由 `score()` 按 SPEC §7.5 顺序合成，**禁止手写**。
 2. 数字必须与矩阵逐行对账：摘要计数来自 `matrix.json.counts`，矩阵缺 `counts` 时才回退 `score.json.counts`。
 3. 置信度只写 `high / medium / low` + 3 条依据，**不写百分比**。
 4. 禁用措辞：`通过测评`、`达到 N 级要求`、`符合性结论`（`gcl_validate.py` 的 `AN-07` 会拦截；否定式免责句放行）。

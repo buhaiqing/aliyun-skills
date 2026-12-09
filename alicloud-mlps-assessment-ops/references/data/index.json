@@ -1,5 +1,5 @@
 {
-  "baseline_version": "efab11ad7e9a",
+  "baseline_version": "ae8fbbf1b95b",
   "controls": [
     {
       "applicability": {
@@ -1451,6 +1451,13 @@
         },
         {
           "judged_by": "rule:BND.boundary-access-control",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:SLB访问控制列表不允许配置所有地址段"
+        },
+        {
+          "judged_by": "rule:BND.boundary-access-control",
           "kind": "api_response",
           "mapping_strength": "partial",
           "predicate": "$.compliant == true",
@@ -1598,6 +1605,13 @@
         },
         {
           "judged_by": "rule:BND.boundary-audit",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:开启操作审计全量日志跟踪"
+        },
+        {
+          "judged_by": "rule:BND.boundary-audit",
           "kind": "api_response",
           "mapping_strength": "partial",
           "predicate": "$.compliant == true",
@@ -1721,6 +1735,13 @@
       "control_id": "GB/T 22239-2019:7.1.4.1.a",
       "domain": "CMP",
       "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.identity-authentication",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:RAM用户密码策略符合要求"
+        },
         {
           "judged_by": "rule:CMP.identity-authentication",
           "kind": "config_rule",
@@ -2016,6 +2037,13 @@
           "kind": "config_rule",
           "mapping_strength": "partial",
           "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:不存在超级管理员"
+        },
+        {
+          "judged_by": "rule:CMP.compute-access-control",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
           "probe": "config:rule:RAM用户在指定时间内有登录行为"
         },
         {
@@ -2077,6 +2105,13 @@
       "control_id": "GB/T 22239-2019:7.1.4.3.a",
       "domain": "CMP",
       "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.compute-audit",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:开启操作审计全量日志跟踪"
+        },
         {
           "judged_by": "rule:CMP.compute-audit",
           "kind": "config_rule",
@@ -6880,6 +6915,13 @@
           "kind": "config_rule",
           "mapping_strength": "partial",
           "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:SLB访问控制列表不允许配置所有地址段"
+        },
+        {
+          "judged_by": "rule:BND.boundary-access-control",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
           "probe": "config:rule:专有网络ACL未开放风险端口"
         },
         {
@@ -7226,6 +7268,13 @@
         },
         {
           "judged_by": "rule:BND.boundary-audit",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:开启操作审计全量日志跟踪"
+        },
+        {
+          "judged_by": "rule:BND.boundary-audit",
           "kind": "api_response",
           "mapping_strength": "partial",
           "predicate": "$.compliant == true",
@@ -7394,6 +7443,13 @@
       "control_id": "GB/T 22239-2019:8.1.4.1.a",
       "domain": "CMP",
       "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.identity-authentication",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:RAM用户密码策略符合要求"
+        },
         {
           "judged_by": "rule:CMP.identity-authentication",
           "kind": "config_rule",
@@ -7791,6 +7847,13 @@
       "control_id": "GB/T 22239-2019:8.1.4.2.d",
       "domain": "CMP",
       "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.compute-access-control",
+          "kind": "config_rule",
+          "mapping_strength": "partial",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:rule:不存在超级管理员"
+        },
         {
           "judged_by": "rule:CMP.compute-access-control",
           "kind": "config_rule",

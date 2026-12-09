@@ -591,6 +591,8 @@ def conclusion(
     """Conclusion in the exact order of spec §7.5; never optimistic."""
     if official is None or n_effective <= 0:
         return "insufficient_scope"
+    if coverage_ratio == 0 and unknown_ratio >= 1:
+        return "证据不足，无法给出结论"
     if high_risk_fails:
         return "不符合"
     if official < 60:
@@ -637,7 +639,9 @@ def score(controls, baseline=None, rules=None):
     effective = counts["effective"]
     partial_ratio = counts["partial"] / effective if effective else 0.0
     deterministic = sum(
-        1 for c in controls if c.get("confidence") == "deterministic"
+        1
+        for c in controls
+        if c.get("verdict") != "na" and c.get("confidence") == "deterministic"
     )
     deterministic_share = deterministic / effective if effective else 0.0
 

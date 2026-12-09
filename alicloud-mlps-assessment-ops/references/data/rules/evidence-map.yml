@@ -32,6 +32,7 @@ mappings:
   "GB/T 22239-2019:7.1.3.2.b":
     - {kind: "api_response", probe: "ecs:DescribeSecurityGroups", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
   "GB/T 22239-2019:7.1.3.2.c":
+    - {kind: "config_rule", probe: "config:rule:SLB访问控制列表不允许配置所有地址段", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
     - {kind: "api_response", probe: "vpc:DescribeNetworkAcls", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
   "GB/T 22239-2019:7.1.3.3":
     - {kind: "config_rule", probe: "config:rule:使用DDoS防护防止DDoS攻击风险", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
@@ -42,6 +43,7 @@ mappings:
     - {kind: "config_rule", probe: "config:rule:WAF3实例开启指定防护规则", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}
     - {kind: "config_rule", probe: "config:rule:使用Web防火墙对网站或APP进行安全防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}
   "GB/T 22239-2019:7.1.3.5.a":
+    - {kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
     - {kind: "api_response", probe: "actiontrail:LookupEvents", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
   "GB/T 22239-2019:7.1.3.5.b":
     - {kind: "config_rule", probe: "config:rule:RDS实例开启SQL审计", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
@@ -50,6 +52,7 @@ mappings:
   "GB/T 22239-2019:7.1.3.5.c":
     - {kind: "api_response", probe: "sls:GetLogStore", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
   "GB/T 22239-2019:7.1.4.1.a":
+    - {kind: "config_rule", probe: "config:rule:RAM用户密码策略符合要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
     - {kind: "api_response", probe: "ram:GetPasswordPolicy", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
   "GB/T 22239-2019:7.1.4.1.b":
     - {kind: "api_response", probe: "ram:GetSecurityPreference", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
@@ -70,6 +73,7 @@ mappings:
     - {kind: "config_rule", probe: "config:rule:RAM用户访问设置人员和程序分离", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
     - {kind: "api_response", probe: "ram:ListAccessKeys", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
   "GB/T 22239-2019:7.1.4.2.d":
+    - {kind: "config_rule", probe: "config:rule:不存在超级管理员", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
     - {kind: "config_rule", probe: "config:rule:RAM用户在指定时间内有登录行为", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
     - {kind: "config_rule", probe: "config:rule:不存在闲置的RAM权限策略", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
     - {kind: "config_rule", probe: "config:rule:RAM用户组非空", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
@@ -78,6 +82,7 @@ mappings:
     - {kind: "config_rule", probe: "config:rule:RAM用户访问设置人员和程序分离", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
     - {kind: "api_response", probe: "ram:ListPolicies", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
   "GB/T 22239-2019:7.1.4.3.a":
+    - {kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
     - {kind: "api_response", probe: "actiontrail:DescribeTrails", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
   "GB/T 22239-2019:7.1.4.3.b":
     - {kind: "config_rule", probe: "config:rule:RDS实例开启SQL审计", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
@@ -163,6 +168,7 @@ mappings:
   "GB/T 22239-2019:8.1.3.2.b":
     - {kind: "api_response", probe: "ecs:DescribeSecurityGroups", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
   "GB/T 22239-2019:8.1.3.2.c":
+    - {kind: "config_rule", probe: "config:rule:SLB访问控制列表不允许配置所有地址段", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
     - {kind: "config_rule", probe: "config:rule:专有网络ACL未开放风险端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
     - {kind: "config_rule", probe: "config:rule:SLB实例所有运行中的监听都设置访问控制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
     - {kind: "config_rule", probe: "config:rule:ALB实例所有运行中的监听都设置访问控制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
@@ -188,6 +194,7 @@ mappings:
     - {kind: "config_rule", probe: "config:rule:使用Web防火墙对网站或APP进行安全防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}
     - {kind: "config_rule", probe: "config:rule:使用云安全中心企业版", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}
   "GB/T 22239-2019:8.1.3.5.a":
+    - {kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
     - {kind: "api_response", probe: "actiontrail:LookupEvents", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
   "GB/T 22239-2019:8.1.3.5.b":
     - {kind: "config_rule", probe: "config:rule:在云安全中心开启指定类型的主动防御", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
@@ -200,6 +207,7 @@ mappings:
   "GB/T 22239-2019:8.1.3.5.d":
     - {kind: "api_response", probe: "sls:GetLogStore", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
   "GB/T 22239-2019:8.1.4.1.a":
+    - {kind: "config_rule", probe: "config:rule:RAM用户密码策略符合要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
     - {kind: "api_response", probe: "ram:GetPasswordPolicy", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
   "GB/T 22239-2019:8.1.4.1.b":
     - {kind: "config_rule", probe: "config:rule:阿里云账号开启MFA", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
@@ -228,6 +236,7 @@ mappings:
     - {kind: "config_rule", probe: "config:rule:RAM用户访问设置人员和程序分离", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
     - {kind: "api_response", probe: "ram:ListAccessKeys", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
   "GB/T 22239-2019:8.1.4.2.d":
+    - {kind: "config_rule", probe: "config:rule:不存在超级管理员", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
     - {kind: "config_rule", probe: "config:rule:RAM用户在指定时间内有登录行为", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
     - {kind: "config_rule", probe: "config:rule:不存在闲置的RAM权限策略", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
     - {kind: "config_rule", probe: "config:rule:RAM用户组非空", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
