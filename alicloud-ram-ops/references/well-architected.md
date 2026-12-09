@@ -25,7 +25,7 @@ This skill's operations are evaluated against Alibaba Cloud's [Well-Architected 
 Phase 1: Verify — sts GetCallerIdentity to confirm credentials are still valid
 Phase 2: Restore — If locked out, use root account to re-grant access
 Phase 3: Validate — ListUsers/ListPolicies to confirm permissions are correct
-```markdown
+```
 
 ## 成本 (Cost)
 

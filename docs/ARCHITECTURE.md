@@ -33,7 +33,7 @@
 03:25  连接数恢复正常
 
 总耗时：25 分钟。这 25 分钟里，500 个用户看到了超时页面。
-```markdown
+```
 
 ### 有了 Agent Runtime 之后
 
@@ -121,7 +121,7 @@
 │  │  Langfuse Trace → Token 用量 → 执行耗时 → 成功率                   │   │
 │  └──────────────────────────────────────────────────────────────────┘   │
 └──────────────────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 > Trace schema 详见 [SPEC-2026-07-29-chat-context](../superpowers/specs/2026-07-29-unified-chat-context-tracing-design.md) 与 [ADR-001](architecture/ADR-001-unified-chat-context-tracing.md)。
 
@@ -194,7 +194,7 @@ Phase 1（当前）          Phase 2（预留）            Phase 3（预留）
 + Tool Registry
 
 3 个月                   3 个月                      6 个月
-```markdown
+```
 
 ---
 

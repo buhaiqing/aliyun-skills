@@ -137,7 +137,7 @@ cat alicloud-redis-ops/scripts/redis-cli-install.sh   # 或 bat / less (如已�
 # 在执行 ensure_redis_cli 前
 echo "127.0.0.1 mirrors.cloud.aliyuncs.com" >> /etc/hosts
 # 这样镜像探测会失败，自动 fallback 到官方源
-```text
+```
 
 如果你需要"内置可关闭开关"作为功能，请告诉我们。
 
@@ -145,16 +145,16 @@ echo "127.0.0.1 mirrors.cloud.aliyuncs.com" >> /etc/hosts
 
 执行后看日志，**有这一行说明加速生效**：
 
-```json
+```text
 [14:32:01] [DIAG] aliyun_ecs=yes
 [14:32:01] [INSTALL] apt_mirror=aliyun-internal     ← 这里说明已切换
 [14:32:08] [RESULT] INSTALL=SUCCESS
 [14:32:08] [DIAG] install_duration=7s              ← 通常 < 15s
-```text
+```
 
 **没切换的情况**（也是正常的，仅速度慢一些）：
 
-```json
+```text
 [14:32:01] [DIAG] aliyun_ecs=no                    ← 不是阿里云 ECS
 [14:32:01] [INSTALL] pkg_manager=apt pkg=redis-tools
 [14:32:38] [RESULT] INSTALL=SUCCESS
@@ -290,13 +290,13 @@ file /tmp/test-redis-cli  # 应输出 ELF 64-bit LSB executable
 ✓ 大小：通常 1-3 MB
 ✗ macOS 的 redis-cli 不能用（Mach-O 格式）
 ✗ Windows 的 .exe 不能用
-```text
+```
 
 #### 怎么验证它生效了？
 
 **生效**的日志：
 
-```json
+```text
 [14:32:01] [DIAG] OFFLINE_BIN_URL=SET
 [14:32:01] [INSTALL] strategy=offline url=https://my-bucket.../redis-cli-7.2-musl-amd64
 [14:32:02] [RESULT] INSTALL=SUCCESS

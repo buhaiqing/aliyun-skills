@@ -45,7 +45,7 @@ python3 scripts/token_rollup.py local-token-report --since-minutes 120
 
 ### 3.1 JSON 输出（与 langfuse-token-report 完全对齐）
 
-```json
+```text
 {
   "version": "<ROLLUP_VERSION>",
   "source": "local",

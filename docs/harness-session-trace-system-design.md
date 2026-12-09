@@ -40,7 +40,7 @@
 
 ```bash
 bash scripts/test-langfuse-gray-skills.sh
-```text
+```
 
 验证结果：
 
@@ -101,7 +101,7 @@ IDE 窗口 (Trae / Claude Code / Open Code / ...)
     └── 持久化: .runtime/traces/<skill-tag>/{trace_id}.json
     │
     └── Span = 修复/优化/熔断等子操作
-```markdown
+```
 
 ### 2.2 Session ID 生成规则
 
@@ -153,7 +153,7 @@ Claude Code 对话 C（不同工作目录: /Users/xxx/project-b）:
 
 第二天再调用:
   Session: sess-a1b2c3d4-20260618  ← 新的一天，新 Session
-```markdown
+```
 
 ### 2.3 Trace ID 生成规则
 
@@ -180,7 +180,7 @@ trace_id = "trace-{session_id}-{timestamp}-{RANDOM}"
     "trace_count": 5,
     "status": "active"
 }
-```markdown
+```
 
 **Phase 3 TEL 扩展**（`skillopt-session-*.json`，2026-06）：
 
@@ -283,7 +283,7 @@ trace_id = "trace-{session_id}-{timestamp}-{RANDOM}"
         "trace_display_severity_source": "rule_engine_fallback"
     }
 }
-```markdown
+```
 
 ### 2.6 Span 事实层与 Trace Judge 层
 
@@ -362,7 +362,7 @@ Span runtime facts
   -> rule_* deterministic judgment
   -> optional LLM-as-a-Judge writes judge_*
   -> trace_display_* selects final display severity/source
-```text
+```
 
 Langfuse 实际上报约定：
 
@@ -417,7 +417,7 @@ LLM 覆盖规则判定时必须写入：
   "trace_display_severity": "ERROR",
   "trace_display_severity_source": "llm_judge"
 }
-```markdown
+```
 
 ---
 
@@ -529,7 +529,7 @@ skillopt_session_init() {
         printf '%s\n' "$updated" > "$session_file"
     fi
 }
-```bash
+```
 
 ### 3.3 Trace 管理
 
@@ -767,7 +767,7 @@ _skillopt_langfuse_update_trace() {
             }
         }]}')"
 }
-```bash
+```
 
 ### 3.5 集成到 skillopt_wrap()
 
@@ -868,7 +868,7 @@ skillopt_wrap() {
 ```bash
 # Trae 为每个任务窗口自动设置
 export TRAE_SESSION_ID="task-abc123"
-```bash
+```
 
 #### Claude Code
 
@@ -882,7 +882,7 @@ export CLAUDE_CONVERSATION_ID="conv-20260617-abc123"
 ```bash
 # Open Code 在 Agent 执行时注入
 export OPENCODE_SESSION_ID="session-xyz789"
-```markdown
+```
 
 #### 无 IDE（CLI 直接使用）
 
@@ -915,7 +915,7 @@ CLI 直接使用（未配置，工作目录: /Users/xxx/project-b）:
 ┌─ Session: sess-e5f6g7h8-20260617 ─────────────┐
 │  └── Trace: SLB DescribeLoadBalancers (success)│
 └────────────────────────────────────────────────┘
-```markdown
+```
 
 ---
 
@@ -997,7 +997,7 @@ export LANGFUSE_SECRET_KEY="sk-lf-xxxxx"
 ./scripts/cms-skillopt-wrapper.sh DescribeMetricList \
     --skillopt-enable \
     --Namespace acs_ecs_dashboard --MetricName CPUUtilization
-```markdown
+```
 
 ### 7.2 可选配置（Session ID 相关）
 
@@ -1047,7 +1047,7 @@ Trace Judge 默认开启，默认优先使用 LLM-as-a-Judge。Judge **不 gate*
 ```text
 Session ID = sess-{工作目录hash}-{日期}
 示例: sess-a1b2c3d4-20260617
-```markdown
+```
 
 - 同项目同天的调用自动归为同一 Session
 - 不同项目或不同天自动隔离
@@ -1140,7 +1140,7 @@ test_trace_lifecycle() {
     skillopt_trace_end "success"
     assert_empty "$SKILLOPT_CURRENT_TRACE_ID"
 }
-```markdown
+```
 
 ### 11.2 集成测试
 
@@ -1176,7 +1176,7 @@ bash scripts/test-langfuse-gray-skills.sh
 ```text
 Session: sess-gray-skills-it-1781658940
 PASS=52, FAIL=0, TOTAL=52
-```markdown
+```
 
 ---
 

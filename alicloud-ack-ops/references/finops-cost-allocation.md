@@ -46,4 +46,4 @@ kubectl get pvc -A -o custom-columns='NAMESPACE:.metadata.namespace,PVC:.metadat
 
 echo ""
 echo "Note: For precise cost calculation, integrate with billing data via alicloud-billing-ops"
-```text
+```

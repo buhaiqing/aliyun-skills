@@ -185,7 +185,7 @@ SKILLOPT_LANGFUSE_ENABLED=false           # remote Langfuse ingest
 
 ### 3.3 `skillopt_log()` — Structured Logging
 
-```json
+```text
 [2026-06-16T10:30:00+0800] [ECS-SkillOpt] SkillOpt initialized: enabled=true, log_file=...
 [2026-06-16T10:30:01+0800] [ECS-SkillOpt] Attempting to repair error: Throttling.User for command: ecs DescribeInstances
 [2026-06-16T10:30:03+0800] [ECS-SkillOpt] Successfully repaired throttling error
@@ -380,7 +380,7 @@ fi
 
 # Wrap the command with SkillOpt
 skillopt_wrap "[product] $@"
-```bash
+```
 
 The only difference between skills is the **product prefix** (e.g. `ecs`, `mongodb`, `cs` for ACK).
 
@@ -497,7 +497,7 @@ User invokes command
 
 ### Log Output Example
 
-```json
+```text
 [2026-06-16T10:30:00+0800] [ECS-SkillOpt] SkillOpt initialized: enabled=true
 [2026-06-16T10:30:00+0800] [ECS-SkillOpt] Running dynamic configuration optimization
 [2026-06-16T10:30:00+0800] [ECS-SkillOpt] Executing: aliyun ecs DescribeInstances ...
@@ -677,7 +677,7 @@ Validates that **cms + ecs + oss** share one `HARNESS_SESSION_ID` and traces app
 
 # Local traces always written; --local skips Langfuse HTTP verification only
 ./scripts/test-multi-skill-session.sh --local
-```text
+```
 
 **Pass criteria (full mode, 11 checks)**:
 
@@ -876,6 +876,6 @@ if [[ "$SKILLOPT_ENABLED" != "true" ]]; then
  local rc=$?
  skillopt_trace_end ... "$SKILLOPT_LAST_OUTPUT" # ← empty!
 fi
-```text
+```
 
 **Why**: `skillopt_run_aliyun` captures both stdout and stderr to a temp file, assigns it to `SKILLOPT_LAST_OUTPUT`, and returns the exit code. `skillopt_trace_end` persists this output to the **local** trace JSON (always) and mirrors to Langfuse when enabled. Without this capture, local trace `output` and optional Langfuse payload stay empty.

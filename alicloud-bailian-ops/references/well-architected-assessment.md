@@ -70,13 +70,13 @@
 
 ### Response
 1. Switch to backup region (cn-shanghai)
-   ```bash
+```
    export ALIBABA_CLOUD_REGION_ID=cn-shanghai
 ```yaml
 
 2. Verify model availability
 
-   ```bash
+```
    aliyun bailian ListModels --RegionId cn-shanghai
 ```markdown
 

@@ -289,6 +289,10 @@ npx markdownlint-cli2 "alicloud-*/SKILL.md"
 # CLI version baseline check (AGENTS.md §14.0, must be >= 3.3.23)
 aliyun version
 
+# Markdown fence + JSON block gate (§18.8)
+python3 scripts/audit-fence-parity.py .
+python3 -m pytest scripts/test_fence_tools.py -q
+
 # Docker sandbox
 docker compose --profile dev up -d        # Development
 docker compose --profile runtime up -d    # Minimal runtime
@@ -462,11 +466,13 @@ $(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-1H +%Y-%
 1. **单点收口**：所有 `aliyun` 执行（含 lib 内部调用、wrapper fallback）都必须经 `skillopt_run_aliyun`，不得裸调 `aliyun`。
 2. **Trace 含 `invocation` 来源块**：Wrapper 路径 trace 的顶层必须含
    ```json
+   {
    "invocation": {
      "entrypoint": "wrapper",
      "wrapper": "<product>-harness-wrapper.sh",
      "wrapper_version": "<SKILLOPT_HARNESS_LIB_VERSION>",
      "raw_command": null
+   }
    }
    ```
    绕过 Wrapper（被 `require_skillopt_wrapper` 守卫拒绝）的调用由 `skillopt_run_aliyun` 发射 `entrypoint: "direct"` trace（`invocation.raw_command` = 原始命令行），仍返回 64 拒绝。测试上下文（`_SKILLOPT_SKIP_WRAPPER_CHECK=1`）豁免。
@@ -475,7 +481,7 @@ $(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-1H +%Y-%
 
 ### 数据契约（trace-*.json 顶层）
 
-```json
+```text
 "invocation": {
   "entrypoint": "wrapper" | "direct",
   "wrapper": "string | null",
@@ -569,3 +575,43 @@ Markdown 标题转 GitHub 锚点的规则：`lower` → 删除所有**非** `[�
 | **FM-R6** | 优化后删 dead code | grep 确认只有测试 import 则删除 | 保留旧函数，漂移 + 歧义 |
 | **FM-R7** | review 轮次 ROI | ≥2 轮（功能+安全/性能）；>3 轮 ROI 递减 | 跳过 review |
 | **FM-R8** | code-reviewer fallback | 调用→失败→自审→二轮 | 跳过直接 ship |
+
+### 18.8 代码围栏与 JSON 块门禁（`scripts/audit-fence-parity.py`）
+
+> 2026-12 全仓库扫描沉淀。一个被污染的闭合围栏会让后续**整篇文档渲染成代码块**，Agent 与人都读不到结构——这是本仓库历史上最大的可读性缺陷来源。
+
+**检查项（CI 硬门禁，退出码非 0 即失败）**
+
+| 代码 | 含义 | 修复方式 |
+|------|------|----------|
+| **FENCE001** | 闭合围栏带了语言标签（` ```json ` 当闭合并用） | 改为裸 ` ``` `，缩进与开围栏一致 |
+| **FENCE002** | 围栏从未闭合 | 补裸闭合围栏；若开围栏是误入的散文行则删除该行 |
+| **FENCE003** | 源码里有 ATX 标题，但渲染结果中没有（被吞进 `<pre>`） | 闭合其上方未闭合的块 |
+| **FENCE005** | ` ```json ` 块内容按 `json.loads` 解析失败 | 内容非 JSON → 重标 `text`；是 JSON 片段 → 外套 `{}` 或 `[]`；是 `jsonc`（含注释/尾逗号）→ 标 `jsonc` |
+| **FENCE004** | pandoc 渲染出的 `<pre>` 少于源文件声明的围栏对数（辅助信号） | 同 FENCE001/002，先找未被识别的闭合器 |
+| **FENCE006** | 闭合围栏缩进小于开围栏（列表内常见） | 闭合围栏缩进对齐开围栏，否则 gfm/pandoc 不闭合 |
+
+**工具分工**
+
+- `scripts/audit-fence-parity.py [path]` — 只读门禁；`/` 或路径参数，逐文件输出 `FAIL <file>` + 可执行修复指令。
+- `scripts/fix-fence-closers.py [--check] [--apply] [path]` — 只重写围栏行（标签闭合器重写为裸围栏、缩进对齐）；**永不改动块内内容**。
+- `scripts/test_fence_tools.py` — 两个工具的回归测试（18 例），CI 与 `skill_docs_test.py` 同批执行。
+
+**判定陷阱（都是实测踩过的假阳性/假阴性）**
+
+| 编号 | 陷阱 | 结论 |
+|------|------|------|
+| **FE-1** | 渲染侧用 `<[^>]+>` 剥标签，会把 `mysql < file.sql` 的后半段当标签吃掉 | 只剥白名单 HTML 元素标签 |
+| **FE-2** | 标题含行内代码（`` （`x`） ``）时，剥标签若插空格会与渲染文本错位 | 剥标签**不插空格**；先 `html.unescape` 再剥 |
+| **FE-3** | 标题含 `__init__.sh` / `SKILL.md` 等下划线强调 | 两侧一律删除 `_`/`*`/`` ` ``，不替换为空格 |
+| **FE-4** | `↔` 与 `↔︎`（带变体选择符）被视为不同标题；全角/半角混用 | `norm()` 去掉 U+FE0E/FE0F/ZWSP 后做 NFKC |
+| **FE-5** | HTML 注释里的 `## 标题` 被当作源码标题 | 跨行跳过 `<!-- ... -->` |
+| **FE-6** | `~~~` 围栏与 ` ``` ` 围栏互不闭合；只认反引号会漏掉整篇 | 围栏状态记录字符，闭合必须同字符且长度 ≥ 开围栏 |
+| **FE-7** | 把示例中的省略记号 `[...]` / `{ ... }` 换成 `[]` / `{}`，会把「有内容」表示成「空」，属编造数据 | 保留省略号并整块标 `text`；只有语义上确实为空才写 `[]` |
+
+**修复协议（顺序不可颠倒）**
+
+1. 先跑 `fix-fence-closers.py --check` 看机械项，再 `--apply`（幂等）。
+2. 再跑 `audit-fence-parity.py <path>`，按 FENCE 码逐项处理；FENCE003 只是症状，必须定位到上方未闭合的块，不要直接改标题。
+3. 只重标非 JSON 内容，不改内容；真 JSON 的**对象片段**（无外层括号）用外套 `{}` 修复，省略记号见 FE-7 保留为 `text`。
+4. 收尾必须 `python3 -m pytest scripts/test_fence_tools.py -q` 与门禁复跑双绿。

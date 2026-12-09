@@ -120,7 +120,7 @@ with remediation steps. Do not auto-retry business errors.
 5. If a side-effect operation is needed and confirmation is missing,
    ASK FOR CONFIRMATION before executing.
 6. Return the final structured output (Markdown report + JSON summary).
-```markdown
+```
 
 <!-- legacy header was: ## Generator Prompt -->
 ---
@@ -166,7 +166,7 @@ results to the Generator's claims.
 
 For the operation(s) in the trace:
 
-```bash
+```
 
 # 1. Re-run the same read operation(s)
 
@@ -192,7 +192,7 @@ aliyun advisor <Op> <args>
 
 Return a JSON object:
 
-```json
+```
 {
   "critic_version": "1.0.0",
   "trace_id": "<from input>",
@@ -232,7 +232,7 @@ Return a JSON object:
 
 ## Trace Input (Critic Receives)
 
-```json
+```
 {trace.json}
 ```markdown
 
@@ -273,13 +273,13 @@ Return a JSON object:
     }
   ]
 }
-```text
+```
 
 **Critic's re-query:**
 
 ```bash
 aliyun advisor describe-advices --product Ecs
-```text
+```
 
 **Critic's JSON output:**
 
@@ -304,7 +304,7 @@ aliyun advisor describe-advices --product Ecs
     "delta": "Re-queried; 5 advices found, matches Generator's count"
   }
 }
-```yaml
+```
 
 ---
 

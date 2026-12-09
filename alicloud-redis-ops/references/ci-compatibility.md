@@ -12,7 +12,7 @@ This guide addresses common issues when running Alibaba Cloud Redis/Tair operati
 
 ```text
 ERROR: mkdir ~/.aliyun/plugins/aliyun-cli-r-kvstore: operation not permitted
-```markdown
+```
 
 **Root Cause:**
 
@@ -36,7 +36,7 @@ ERROR: mkdir ~/.aliyun/plugins/aliyun-cli-r-kvstore: operation not permitted
     # Use SDK fallback instead of CLI
     cd alicloud-redis-ops/scripts
     go run sdk-fallback.go
-```text
+```
 
 **Option B: Pre-install Plugin in CI Image**
 
@@ -51,7 +51,7 @@ RUN aliyun plugin install --names aliyun-cli-r-kvstore
 - name: Run Redis Operations
   run: |
     aliyun r-kvstore describe-instances --RegionId "$ALIBABA_CLOUD_REGION_ID"
-```text
+```
 
 **Option C: Use Temporary Directory**
 
@@ -62,7 +62,7 @@ mkdir -p "$ALIBABA_CLOUD_PLUGIN_DIR"
 
 # Install plugin to temporary directory
 aliyun plugin install --names aliyun-cli-r-kvstore --plugin-dir "$ALIBABA_CLOUD_PLUGIN_DIR"
-```markdown
+```
 
 ### Issue 2: Environment Variables Not Loaded
 
@@ -70,7 +70,7 @@ aliyun plugin install --names aliyun-cli-r-kvstore --plugin-dir "$ALIBABA_CLOUD_
 
 ```text
 ERROR: ALIBABA_CLOUD_ACCESS_KEY_ID is NOT set
-```markdown
+```
 
 **Root Cause:**
 
@@ -94,7 +94,7 @@ steps:
     run: |
       bash scripts/preflight-check.sh
       # Environment variables already set via env section
-```text
+```
 
 **Option B: Create .env File in CI**
 
@@ -112,7 +112,7 @@ steps:
     run: |
       bash scripts/preflight-check.sh
       # Pre-flight check will auto-load .env file
-```markdown
+```
 
 ### Issue 3: Go SDK Version Compatibility
 
@@ -120,7 +120,7 @@ steps:
 
 ```text
 cannot use config (variable of type *v2/client.Config) as *client.Config
-```markdown
+```
 
 **Root Cause:**
 
@@ -144,7 +144,7 @@ steps:
       cd alicloud-redis-ops/scripts
       go mod download
       go run sdk-fallback.go
-```text
+```
 
 **Option B: Use Correct Import Paths**
 
@@ -154,7 +154,7 @@ import openapi "github.com/alibabacloud-go/darabonba-openapi/client"
 
 // Use v2 import path for r-kvstore
 import rkvstore "github.com/alibabacloud-go/r-kvstore-20150101/v2/client"
-```markdown
+```
 
 ### Issue 4: Network Connectivity Restrictions
 
@@ -162,7 +162,7 @@ import rkvstore "github.com/alibabacloud-go/r-kvstore-20150101/v2/client"
 
 ```text
 ERROR: Cannot reach Alibaba Cloud endpoint
-```markdown
+```
 
 **Root Cause:**
 
@@ -185,7 +185,7 @@ steps:
     run: |
       # Proxy settings will be used by SDK/CLI
       bash scripts/preflight-check.sh
-```text
+```
 
 **Option B: Use Self-hosted Runner**
 
@@ -197,7 +197,7 @@ steps:
   - name: Run operations
     run: |
       bash scripts/preflight-check.sh
-```markdown
+```
 
 ## CI Workflow Templates
 
@@ -284,7 +284,7 @@ jobs:
         cd alicloud-redis-ops/scripts
         go mod download
         go run sdk-fallback.go
-```markdown
+```
 
 ### GitLab CI Complete Template
 
@@ -323,7 +323,7 @@ redis-execute:
     - go run sdk-fallback.go
   only:
     - main
-```markdown
+```
 
 ## Best Practices for CI
 
@@ -331,7 +331,7 @@ redis-execute:
 
 ```bash
 bash scripts/preflight-check.sh
-```markdown
+```
 
 ### 2. Prefer SDK Fallback in CI
 
@@ -354,7 +354,7 @@ if aliyun help r-kvstore 2>&1 | grep -q "Usage"; then
 else
     go run scripts/sdk-fallback.go
 fi
-```markdown
+```
 
 ### 5. Validate Results
 
@@ -366,7 +366,7 @@ else
     echo "Operation failed, check logs"
     exit 1
 fi
-```markdown
+```
 
 ## Troubleshooting Checklist
 

@@ -163,7 +163,7 @@ P1 (独立推进)    Sprint 4 (拓扑)        Sprint 2 (并行) -> Sprint 8 (缓
 ✅ F-004 冒烟测试: timestamp/dedup_key 格式正确
 ✅ F-003 Semaphore: acquire(timeout=...) 机制验证通过
 ✅ F-001 subprocess: 100% timeout 覆盖率 (4/4)
-```markdown
+```
 
 **代码变更统计**:
 
@@ -221,7 +221,7 @@ P1 (独立推进)    Sprint 4 (拓扑)        Sprint 2 (并行) -> Sprint 8 (缓
 ✅ A3-P2: 空数组输出 `[DIAG] 默认服务器组`
 ✅ B1: _preflight_check() 全部 11 个检查点存在
 ✅ B3: 执行路径说明已写入 runbook 头部
-```markdown
+```
 
 ---
 
@@ -249,7 +249,7 @@ P1 (独立推进)    Sprint 4 (拓扑)        Sprint 2 (并行) -> Sprint 8 (缓
   "drift_items": [],
   "note": "no drift detected"
 }
-```markdown
+```
 
 **回归风险**:
 

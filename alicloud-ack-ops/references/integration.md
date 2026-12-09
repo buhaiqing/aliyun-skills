@@ -113,7 +113,7 @@ aliyun cms DescribeMetricList \
   --MetricName MemoryUsage \
   --Dimensions '[{"clusterId":"{{user.cluster_id}}"}]' \
   --Period 60
-```markdown
+```
 
 ### Alarm Rule Management
 
@@ -132,7 +132,7 @@ aliyun cms PutMetricAlarm \
   --Period 300 \
   --EvaluationCount 3 \
   --ContactGroups '["{{user.contact_group}}"]'
-```markdown
+```
 
 ### Alarm-to-Diagnosis Delegation
 
@@ -148,7 +148,7 @@ When CMS alarms fire for ACK clusters, the following delegation protocol applies
 
 ### Delegation Protocol
 
-```json
+```text
 [CMS Alarm Fires (acs_k8s_dashboard)]
     │
     ├── 1. Identify metric from alarm rule
@@ -156,7 +156,7 @@ When CMS alarms fire for ACK clusters, the following delegation protocol applies
     ├── 3. If node-level issue suspected → invoke alicloud-ecs-ops
     ├── 4. If network issue suspected → invoke alicloud-vpc-ops
     └── 5. Compile unified diagnosis report
-```markdown
+```
 
 ## Environment Variable Loading
 
@@ -164,7 +164,7 @@ Credentials can be sourced from multiple locations:
 
 ```text
 Shell env (highest) > `.env` file > aliyun config.json > defaults (lowest)
-```markdown
+```
 
 ### `.env` File Format
 
@@ -173,6 +173,6 @@ Shell env (highest) > `.env` file > aliyun config.json > defaults (lowest)
 ALIBABA_CLOUD_ACCESS_KEY_ID=your_access_key_id
 ALIBABA_CLOUD_ACCESS_KEY_SECRET=your_access_key_secret
 ALIBABA_CLOUD_REGION_ID=cn-hangzhou
-```markdown
+```
 
 - **Security**: `.env` MUST be in `.gitignore` — never commit credentials

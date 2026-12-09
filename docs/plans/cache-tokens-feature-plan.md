@@ -78,7 +78,7 @@
     "completion_tokens": 300,
     "total_tokens": 1500,
 }
-```text
+```
 
 **修改后**:
 
@@ -104,7 +104,7 @@ Task 1 (修改 parse_openai_llm_usage)
 Task 3 (更新调用处) ──并行──▶ Task 2 (新增单元测试)
     ↓
 全量测试验证
-```markdown
+```
 
 ---
 

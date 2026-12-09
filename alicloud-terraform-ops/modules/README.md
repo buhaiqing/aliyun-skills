@@ -40,6 +40,6 @@ generated/
     ├── web-stack/
     ├── vpc-network/
     └── ...
-```text
+```
 
 逆向工程（`reverse_engineering.py`）仍生成裸 `resource` 块用于 `terraform import`，与 NL2HCL 路径分离。

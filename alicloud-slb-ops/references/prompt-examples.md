@@ -28,7 +28,7 @@
 - 实例规格：{{load_balancer_spec|slb.s1.small}}
 
 请返回实例 ID、分配的 IP 地址。
-```markdown
+```
 
 > **Related Operation:** [Create Load Balancer](../SKILL.md#operation-create-load-balancer)
 
@@ -55,7 +55,7 @@
 - VPC ID：{{vpc_id}}
 - VSwitch ID：{{vswitch_id}}
 - 实例规格：{{load_balancer_spec|slb.s1.small}}
-```markdown
+```
 
 > **Related Operation:** [Create Load Balancer](../SKILL.md#operation-create-load-balancer)
 
@@ -79,7 +79,7 @@
 - 监听器列表及端口
 - 删除保护状态
 - 修改保护状态
-```markdown
+```
 
 > **Related Operation:** [Describe Load Balancer Attribute](../SKILL.md#operation-describe-load-balancer-attribute)
 
@@ -99,7 +99,7 @@
 ```text
 请启用 SLB 实例 {{load_balancer_id}} 的删除保护功能，
 防止误删除。
-```markdown
+```
 
 > **Related Operation:** [Set Load Balancer Status](../SKILL.md#operation-set-load-balancer-status)
 
@@ -131,7 +131,7 @@
 - 健康检查端口：8080
 
 创建完成后请验证监听器状态为 running。
-```markdown
+```
 
 > **Related Operation:** [Create TCP Listener](../SKILL.md#operation-create-tcp-listener)
 
@@ -162,7 +162,7 @@
 - 开启 X-Forwarded-For
 
 请返回监听器状态。
-```markdown
+```
 
 > **Related Operation:** [Create HTTPS Listener](../SKILL.md#operation-create-https-listener)
 
@@ -185,7 +185,7 @@
 执行运维操作，
 然后重新启动该监听器。
 每个步骤完成后请验证状态。
-```markdown
+```
 
 > **Related Operations:** [Stop Listener](../SKILL.md#operation-stop-listener), [Start Listener](../SKILL.md#operation-start-listener)
 
@@ -212,7 +212,7 @@
   - 服务器 2：{{server_id_2}}，端口 8080，权重 100
 
 创建完成后请返回 VServer Group ID。
-```markdown
+```
 
 > **Related Operations:** [Create VServer Group](../SKILL.md#operation-create-vserver-group), [Add Backend Servers to VServer Group](../SKILL.md#operation-add-backend-servers-to-vserver-group)
 
@@ -229,7 +229,7 @@
 ```text
 请将服务器 {{server_id}} 从 VServer Group {{vserver_group_id}} 中移除。
 该服务器当前正在处理流量，请先确认是否继续。
-```markdown
+```
 
 > **Related Operation:** [Remove Backend Servers from VServer Group](../SKILL.md#operation-remove-backend-servers-from-vserver-group)
 
@@ -250,7 +250,7 @@
 - {{server_id_2}}：权重 100
 
 目的是让 server_2 承担双倍流量。
-```markdown
+```
 
 > **Related Operations:** [Describe VServer Group Attribute](../SKILL.md#operation-describe-vserver-group-attribute), [Add Backend Servers to VServer Group](../SKILL.md#operation-add-backend-servers-to-vserver-group)
 
@@ -270,7 +270,7 @@
 
 ### 4.1 Upload a Server Certificate
 
-```json
+```text
 请帮我在 {{region}} 区域上传一个服务器证书：
 - 证书名称：{{certificate_name}}
 - 证书内容（PEM 格式）：
@@ -279,7 +279,7 @@
   {{private_key_content}}
 
 请返回证书 ID 和过期时间。
-```markdown
+```
 
 > **Related Operation:** [Upload Server Certificate](../SKILL.md#operation-upload-server-certificate)
 
@@ -305,7 +305,7 @@
 ```text
 请列出 {{region}} 区域的所有服务器证书，
 包括：证书 ID、证书名称、通用名称（CN）、过期时间。
-```markdown
+```
 
 > **Related Operation:** [Describe Server Certificates](../SKILL.md#operation-describe-server-certificates)
 
@@ -326,7 +326,7 @@
 2. 找到引用了旧证书 {{certificate_id}} 的所有 HTTPS 监听器
 3. 将这些监听器的证书更新为新证书
 4. 删除旧证书
-```markdown
+```
 
 > **Related Operations:** [Upload Server Certificate](../SKILL.md#operation-upload-server-certificate), [Describe Listeners](../SKILL.md#operation-describe-listeners), [Delete Server Certificate](../SKILL.md#operation-delete-server-certificate)
 
@@ -354,7 +354,7 @@
   - 拒绝 0.0.0.0/0
 
 创建完成后请返回 ACL ID。
-```markdown
+```
 
 > **Related Operations:** [Create Access Control List](../SKILL.md#operation-create-access-control-list), [Add ACL Entries](../SKILL.md#operation-add-acl-entries)
 
@@ -371,7 +371,7 @@
 
 ```text
 请将 IP {{new_ip}} 添加到 ACL {{acl_id}} 中（黑/白名单类型为 {{acl_type|allow}}）。
-```markdown
+```
 
 > **Related Operation:** [Add ACL Entries](../SKILL.md#operation-add-acl-entries)
 
@@ -394,7 +394,7 @@
 1. 规则名：api-rule，域名：api.example.com，URL：/*，转发到 VServer Group {{vserver_group_id_1}}
 2. 规则名：static-rule，域名：*.example.com，URL：/static/*，转发到 VServer Group {{vserver_group_id_2}}
 3. 规则名：default-rule，域名：*.example.com，URL：/*，转发到 VServer Group {{vserver_group_id_3}}
-```markdown
+```
 
 > **Related Operation:** [Create Forwarding Rules](../SKILL.md#operation-create-forwarding-rules)
 
@@ -413,7 +413,7 @@
 ```text
 请删除规则 {{rule_id}}。
 注意：删除后该规则的流量将不再转发到指定的 VServer Group。
-```markdown
+```
 
 > **Related Operation:** [Delete Rules](../SKILL.md#operation-delete-rules)
 
@@ -444,7 +444,7 @@ SLB 实例 {{load_balancer_id}} 返回 502 Bad Gateway，
 2. 检查健康检查配置
 3. 检查后端响应时间
 4. 给出根因和修复建议
-```markdown
+```
 
 > **Related Operation:** Diagnose 502/504 Errors
 
@@ -471,7 +471,7 @@ SLB 实例 {{load_balancer_id}} 的后端服务器流量分布不均，
 2. 检查会话保持是否开启
 3. 检查后端健康状态
 4. 给出优化建议
-```markdown
+```
 
 > **Related Operation:** Diagnose Traffic Imbalance
 
@@ -498,7 +498,7 @@ SLB 实例 {{load_balancer_id}} 的后端服务器流量分布不均，
 4. 所有 VServer Group
 5. 关联的证书
 6. 生成一份健康检查报告
-```markdown
+```
 
 > **Related Operation:** Run Full Health Audit
 
@@ -532,7 +532,7 @@ SLB 实例 {{load_balancer_id}} 的后端服务器流量分布不均，
 4. 保留原有的 80 端口 HTTP 监听器（用于自动跳转）
 
 请返回 HTTPS 监听器的状态。
-```markdown
+```
 
 > **Related Operations:** [Upload Server Certificate](../SKILL.md#operation-upload-server-certificate), [Create HTTPS Listener](../SKILL.md#operation-create-https-listener)
 
@@ -562,7 +562,7 @@ SLB 实例 {{load_balancer_id}} 的后端服务器流量分布不均，
 4. 创建 VServer Group 并添加对应的后端服务器
 5. 上传 SSL 证书并配置 HTTPS
 6. 生成两份配置对比报告，确认两区域配置一致
-```markdown
+```
 
 > **Related Operations:** Cross-region orchestration using Create Load Balancer, Create Listener, Upload Server Certificate, etc.
 
@@ -594,7 +594,7 @@ SLB 实例 {{load_balancer_id}} 的后端服务器流量分布不均，
 - 监听器数量
 - 健康后端/全部后端比例
 - 证书即将过期提醒（30天内）
-```markdown
+```
 
 > **Related Operations:** [Describe Load Balancers](../SKILL.md#operation-describe-load-balancers), Run Full Health Audit
 

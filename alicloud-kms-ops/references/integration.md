@@ -24,7 +24,7 @@ if ! command -v go &> /dev/null; then
     export GOPROXY="https://goproxy.cn,direct"
 fi
 go version
-```bash
+```
 
 ## JIT Go SDK Workflow
 
@@ -78,7 +78,7 @@ Credentials can be sourced from multiple locations:
 
 ```text
 Shell env (highest) > `.env` file > aliyun config.json > defaults (lowest)
-```markdown
+```
 
 ### `.env` File Format
 
@@ -87,7 +87,7 @@ Shell env (highest) > `.env` file > aliyun config.json > defaults (lowest)
 ALIBABA_CLOUD_ACCESS_KEY_ID=your_access_key_id
 ALIBABA_CLOUD_ACCESS_KEY_SECRET=your_access_key_secret
 ALIBABA_CLOUD_REGION_ID=cn-hangzhou
-```markdown
+```
 
 - **Security**: `.env` MUST be in `.gitignore` — never commit credentials
 - **Multiple clouds**: Use platform-specific prefixes
@@ -138,7 +138,7 @@ func main() {
 
     fmt.Println(tea.ToString(resp.Body.Key.KeyId))
 }
-```markdown
+```
 
 > Use `os.Getenv("KEY")` for all credentials. Never hardcode secrets in scripts.
 

@@ -18,7 +18,7 @@ phase: "Phase 1: 拓扑初判"
 
 ## VPC 网络结构
 
-```json
+```text
 {{topology_tree}}
 ```
 

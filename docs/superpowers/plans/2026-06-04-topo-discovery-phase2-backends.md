@@ -27,7 +27,7 @@ alicloud-topo-discovery/
 └── tests/
     ├── test_baseline_git.py   [NEW]
     └── test_baseline_oss.py   [NEW]
-```markdown
+```
 
 ---
 
@@ -71,7 +71,7 @@ class OSSBackend:
     def __init__(self, bucket, prefix="baselines/", endpoint=None, ak_id=None, ak_secret=None):
     def write_baseline(self, snapshot: Path) -> str    # OSS object key
     def list_baselines(self) -> List[date]
-```text
+```
 
 **Behavior:**
 
@@ -156,4 +156,4 @@ Total: ~5 working days (within spec's 1.5-2 weeks estimate).
 pytest alicloud-topo-discovery/tests/test_baseline_git.py -v  # 8 tests
 pytest alicloud-topo-discovery/tests/test_baseline_oss.py -v # 7 tests
 pytest alicloud-topo-discovery/tests/ -q                      # ~108 total
-```text
+```

@@ -120,11 +120,13 @@ Trace top-level fields: `trace_id`, `session_id`, `skill`, `product`, `action`, 
 `invocation` block:
 
 ```json
-"invocation": {
-  "entrypoint": "wrapper",
-  "wrapper": "alicloud-config-ops-harness-wrapper.sh",
-  "wrapper_version": "0.1.0",
-  "raw_command": null
+{
+  "invocation": {
+    "entrypoint": "wrapper",
+    "wrapper": "alicloud-config-ops-harness-wrapper.sh",
+    "wrapper_version": "0.1.0",
+    "raw_command": null
+  }
 }
 ```
 

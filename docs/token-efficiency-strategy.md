@@ -27,7 +27,7 @@ Is this content needed in EVERY agent session?
 └─ No → Extract to docs/ + keep link in AGENTS.md
     ├─ Standard/checklist/spec → docs/xxx-standard.md
     └─ Runtime data (skill classification table, etc.) → maintain in existing doc
-```markdown
+```
 
 ### File Layering
 
@@ -82,7 +82,7 @@ Full spec at [docs/diagnostic-logging-standard.md](docs/diagnostic-logging-stand
 Full 30+ skill table at [docs/gcl-spec.md §8](docs/gcl-spec.md#8-per-skill-defaults)
 | Level | max_iter | Count |
 | required | 2 | 17 |
-```markdown
+```
 
 | Metric | Value |
 |--------|-------|
@@ -184,7 +184,7 @@ done
 
 # Step 9: Check AGENTS.md references in SKILL.md
 grep -n 'AGENTS.md' alicloud-{product}-ops/SKILL.md
-```markdown
+```
 
 ---
 

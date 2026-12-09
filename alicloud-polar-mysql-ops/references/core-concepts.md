@@ -26,7 +26,7 @@ PolarDB Cluster (DBCluster)
 ├── Accounts [0..N]
 ├── Backup Sets
 └── Storage (shared, auto-scaling)
-```markdown
+```
 
 ## Supported Engine Versions
 
@@ -86,7 +86,7 @@ Running ──→ Deleting ──→ Deleted
 Running ──→ Modifying ──→ Running
 Running ──→ Stopped ──→ Restarting ──→ Running
 Running ──→ Paused ──→ Resuming ──→ Running (Serverless)
-```markdown
+```
 
 ## Network
 

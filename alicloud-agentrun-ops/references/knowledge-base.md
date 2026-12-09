@@ -139,14 +139,14 @@ Agent → MCP Client → MCP Server(Sandbox) → Skill Loader → CLI Engine
   }],
   "executionRoleArn": "acs:ram::...:role/with-oss-read"
 }
-```text
+```
 
 OSS 目录结构：
 
 ```text
 <bucket>/skills/<skill-name>/SKILL.md
                       └── RULES（可选）
-```markdown
+```
 
 ### 4.3 实例级 OSS 挂载（CreateSandbox）
 
@@ -197,7 +197,7 @@ OSS 目录结构：
 
 ```yaml
 wss://{accountId}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/ws/automation?tenantId={accountId}
-```text
+```
 
 **VNC 实时画面**：`/ws/livestream`  
 **AIO 沙箱内本地 CDP**（预装 puppeteer/playwright）：`ws://localhost:5000/ws/automation`

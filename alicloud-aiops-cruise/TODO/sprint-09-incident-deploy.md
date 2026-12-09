@@ -50,7 +50,7 @@
 
 **单 Incident 文件** (`SLB-ECS-01_lbp1bxxxx.json`):
 
-```json
+```text
 {
   "id": "inc-20250606-7a8b9c",
   "customer": "hd123-crm-prod",
@@ -86,14 +86,14 @@
     "stderr_digest": null
   }
 }
-```text
+```
 
 **索引文件** (`index.jsonl`):
 
 ```jsonl
 {"id": "inc-20250606-7a8b9c", "level": "CRITICAL", "rule_id": "SLB-ECS-01", "resource_id": "lb-bp1bxxxx", "title": "SLB后端ECS健康检查失败"}
 {"id": "inc-20250606-8c9d0e", "level": "WARNING", "rule_id": "RDS-04", "resource_id": "rm-bp1yyyy", "title": "RDS磁盘使用率>95%"}
-```markdown
+```
 
 ### 2.3 去重策略
 
@@ -101,7 +101,7 @@
 # dedup_key 生成规则
 dedup_key = f"{customer}:{resource_type}:{resource_id}:{rule_id}:{date_bucket}"
 # 示例: "hd123-crm-prod:SLB:lb-bp1bxxxx:SLB-ECS-01:2026-06-06"
-```markdown
+```
 
 去重逻辑：
 

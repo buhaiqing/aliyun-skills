@@ -188,7 +188,7 @@ Structured placeholders reduce injection ambiguity and unsafe prompts:
 
 Nearly all DAS API responses follow this five-element envelope:
 
-```json
+```text
 {
   "Code": 200,
   "Message": "Successful",

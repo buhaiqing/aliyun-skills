@@ -81,7 +81,7 @@ SMS Signature → Required for SendSms
 SMS Template → Required for SendSms
 SendSms → Produces BizId
 BizId → Input for QuerySendDetails
-```markdown
+```
 
 ## Important Notes
 

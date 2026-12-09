@@ -32,7 +32,7 @@ Alibaba Cloud KMS provides a regional, highly available cryptographic key manage
   │ (Encrypt/    │              │  OSS,ACK)    │
   │  Decrypt)    │              │              │
   └──────────────┘              └──────────────┘
-```markdown
+```
 
 ## Resource Types
 
@@ -145,7 +145,7 @@ KMS Secret ──► RDS Automatic Password Rotation
 KMS Instance ──► AAP Authentication
             ──► Network Rule ACL
             ──► Client Key Auth
-```markdown
+```
 
 ## SPOF Analysis
 

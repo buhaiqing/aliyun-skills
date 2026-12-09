@@ -65,7 +65,7 @@ assert len(r.list_by_capability('monitoring')) >= 10
 assert len(r.list_by_keyword('连接数')) >= 2
 print('OK')
 "
-```markdown
+```
 
 **涉及文件**：
 
@@ -146,7 +146,7 @@ assert result.resource_owners == {}  # 降级为空
 assert result.region is not None     # region 必须有
 print('OK')
 "
-```markdown
+```
 
 **涉及文件**：
 
@@ -234,7 +234,7 @@ python3 -m pytest agent_runtime/core/tests/test_execution_engine_integration.py 
 
 # 验证并行执行
 # 同 parallel_group 的步骤应同时启动（时间戳差值 < 1s）
-```markdown
+```
 
 **涉及文件**：
 
@@ -308,7 +308,7 @@ loaded = SessionStore.load(session.session_id)
 assert loaded.context == some_context
 print('OK')
 "
-```markdown
+```
 
 **涉及文件**：
 
@@ -393,7 +393,7 @@ curl http://localhost:8080/api/v1/tasks/{task_id}/result
 # {"status": "completed", "result": {...}}
 
 kill %1
-```markdown
+```
 
 **涉及文件**：
 
@@ -477,7 +477,7 @@ python3 -m pytest tests/e2e/test_performance.py -v
 # 一致性测试
 python3 tests/e2e/test_dual_mode_consistency.py
 # REST 和 MCP 诊断结果一致
-```markdown
+```
 
 **涉及文件**：
 

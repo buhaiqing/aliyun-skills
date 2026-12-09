@@ -20,7 +20,7 @@ ERROR: UnknownProduct: advisor
 ```bash
 aliyun plugin install --names aliyun-cli-advisor
 aliyun advisor version    # verify
-```markdown
+```
 
 **Halt vs retry:** HALT (configuration problem).
 
@@ -41,7 +41,7 @@ aliyun plugin install --names aliyun-cli-advisor
 # Or update CLI itself
 aliyun --version
 # If < 3.3.0, update CLI
-```markdown
+```
 
 **Halt vs retry:** HALT.
 
@@ -53,7 +53,7 @@ aliyun --version
 
 ```yaml
 ERROR: User not authorized to perform operation: advisor:DescribeAdvices
-```markdown
+```
 
 **Cause:** The RAM user/role lacks the required `advisor:*` permission.
 
@@ -74,7 +74,7 @@ ERROR: User not authorized to perform operation: advisor:DescribeAdvices
 
 ```yaml
 ERROR: Throttling.User: Request was denied due to user flow control
-```text
+```
 
 **Cause:** Too many calls in a short window. Default limits are
 generous for human use but tight for batch jobs.
@@ -93,7 +93,7 @@ for attempt in 1 2 3; do
   if aliyun advisor DescribeAdvices; then break; fi
   sleep $((2 ** attempt))   # 2s, 4s, 8s
 done
-```markdown
+```
 
 **Halt vs retry:** RETRY (3 attempts, exponential backoff).
 
@@ -109,7 +109,7 @@ done
 # List valid check IDs
 aliyun advisor describe-advisor-checks --product Ecs \
   | jq -r '.Checks[].CheckId' | sort
-```text
+```
 
 Then re-issue with a valid ID.
 
@@ -128,7 +128,7 @@ Then re-issue with a valid ID.
 aliyun advisor get-product-list | jq -r '.Products[].Code'
 
 # Valid severities: Critical, Warning, Info
-```markdown
+```
 
 **Halt vs retry:** HALT.
 
@@ -152,7 +152,7 @@ assert diff <= 90, 'too wide'
 assert end >= start, 'reversed'
 print('OK')
 "
-```markdown
+```
 
 **Halt vs retry:** HALT.
 
@@ -179,7 +179,7 @@ print('OK')
 
 ```yaml
 ERROR: TaskNotFound: Task 12345 not found
-```text
+```
 
 **Cause:** Inspection tasks have a short retention (1-2 hours). The
 caller's `TaskId` is too old.
@@ -271,7 +271,7 @@ aliyun advisor refresh-advisor-resource \
   --product Ecs \
   --resource-id i-bp1xxxxxxxxxx
 # Then wait a minute, re-run DescribeAdvices
-```text
+```
 
 Alternatively, run a full `RefreshAdvisorCheck` (more expensive but
 thorough).
@@ -350,7 +350,7 @@ dates.
       | persistent failure
       v
 [ HALT — escalate to support with RequestId ]
-```markdown
+```
 
 ## Reporting Bugs
 

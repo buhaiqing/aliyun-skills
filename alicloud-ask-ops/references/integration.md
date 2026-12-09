@@ -125,7 +125,7 @@ aliyun cms PutMetricAlarm \
   --Period 300 \
   --EvaluationCount 3 \
   --ContactGroups '["{{user.contact_group}}"]'
-```markdown
+```
 
 ### Alarm-to-Diagnosis Delegation
 
@@ -142,7 +142,7 @@ When CMS alarms fire for ASK:
 
 ### Delegation Protocol
 
-```json
+```text
 [CMS Alarm Fires]
     │
     ├── 1. Identify metric from alarm rule
@@ -150,7 +150,7 @@ When CMS alarms fire for ASK:
     ├── 3. If ECI quota issue → invoke alicloud-eci-ops
     ├── 4. If VPC/network issue → invoke alicloud-vpc-ops / alicloud-nat-ops
     └── 5. Compile unified diagnosis report
-```markdown
+```
 
 ## Environment Variable Loading
 
@@ -158,7 +158,7 @@ Credentials can be sourced from multiple locations:
 
 ```text
 Shell env (highest) > `.env` file > aliyun config.json > defaults (lowest)
-```markdown
+```
 
 ### `.env` File Format
 
@@ -167,7 +167,7 @@ Shell env (highest) > `.env` file > aliyun config.json > defaults (lowest)
 ALIBABA_CLOUD_ACCESS_KEY_ID=your_access_key_id
 ALIBABA_CLOUD_ACCESS_KEY_SECRET=your_access_key_secret
 ALIBABA_CLOUD_REGION_ID=cn-hangzhou
-```markdown
+```
 
 > **Security:** `.env` MUST be in `.gitignore` — never commit credentials.
 > When printing to console, mask:

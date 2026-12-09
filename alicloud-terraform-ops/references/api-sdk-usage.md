@@ -38,7 +38,7 @@ terraform {
 provider "alicloud" {
   region = var.region
 }
-```markdown
+```
 
 ## State Management
 
@@ -65,7 +65,7 @@ modules/
 ├── ecs/                    # ECS instance module
 ├── rds/                    # RDS database module
 └── security/               # Security group module
-```markdown
+```
 
 ## Multi-Environment Pattern
 

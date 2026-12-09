@@ -455,7 +455,7 @@ func RecordCall(product, operation, region string) *CallRecord {
 
 ### 4.1 JSON 文件存储
 
-```json
+```text
 // ~/.cache/aliyun-skills/call-stats/2026-05-20/ecs.json
 {
   "product": "ecs",

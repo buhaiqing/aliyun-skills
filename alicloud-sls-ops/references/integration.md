@@ -31,7 +31,7 @@ aliyun ecs RunCommand --RegionId cn-hangzhou --InstanceId "i-xxx" \
 aliyun sls POST /logstores --header "x-log-apiversion=0.9.0" \
   --body '{"logstore":"ecs-logs","ttl":30,"shardCount":2}' \
   --project "my-project"
-```markdown
+```
 
 ### SLS + SLB (alicloud-slb-ops)
 
@@ -77,7 +77,7 @@ aliyun sls GET /logstores/rds-slow-logs/logs \
   --header "x-log-apiversion=0.9.0" \
   --query "from * | select query_time, lock_time, rows_examined limit 100" \
   --project "my-project"
-```markdown
+```
 
 ### SLS + Redis (alicloud-redis-ops)
 
@@ -122,7 +122,7 @@ aliyun sls GET /logstores/actiontrail-logs/logs \
   --header "x-log-apiversion=0.9.0" \
   --query "from * | select event_name, user_name, event_time limit 100" \
   --project "my-project"
-```markdown
+```
 
 ### SLS + CMS (alicloud-cms-ops)
 
@@ -152,7 +152,7 @@ aliyun sls POST /dashboards --header "x-log-apiversion=0.9.0" \
 
 ```text
 ECS/Containers → Logtail → SLS → Index → Query/Alerts
-```markdown
+```
 
 **Components:**
 
@@ -178,7 +178,7 @@ RDS Logs ─┘
 
 ```text
 Logs → SLS → Consumer Group → Real-Time Processing → OSS/MaxCompute
-```markdown
+```
 
 **Components:**
 

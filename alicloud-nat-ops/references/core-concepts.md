@@ -24,7 +24,7 @@ NAT (Network Address Translation) Gateway provides network address translation s
 ```text
 Private ECS 10.0.1.5 → SNAT → EIP 1.2.3.4 → Internet
                                             Internet → EIP 1.2.3.4 → SNAT → Private ECS 10.0.1.5
-```markdown
+```
 
 ### SNAT Source Configurations
 
@@ -49,7 +49,7 @@ Multiple EIPs can be added to a NAT Gateway for SNAT. Total SNAT connections sca
 
 ```text
 Internet → EIP 1.2.3.4:8080 → DNAT → 10.0.1.5:80
-```markdown
+```
 
 ### DNAT Fields
 
@@ -80,7 +80,7 @@ Create → Creating → Available → Delete
                         ↓
             Delete ALL entries first!
             Unbind ALL EIPs first!
-```markdown
+```
 
 ## Quotas (Default)
 

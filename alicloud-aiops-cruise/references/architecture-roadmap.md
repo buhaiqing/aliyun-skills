@@ -119,7 +119,7 @@ safety:
   max_retries: 2
   rollback: "aliyun rds ModifyDBInstanceSpec --BinlogRetentionHours 168"
   human_confirm: false  # 预授权
-```markdown
+```
 
 ---
 
@@ -169,7 +169,7 @@ Phase 3: 根因确认 + 方案
   -> 汇总所有发现，输出根因概率排序
   -> 生成修复方案（含回滚步骤）
   -> 等待人工确认后执行
-```markdown
+```
 
 ---
 
@@ -198,7 +198,7 @@ Phase 1 (v1.0)          Phase 2 (v1.5)           Phase 3 (v2.0)
                           动态基线异常评分
 
   <- 我们现在在这里                                   目标 ->
-```markdown
+```
 
 ---
 

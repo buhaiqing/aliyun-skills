@@ -98,7 +98,7 @@ See [§14.2.4 Wrapper Compliance (H)](#1424-wrapper-compliance-h--recommended-fo
 
 ## 4. Loop Flow
 
-```json
+```text
 User Request
      │
      ▼
@@ -142,7 +142,7 @@ User Request
     - else → RETURN best + unresolved                        │
        rubric items                                          │
      └───────────────────────────────────────────────────────┘
-```markdown
+```
 
 ## 5. Termination (first match wins)
 
@@ -157,7 +157,7 @@ User Request
 
 Every GCL run MUST persist a JSON trace under `.runtime/audit/gcl-runner-ops/gcl-trace-YYYYMMDD-HHMMSS.json` (gitignored under `.runtime/`):
 
-```json
+```text
 {
   "schema_version": "2.0",
   "timestamp": "2026-08-02T00:00:00+00:00",
@@ -201,7 +201,7 @@ Every GCL run MUST persist a JSON trace under `.runtime/audit/gcl-runner-ops/gcl
 
 **Failure pattern extraction (recommended):** When a GCL iteration fails (SAFETY_FAIL, HALLUCINATION_ABORT, or rubric dimension < threshold), the Orchestrator SHOULD extract a structured failure pattern and append it to the trace:
 
-```json
+```text
 {
   "failure_pattern": {
     "category": "cli_parameter" | "skill_generation" | "cross_skill" | "runtime" | "token_efficiency",
@@ -212,7 +212,7 @@ Every GCL run MUST persist a JSON trace under `.runtime/audit/gcl-runner-ops/gcl
     "reusable": true
   }
 }
-```markdown
+```
 
 Reusable patterns (reusable=true) are candidates for [../alicloud-gcl-runner-ops/scripts/docs/failure-patterns.md](../alicloud-gcl-runner-ops/scripts/docs/failure-patterns.md) — the centralized Reflexion memory. See [§15 Reflexion Integration](#15-reflexion-integration-layer-2--failure-pattern-memory) for details.
 
@@ -508,7 +508,7 @@ Verify that the generated command is routed through the skill's
 
 The H result is embedded in the GCL trace JSON under `iterations[].hallucination_detector`:
 
-```json
+```text
 {
   "iterations": [
     {
@@ -539,7 +539,7 @@ The H result is embedded in the GCL trace JSON under `iterations[].hallucination
     }
   ]
 }
-```markdown
+```
 
 ### 14.5 Per-Skill Defaults
 
@@ -573,7 +573,7 @@ See §9 for the full anti-pattern list. H-specific additions:
 
 All four layers together form a **four-wall defense**:
 
-```json
+```text
 User Request
   |
   v
@@ -640,7 +640,7 @@ Return strict JSON:
   "overall": "PASS"|"FAIL",
   "report": "..."
 }
-```markdown
+```
 
 This template follows the same isolation principle as the Critic prompt (§7):
 **H must NOT see the user's original request** to prevent answer-alignment bias.
@@ -777,7 +777,7 @@ During GCL Pre-flight (§4 step [0]) and every `skillopt_wrap()` call, the orche
 # memory_preflight.py → {{recent_executions}} {{known_traps}} {{success_patterns}} {{strategy_hints}}
 python3 alicloud-gcl-runner-ops/scripts/memory_preflight.py \
   --skill alicloud-ecs-ops --operation DeleteInstance --format slots
-```markdown
+```
 
 Known failure patterns for the current skill (tier 0 skill-specific → tier 1 `generalized_cli` → tier 2 `cross_skill`):
 
@@ -829,7 +829,7 @@ python gcl_reflexion.py maintain --min-count 5 --decay-days 90
 
 # Apply: prune patterns with count < 3 OR outside adaptive window
 python gcl_reflexion.py maintain --min-count 3 --decay-days 60 --apply
-```text
+```
 
 The report sort order uses a time-weighted score:
 
@@ -847,7 +847,7 @@ python gcl_reflexion.py report
 
 # Raw frequency order (no recency bias)
 python gcl_reflexion.py report --sort-by count
-```markdown
+```
 
 ### 15.X Capture Scope
 
@@ -946,10 +946,10 @@ The memory layer automatically extracts the operation from the trace or CLI comm
 
 The memory store call **never blocks** the runner's exit code. Failures are logged as `[WARN]`:
 
-```json
+```text
 [WARN] memory_store returned 1 for trace gcl-trace-20260620-124114-0ca5a6.json
 [WARN] memory_store failed: [Errno 2] No such file or directory
-```markdown
+```
 
 This ensures memory indexing is a best-effort enhancement, not a reliability risk.
 

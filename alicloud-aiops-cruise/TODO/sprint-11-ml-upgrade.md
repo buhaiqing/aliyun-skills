@@ -114,7 +114,7 @@ def compute_anomaly_score_stl(values_30d_1h, current_val):
         return round(z, 2), "NORMAL"
     except Exception as e:
         return None, None  # 回退到 Z-Score
-```markdown
+```
 
 ### 3.3 集成到现有 anomaly 方法选择
 
@@ -130,7 +130,7 @@ METRIC_ANOMALY_METHOD_V2 = {
     # 其余指标保持 Z-Score/Percentile
     ...
 }
-```markdown
+```
 
 ### 3.4 依赖与体积
 

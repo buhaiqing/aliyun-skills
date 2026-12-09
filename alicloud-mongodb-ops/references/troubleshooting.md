@@ -12,7 +12,7 @@ aliyun dds DescribeInstances --RegionId cn-hangzhou --PageSize 1
 
 # Check instance exists and is accessible
 aliyun dds DescribeDBInstances --InstanceId "{{user.instance_id}}"
-```markdown
+```
 
 ### Common Environment Errors
 
@@ -32,7 +32,7 @@ aliyun dds DescribeDBInstances --InstanceId "{{user.instance_id}}"
 
 ```text
 InvalidInstanceId.NotFound: The specified InstanceId does not exist.
-```markdown
+```
 
 **Root Cause:**
 
@@ -53,7 +53,7 @@ aliyun configure list
 
 # Step 3: Verify instance exists in specific region
 aliyun dds DescribeDBInstances --RegionId "{{user.region}}" --InstanceId "{{user.instance_id}}"
-```text
+```
 
 **Solutions:**
 
@@ -61,13 +61,13 @@ aliyun dds DescribeDBInstances --RegionId "{{user.region}}" --InstanceId "{{user
 
 ```bash
 aliyun dds DescribeDBInstances --RegionId cn-shanghai --InstanceId dds-xxx
-```text
+```
 
 **Option B: Update CLI Default Region**
 
 ```bash
 aliyun configure --region cn-shanghai
-```text
+```
 
 #### Issue: Credentials Not Loaded
 
@@ -76,7 +76,7 @@ aliyun configure --region cn-shanghai
 ```text
 ERROR: ALIBABA_CLOUD_ACCESS_KEY_ID is NOT set
 ERROR: ALIBABA_CLOUD_ACCESS_KEY_SECRET is NOT set
-```markdown
+```
 
 **Root Cause:**
 
@@ -95,7 +95,7 @@ cat ~/.aliyun/config.json
 
 # Step 3: Test API call
 aliyun dds DescribeDBInstances --RegionId cn-hangzhou --PageSize 1
-```markdown
+```
 
 **Solutions:**
 
@@ -115,14 +115,14 @@ chmod 600 .env
 
 # Add to .gitignore (if in a git repository)
 echo ".env" >> .gitignore
-```text
+```
 
 **Option B: Configure CLI**
 
 ```bash
 aliyun configure
 # Enter AccessKeyId, AccessKeySecret, and default region
-```markdown
+```
 
 ---
 
@@ -228,7 +228,7 @@ aliyun cms DescribeMetricList \
   --MetricName ConnectionUsage \
   --Dimensions '[{"instanceId":"{{user.instance_id}}"}]' \
   --Period 60
-```markdown
+```
 
 **Decision Tree:**
 
@@ -293,7 +293,7 @@ aliyun cms DescribeMetricList \
 
 # Step 5: Check if index hit rate is low (via DAS if available)
 # Delegate to alicloud-das-ops for performance analysis
-```markdown
+```
 
 **Decision Tree:**
 
@@ -345,7 +345,7 @@ aliyun dds DescribeDBInstanceAttribute \
   --InstanceId "{{user.instance_id}}" \
   --output cols=MaintainTime,MaintainEndTime \
   rows=DBInstanceAttribute.{MaintainTime,MaintainEndTime}
-```markdown
+```
 
 **Decision Tree:**
 
@@ -398,7 +398,7 @@ aliyun cms DescribeMetricList \
   --MetricName WriteOperations \
   --Dimensions '[{"instanceId":"{{user.instance_id}}"}]' \
   --Period 60
-```markdown
+```
 
 **Decision Tree:**
 
@@ -447,7 +447,7 @@ aliyun dds DescribeHistoryEvents \
   --StartTime "$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-24H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --EventType "Migration"
-```markdown
+```
 
 **Decision Tree:**
 
@@ -497,7 +497,7 @@ aliyun dds DescribeReplicaSetRole \
   --InstanceId "{{user.instance_id}}" \
   --output cols=ReplicaSetRole,OptimeDate,LagTime \
   rows=ReplicaSets.ReplicaSet[].{ReplicaSetRole,OptimeDate,LagTime}
-```markdown
+```
 
 **Decision Tree:**
 
@@ -515,7 +515,7 @@ aliyun dds DescribeReplicaSetRole \
 ```text
 OplogSize (MB) = WriteRate (MB/hour) * DesiredRetentionHours
 Example: If writing 1GB/hour, need 24GB oplog for 24-hour retention
-```markdown
+```
 
 ---
 
@@ -555,7 +555,7 @@ aliyun cms DescribeMetricList \
   --MetricName ConnectionCount \
   --Dimensions '[{"instanceId":"{{user.instance_id}}"}]' \
   --Period 60
-```markdown
+```
 
 **Decision Tree:**
 
@@ -605,7 +605,7 @@ aliyun cms DescribeMetricList \
 # Step 5: Check for index build operations (can cause CPU spike)
 aliyun dds DescribeRunningTasks \
   --InstanceId "{{user.instance_id}}"
-```markdown
+```
 
 **Decision Tree:**
 
@@ -653,7 +653,7 @@ aliyun dds DescribeDBInstanceAttribute \
   --InstanceId "{{user.instance_id}}" \
   --output cols=StorageEngine,CompressionRatio \
   rows=DBInstanceAttribute.{StorageEngine,CompressionRatio}
-```markdown
+```
 
 **Decision Tree:**
 
@@ -699,7 +699,7 @@ aliyun dds DescribeRestoreTasks \
 # Step 5: Check backup download status (if using physical backup)
 aliyun dds DescribeBackupDownloadURL \
   --BackupId "{{user.backup_id}}"
-```markdown
+```
 
 **Decision Tree:**
 
@@ -919,7 +919,7 @@ echo ""
 echo "========================================"
 echo "Health Check Complete"
 echo "========================================"
-```markdown
+```
 
 ### Script 2: MongoDB Performance Deep Dive
 
@@ -1033,7 +1033,7 @@ echo ""
 echo "========================================"
 echo "Performance Analysis Complete"
 echo "========================================"
-```markdown
+```
 
 ### Script 3: Sharded Cluster Health Check
 
@@ -1101,7 +1101,7 @@ echo ""
 echo "========================================"
 echo "Sharding Health Check Complete"
 echo "========================================"
-```markdown
+```
 
 ---
 
@@ -1184,7 +1184,7 @@ db.system.profile.find({
   "millis": {$gt: 100},
   "execStats.totalDocsExamined": {$gt: 1000}
 }).sort({millis: -1}).limit(20)
-```text
+```
 
 #### Find Operations Waiting for Lock
 
@@ -1193,7 +1193,7 @@ db.currentOp({
   "waitingForLock": true,
   "secs_running": {$gt: 5}
 })
-```text
+```
 
 #### Check Index Usage Efficiency
 
@@ -1203,7 +1203,7 @@ db.collection.aggregate([
   {$match: {"accesses.ops": {$gt: 0}}},
   {$sort: {"accesses.ops": -1}}
 ])
-```text
+```
 
 #### Find Large Documents
 
@@ -1213,7 +1213,7 @@ db.collection.find({
     return Object.bsonsize(this) > 16000; // > 16KB
   }
 }).limit(100)
-```text
+```
 
 #### Calculate Oplog Window
 
@@ -1224,7 +1224,7 @@ var first = db.oplog.rs.find().sort({ts: 1}).limit(1).next().ts;
 var last = db.oplog.rs.find().sort({ts: -1}).limit(1).next().ts;
 var windowHours = (last.t - first.t) / 3600;
 print("Oplog window: " + windowHours + " hours");
-```text
+```
 
 #### Check Chunk Distribution Imbalance
 
@@ -1238,7 +1238,7 @@ db.chunks.aggregate([
   }},
   {$sort: {count: -1}}
 ])
-```markdown
+```
 
 ---
 
@@ -1311,7 +1311,7 @@ db.chunks.aggregate([
   "Period": 60,
   "ContactGroups": ["dba-team"]
 }
-```markdown
+```
 
 ### Composite Alert: CPU + Slow Queries
 
@@ -1333,7 +1333,7 @@ db.chunks.aggregate([
   "Logic": "AND",
   "Action": "TriggerSlowLogAnalysis"
 }
-```markdown
+```
 
 ### Composite Alert: Replication Risk
 
@@ -1356,7 +1356,7 @@ db.chunks.aggregate([
   "Logic": "OR",
   "Action": "TriggerReplicationDiagnosis"
 }
-```markdown
+```
 
 ### Sharding Balance Alert
 
@@ -1375,7 +1375,7 @@ db.chunks.aggregate([
   "EvaluationCount": 5,
   "Action": "TriggerBalancerDiagnosis"
 }
-```markdown
+```
 
 ---
 

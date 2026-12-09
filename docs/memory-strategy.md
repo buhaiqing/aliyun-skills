@@ -107,7 +107,7 @@ make memory-maintain
 make memory-maintain-apply
 TRACE_KEEP_DAYS=14 make memory-maintain-apply
 python3 alicloud-aiops-cruise/scripts/lib/runtime_cleanup.py --traces-only --apply
-```markdown
+```
 
 Workflow 细节： `.github/workflows/doctor-weekly.yml` ·  setup：[`doctor-review-setup.md`](doctor-review-setup.md)
 
@@ -199,7 +199,7 @@ GCL（Generator-Critic-Loop）系统的记忆层分为三层，从原始执行�
     "failure_pattern": None,
   }
 ]
-```text
+```
 
 **消费方式**（R2 — 推荐统一入口）：
 
@@ -213,7 +213,7 @@ python3 alicloud-gcl-runner-ops/scripts/memory_preflight.py \
 ```python
 from gcl_memory import memory_retrieve
 recent = memory_retrieve("alicloud-ecs-ops", top_k=3)
-```markdown
+```
 
 **Schema 定义** 见 [`gcl-spec.md §16.3`](gcl-spec.md#163-entry-schema)。
 
@@ -373,7 +373,7 @@ make memory-maintain-apply          ← Layer 1/2 TTL
 make doctor-weekly-apply            ← rollup + git_collect + weekly --apply + report
   → 审阅 docs/strategy-*.md/json、failure-patterns.md、runtime-rollup.json
   → 人工 commit / PR
-```text
+```
 
 **GHA（辅路径 — Git 信号 + 可选 PR，无 `.runtime/memory` 时为 git-only）：**
 
@@ -428,7 +428,7 @@ make memory-maintain-apply:
        └── gcl_strategy weekly   → baseline/report            ← make doctor-weekly-apply
        **首次本地 weekly 已完成** (2026-06-21): baseline + rollup + failure-patterns committed (`6415886`)
        GHA: git-only PR when checkout 无 .runtime/memory
-```markdown
+```
 
 ## 观测性日志架构
 

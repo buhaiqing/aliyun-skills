@@ -57,7 +57,7 @@ aliyun-skills/
 ├── alicloud-polar-oracle-ops/         # PolarDB Oracle兼容版
 ├── alicloud-bailian-ops/              # 百炼 GenAI平台 - 大模型、Agent、RAG、Prompt
 └── alicloud-topo-discovery/          # [发现类 Skill] 网络拓扑与资源清单
-```markdown
+```
 
 ## 快速开始
 
@@ -83,7 +83,7 @@ export ALIBABA_CLOUD_REGION_ID="cn-hangzhou"
 
 # 方式二：交互式配置
 aliyun configure
-```markdown
+```
 
 ### 3. 生成新 Skill
 
@@ -125,7 +125,7 @@ aliyun ecs DescribeInstances --output cols=InstanceId,Status rows=Instances.Inst
 # 轮询等待
 aliyun ecs DescribeInstances --InstanceIds '["i-xxx"]' \
   --waiter expr='Instances.Instance[0].Status' to=Running timeout=300
-```markdown
+```
 
 ## aliyun CLI 安装
 
@@ -157,7 +157,7 @@ aliyun ecs DescribeInstances --InstanceIds '["i-xxx"]' \
 brew install aliyun-cli
 # 升级到满足基线
 brew upgrade aliyun-cli
-```markdown
+```
 
 ## 凭证配置
 
@@ -183,7 +183,7 @@ vim .env
 
 ```bash
 source .env
-```bash
+```
 
 ### 方式二：直接导出环境变量
 
@@ -197,7 +197,7 @@ export ALIBABA_CLOUD_REGION_ID="cn-hangzhou"
 
 ```bash
 aliyun configure
-```text
+```
 
 **配置文件：**
 
@@ -227,7 +227,7 @@ aliyun configure
 ```bash
 # 检查 Markdown 格式
 npx markdownlint-cli2 "alicloud-*/SKILL.md"
-```markdown
+```
 
 验证：CLI 命令可执行、链接有效、示例正确。
 

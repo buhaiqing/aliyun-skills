@@ -161,7 +161,7 @@ alicloud-arch-advisor 支持三种操作模式，由 Agent 根据用户意图自
 
 ### 架构报告 JSON 规范
 
-```json
+```text
 {
   "report_id": "arch-report-20260607-001",
   "mode": "A | B | C",

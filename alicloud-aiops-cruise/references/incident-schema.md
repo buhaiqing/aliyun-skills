@@ -132,7 +132,7 @@ status: mandatory
 
 **格式**：
 
-```json
+```text
 {customer}:{resource_type}:{resource_id}:{rule_id}:{date_bucket}
 ```
 
@@ -173,7 +173,7 @@ rg-acfmvyfsd4znnoi:RDS:rm-bp1xxxxxxxx:RDS-04:2026-06-06
 
 > **目的**：Incident 的"出生证明"——记录产生它的命令、参数、原始响应片段
 
-```json
+```text
 {
   "trace": {
     "runbook_id": "01-daily-health-check",
@@ -192,7 +192,7 @@ rg-acfmvyfsd4znnoi:RDS:rm-bp1xxxxxxxx:RDS-04:2026-06-06
     "report_path": "audit-results/json/cruise-rg-xxx-2026-06-06.json"
   }
 }
-```markdown
+```
 
 ---
 
@@ -307,7 +307,7 @@ rg-acfmvyfsd4znnoi:RDS:rm-bp1xxxxxxxx:RDS-04:2026-06-06
     "metadata":              { "type": "object" }
   }
 }
-```markdown
+```
 
 ---
 
@@ -375,7 +375,7 @@ rg-acfmvyfsd4znnoi:RDS:rm-bp1xxxxxxxx:RDS-04:2026-06-06
     "engine_version": "8.0"
   }
 }
-```markdown
+```
 
 ### 8.2 WARNING — 安全组端口暴漏
 
@@ -425,7 +425,7 @@ rg-acfmvyfsd4znnoi:RDS:rm-bp1xxxxxxxx:RDS-04:2026-06-06
   "tags": ["security", "sg"],
   "metadata": { "vpc_id": "vpc-bp1zzzzzzzzzzz" }
 }
-```markdown
+```
 
 ### 8.3 INFO — 全链路健康（无 finding 时的占位）
 
@@ -462,7 +462,7 @@ rg-acfmvyfsd4znnoi:RDS:rm-bp1xxxxxxxx:RDS-04:2026-06-06
   },
   "tags": ["fleet-summary"]
 }
-```markdown
+```
 
 ---
 

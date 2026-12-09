@@ -40,11 +40,13 @@
 - **单点收口**：所有 `aliyun` 执行（含 lib 内部调用、wrapper fallback）经 `skillopt_run_aliyun`。
 - **`invocation` 字段**：`skillopt_trace_start` 写入
   ```json
+  {
   "invocation": {
     "entrypoint": "wrapper",
     "wrapper": "<product>-harness-wrapper.sh",
     "wrapper_version": "<SKILLOPT_HARNESS_LIB_VERSION>",
     "raw_command": null
+  }
   }
   ```
 - **`direct` trace**：`skillopt_run_aliyun` 在 `require_skillopt_wrapper` 拒绝处，改为**先发射 `entrypoint:"direct"` trace**（带 `raw_command` = 原始 argv），仍返回 64 拒绝。测试上下文（`_SKILLOPT_SKIP_WRAPPER_CHECK=1`）豁免。
@@ -67,7 +69,7 @@
 ## 5. 数据契约
 
 trace-*.json 顶层新增：
-```json
+```text
 "invocation": {
   "entrypoint": "wrapper" | "direct",
   "wrapper": "string | null",

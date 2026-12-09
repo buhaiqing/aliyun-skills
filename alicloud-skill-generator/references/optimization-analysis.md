@@ -244,7 +244,7 @@ This document provides a structured three-dimensional analysis of the current sk
 
 ### 4.1 Diagnosis → Localization → Resolution Pipeline
 
-```json
+```text
 [Fault Detected]
     ↓
 [Fault Diagnosis] — Error taxonomy match → Severity classification

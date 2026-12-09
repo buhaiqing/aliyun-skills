@@ -42,7 +42,7 @@ POST https://agentrun.{region}.aliyuncs.com/2025-09-10/templates
   "cpu": 2,
   "memory": 4096
 }
-```text
+```
 
 **响应**:
 
@@ -53,13 +53,13 @@ POST https://agentrun.{region}.aliyuncs.com/2025-09-10/templates
   "status": "READY",
   "createdAt": "2024-12-02T10:30:00Z"
 }
-```markdown
+```
 
 #### 删除模板
 
 ```text
 DELETE https://agentrun.{region}.aliyuncs.com/2025-09-10/templates/{templateName}
-```markdown
+```
 
 **路径参数**:
 
@@ -74,7 +74,7 @@ DELETE https://agentrun.{region}.aliyuncs.com/2025-09-10/templates/{templateName
 
 ```text
 GET https://agentrun.{region}.aliyuncs.com/2025-09-10/templates/{templateName}
-```markdown
+```
 
 **路径参数**:
 
@@ -111,13 +111,13 @@ GET https://agentrun.{region}.aliyuncs.com/2025-09-10/templates/{templateName}
     "description": "模板描述"
   }
 }
-```markdown
+```
 
 #### 列出模板
 
 ```text
 GET https://agentrun.{region}.aliyuncs.com/2025-09-10/templates
-```markdown
+```
 
 **查询参数**:
 
@@ -154,13 +154,13 @@ GET https://agentrun.{region}.aliyuncs.com/2025-09-10/templates
     ]
   }
 }
-```markdown
+```
 
 #### 更新模板
 
 ```text
 PUT https://agentrun.{region}.aliyuncs.com/2025-09-10/templates/{templateName}
-```markdown
+```
 
 **路径参数**:
 
@@ -181,7 +181,7 @@ PUT https://agentrun.{region}.aliyuncs.com/2025-09-10/templates/{templateName}
 
 ```text
 PATCH https://agentrun.{region}.aliyuncs.com/2025-09-10/templates/{templateName}/mcp/stop
-```markdown
+```
 
 **路径参数**:
 
@@ -195,7 +195,7 @@ PATCH https://agentrun.{region}.aliyuncs.com/2025-09-10/templates/{templateName}
 
 ```text
 PATCH https://agentrun.{region}.aliyuncs.com/2025-09-10/templates/{templateName}/mcp/activate
-```markdown
+```
 
 **路径参数**:
 
@@ -217,7 +217,7 @@ PATCH https://agentrun.{region}.aliyuncs.com/2025-09-10/templates/{templateName}
   ],
   "transport": "streamable-http"
 }
-```markdown
+```
 
 **注意**: 启用后会自动部署 MCP 服务函数，保证 mcp-session-id 和 SandboxID 的唯一映射。
 
@@ -227,16 +227,16 @@ PATCH https://agentrun.{region}.aliyuncs.com/2025-09-10/templates/{templateName}
 
 ```text
 POST https://agentrun.{region}.aliyuncs.com/2025-09-10/sandboxes
-```text
+```
 
 **请求体**:
 
-```json
+```jsonc
 {
   "templateName": "my-interpreter",
   "sandboxId": "custom-id"  // 可选，自动生成 ULID
 }
-```text
+```
 
 **响应**:
 
@@ -258,13 +258,13 @@ POST https://agentrun.{region}.aliyuncs.com/2025-09-10/sandboxes
     }
   }
 }
-```markdown
+```
 
 #### 获取 Sandbox
 
 ```text
 GET https://agentrun.{region}.aliyuncs.com/2025-09-10/sandboxes/{sandboxId}
-```markdown
+```
 
 **路径参数**:
 
@@ -292,13 +292,13 @@ GET https://agentrun.{region}.aliyuncs.com/2025-09-10/sandboxes/{sandboxId}
     "metadata": {}
   }
 }
-```markdown
+```
 
 #### 列出 Sandbox
 
 ```text
 GET https://agentrun.{region}.aliyuncs.com/2025-09-10/sandboxes
-```markdown
+```
 
 **查询参数**:
 
@@ -335,13 +335,13 @@ GET https://agentrun.{region}.aliyuncs.com/2025-09-10/sandboxes
     ]
   }
 }
-```markdown
+```
 
 #### 停止 Sandbox
 
 ```text
 POST https://agentrun.{region}.aliyuncs.com/2025-09-10/sandboxes/{sandboxId}/stop
-```markdown
+```
 
 - **幂等**: 是
 - **响应**: 与创建相同，但 `status` 为 `TERMINATED`，增加 `endedAt`
@@ -350,7 +350,7 @@ POST https://agentrun.{region}.aliyuncs.com/2025-09-10/sandboxes/{sandboxId}/sto
 
 ```text
 DELETE https://agentrun.{region}.aliyuncs.com/2025-09-10/sandboxes/{sandboxId}
-```markdown
+```
 
 - **幂等**: 是
 - **行为**: 如果 READY → 先 Stop → 再删除
@@ -374,16 +374,16 @@ DELETE https://agentrun.{region}.aliyuncs.com/2025-09-10/sandboxes/{sandboxId}
 
 ```text
 POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/contexts
-```text
+```
 
 **请求体**:
 
-```json
+```jsonc
 {
   "language": "python",
   "cwd": "/home/user"  // 可选
 }
-```text
+```
 
 **响应**:
 
@@ -393,13 +393,13 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
   "language": "python",
   "cwd": "/home/user"
 }
-```markdown
+```
 
 #### 列出上下文
 
 ```text
 GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/contexts
-```text
+```
 
 **响应**:
 
@@ -411,13 +411,13 @@ GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/
     "cwd": "/tmp/sandbox/home/user"
   }
 ]
-```markdown
+```
 
 #### 删除上下文
 
 ```text
 DELETE https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/contexts/{contextId}
-```markdown
+```
 
 - **响应**: 204 No Content
 
@@ -427,18 +427,18 @@ DELETE https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxI
 
 ```text
 POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/contexts/execute
-```text
+```
 
 **请求体**:
 
-```json
+```jsonc
 {
   "contextId": "kernel-12345-67890",  // 可选，不提供则需 language
   "language": "python",               // 可选，未提供 contextId 时需要
   "code": "print('hello')",
   "timeout": 30
 }
-```text
+```
 
 **响应**:
 
@@ -460,7 +460,7 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
   ],
   "contextId": "kernel-12345-67890"
 }
-```markdown
+```
 
 ### 3.3 文件系统
 
@@ -468,7 +468,7 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
 
 ```text
 GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/filesystem?path=/home/user&depth=1
-```text
+```
 
 **响应**:
 
@@ -489,17 +489,17 @@ GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/
     }
   ]
 }
-```markdown
+```
 
 #### 读取文件
 
 ```text
 GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/files?path=/workspace/example.txt
-```text
+```
 
 **响应**:
 
-```json
+```jsonc
 {
   "name": "example.txt",
   "type": "file",
@@ -508,13 +508,13 @@ GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/
   "content": "Hello, World!",
   "encoding": "utf-8"  // 二进制文件为 "base64"
 }
-```markdown
+```
 
 #### 写入文件
 
 ```text
 POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/files
-```text
+```
 
 **请求体**:
 
@@ -524,7 +524,7 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
   "content": "Hello, World!",
   "encoding": "utf-8"
 }
-```markdown
+```
 
 **限制**:
 
@@ -539,13 +539,13 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
   "path": "/home/user/example.txt",
   "size": 25
 }
-```markdown
+```
 
 #### 下载文件
 
 ```text
 GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/filesystem/download?path=/workspace/file.bin
-```markdown
+```
 
 **响应**: 文件二进制流
 
@@ -553,7 +553,7 @@ GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/
 
 ```text
 POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/filesystem/mkdir
-```text
+```
 
 **请求体**:
 
@@ -561,7 +561,7 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
 {
   "path": "/home/user/testDir"
 }
-```markdown
+```
 
 **幂等**: 如果已存在，返回 200
 
@@ -569,7 +569,7 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
 
 ```text
 POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/filesystem/move
-```text
+```
 
 **请求体**:
 
@@ -578,7 +578,7 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
   "source": "/workspace/old.txt",
   "destination": "/workspace/new.txt"
 }
-```markdown
+```
 
 **幂等**: 是
 
@@ -586,7 +586,7 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
 
 ```text
 POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/filesystem/remove
-```text
+```
 
 **请求体**:
 
@@ -594,7 +594,7 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
 {
   "path": "/home/user/test_dir"
 }
-```markdown
+```
 
 **幂等**: 是（不存在返回 200）
 
@@ -603,7 +603,7 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
 ```text
 POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/filesystem/upload
 Content-Type: multipart/form-data
-```markdown
+```
 
 **表单字段**:
 
@@ -619,7 +619,7 @@ Content-Type: multipart/form-data
 
 ```text
 POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/processes/cmd
-```text
+```
 
 **请求体**:
 
@@ -628,7 +628,7 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
   "command": "ls -la /home/user",
   "cwd": "/tmp/code-interpreter-sandbox/home/user"
 }
-```text
+```
 
 **硬超时**: 30 秒（数据面网关强制）
 
@@ -647,13 +647,13 @@ POST https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
   },
   "executionTimeMs": 150
 }
-```markdown
+```
 
 ### 3.5 WebSocket TTY
 
 ```text
 GET wss://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/processes/tty?protocol=json&tenantId={accountID}
-```markdown
+```
 
 详见 websocket-tty.md。
 
@@ -663,7 +663,7 @@ GET wss://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/pr
 
 ```text
 GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/processes
-```text
+```
 
 **响应**:
 
@@ -680,13 +680,13 @@ GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/
   ],
   "total": 1
 }
-```markdown
+```
 
 #### 获取进程详情
 
 ```text
 GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/processes/{pid}
-```text
+```
 
 **响应**:
 
@@ -705,13 +705,13 @@ GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/
     "memoryMb": 128.0
   }
 }
-```markdown
+```
 
 #### 强制停止进程
 
 ```text
 DELETE https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/processes/{pid}
-```text
+```
 
 **行为**: SIGTERM → 失败则 SIGKILL
 
@@ -724,13 +724,13 @@ DELETE https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxI
   "stopped_at": "2025-11-15T10:35:00Z",
   "message": "Process stopped successfully"
 }
-```markdown
+```
 
 ### 3.7 健康检查
 
 ```text
 GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/health
-```text
+```
 
 **响应**:
 
@@ -742,7 +742,7 @@ GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/
   "timestamp": "2025-11-15T09:45:01.068104+08:00",
   "uptime": 1142269582541
 }
-```markdown
+```
 
 ---
 
@@ -758,7 +758,7 @@ GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/
     "details": {}
   }
 }
-```markdown
+```
 
 ### 4.2 状态码与错误处理
 

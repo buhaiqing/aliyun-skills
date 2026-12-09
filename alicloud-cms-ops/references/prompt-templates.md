@@ -187,7 +187,7 @@ You are the Generator in a GCL for Alibaba Cloud CMS Alarm Blacklist operations.
 > - `{{#if variable}}...{{/if}}` — Optional block (include only if variable is provided)
 > - Agent must validate all `{{user.*}}` variables exist before executing
 
-```bash
+```
 # Create temporary blacklist (24h silence)
 aliyun cms CreateMetricRuleBlackList \
   --Name "{{user.blacklist_name}}" \
@@ -223,7 +223,7 @@ aliyun cms DeleteMetricRuleBlackList \
 
 ### Scenario 1: Silence EIP outbound bandwidth drop alert for 24h
 
-```bash
+```
 aliyun cms CreateMetricRuleBlackList \
   --Name "EIP-eip-uf6xii12c69nz0x5e718o-临时静默-24h" \
   --Namespace "acs_vpc_eip" \
@@ -236,7 +236,7 @@ aliyun cms CreateMetricRuleBlackList \
 
 ### Scenario 2: Silence multiple ECS CPU alerts in a group
 
-```bash
+```
 aliyun cms CreateMetricRuleBlackList \
   --Name "ECS-维护窗口-CPU静默" \
   --Namespace "acs_ecs_dashboard" \
@@ -359,7 +359,7 @@ You are the Generator in a GCL for Alibaba Cloud CMS Alert Threshold Tuning.
 
 ## CLI Template
 
-```bash
+```
 # 1. Backup current rule
 aliyun cms DescribeMetricAlarmList \
   --AlarmName "{{user.alarm_name}}" \
@@ -390,7 +390,7 @@ aliyun cms DescribeMetricAlarmList \
 
 ### Scenario 1: Raise CPU threshold from 80% to 90% to reduce noise
 
-```bash
+```
 # Backup first
 aliyun cms DescribeMetricAlarmList --AlarmName "ECS-CPU-Critical" --RegionId cn-hangzhou > /tmp/backup-cpu.json
 
@@ -412,7 +412,7 @@ aliyun cms PutResourceMetricRule \
 
 ### Scenario 2: Adjust memory threshold with multiple levels
 
-```bash
+```
 aliyun cms PutResourceMetricRule \
   --RuleId "rule-yyy" \
   --RuleName "ECS-Memory-Usage" \
@@ -434,7 +434,7 @@ aliyun cms PutResourceMetricRule \
 
 ### Scenario 3: Extend evaluation period to reduce false positives
 
-```bash
+```
 aliyun cms PutResourceMetricRule \
   --RuleId "rule-zzz" \
   --RuleName "RDS-Connection-Count" \
@@ -540,7 +540,7 @@ You are the Generator in a GCL for Alibaba Cloud CMS Notification Channel Manage
 
 ## CLI Template
 
-```bash
+```
 # 1. Backup current configuration
 aliyun cms DescribeMetricAlarmList \
   --AlarmName "{{user.alarm_name}}" \
@@ -571,7 +571,7 @@ aliyun cms DescribeMetricAlarmList \
 
 ### Scenario 1: Add webhook for auto-ticketing
 
-```bash
+```
 aliyun cms PutMetricRuleTargets \
   --RuleId "rule-xxx" \
   --RegionId cn-hangzhou \
@@ -581,7 +581,7 @@ aliyun cms PutMetricRuleTargets \
 
 ### Scenario 2: Change contact group for shift handover
 
-```bash
+```
 aliyun cms PutMetricRuleTargets \
   --RuleId "rule-yyy" \
   --RegionId cn-hangzhou \
@@ -591,7 +591,7 @@ aliyun cms PutMetricRuleTargets \
 
 ### Scenario 3: Adjust silence time to prevent alert spam
 
-```bash
+```
 aliyun cms PutResourceMetricRule \
   --RuleId "rule-zzz" \
   --RuleName "High-Frequency-Metric" \
@@ -689,7 +689,7 @@ You are the Generator in a GCL for Alibaba Cloud CMS Event Alert Management.
 
 ## CLI Template
 
-```bash
+```
 # 1. Create event rule
 aliyun cms PutEventRule \
   --RuleName "{{user.rule_name}}" \
@@ -724,7 +724,7 @@ aliyun cms DescribeEventRuleList \
 
 ### Scenario 1: Monitor ECS instance reboot events
 
-```bash
+```
 # Create event rule for instance reboot
 aliyun cms PutEventRule \
   --RuleName "ECS-Instance-Reboot-Alert" \
@@ -744,7 +744,7 @@ aliyun cms PutEventRuleTargets \
 
 ### Scenario 2: Alert on RDS failover events
 
-```bash
+```
 aliyun cms PutEventRule \
   --RuleName "RDS-Failover-Critical" \
   --EventType "rds" \
@@ -761,7 +761,7 @@ aliyun cms PutEventRuleTargets \
 
 ### Scenario 3: Query recent events to validate pattern
 
-```bash
+```
 aliyun cms DescribeEventList \
   --EventType "ecs" \
   --StartTime "2026-06-01T00:00:00Z" \
@@ -869,7 +869,7 @@ You are the Generator in a GCL for Alibaba Cloud CMS Composite Expression Alerts
 
 ## CLI Template
 
-```bash
+```
 # Create composite expression alert
 aliyun cms PutResourceMetricRule \
   --RuleName "{{user.rule_name}}" \
@@ -895,7 +895,7 @@ aliyun cms DescribeMetricAlarmList \
 
 ### Scenario 1: CPU and Memory combined alert
 
-```bash
+```
 aliyun cms PutResourceMetricRule \
   --RuleName "ECS-High-Resource-Usage" \
   --Namespace "acs_ecs_dashboard" \
@@ -913,7 +913,7 @@ aliyun cms PutResourceMetricRule \
 
 ### Scenario 2: Instance-specific thresholds
 
-```bash
+```
 aliyun cms PutResourceMetricRule \
   --RuleName "ECS-CPU-Conditional" \
   --Namespace "acs_ecs_dashboard" \
@@ -931,7 +931,7 @@ aliyun cms PutResourceMetricRule \
 
 ### Scenario 3: Count-based alert (N instances threshold breach)
 
-```bash
+```
 aliyun cms PutResourceMetricRule \
   --RuleName "ECS-Multi-Instance-CPU" \
   --Namespace "acs_ecs_dashboard" \
@@ -1040,7 +1040,7 @@ You are the Generator in a GCL for Alibaba Cloud CMS Dynamic Instance-Level Aler
 ### Phase 2: Instance-to-Alarm Mapping
 Transform query result to CMS Resources format:
 
-```json
+```
 // ECS instances
 [{"instanceId":"i-xxx"}, {"instanceId":"i-yyy"}]
 
@@ -1056,7 +1056,7 @@ Transform query result to CMS Resources format:
 - `{{user.product}}`: Product type (ecs, rds, eip, slb, redis)
 - `{{user.filters}}`: JSON filter criteria:
 
-  ```json
+```
   {
     "tags": [{"Key": "env", "Value": "production"}],
     "status": "Running",
@@ -1136,7 +1136,7 @@ if confidence < 80: HITL_REQUIRED
 
 当触发 HITL 时，执行以下流程：
 
-```text
+```
 🛑 HITL TRIGGERED
 
 Reason: {{trigger_reason}}
@@ -1192,7 +1192,7 @@ Risk Level: {{risk_level}}
 
 所有自动处理和 HITL 决策必须记录：
 
-```json
+```
 {
   "decision": {
     "timestamp": "2026-06-05T15:30:00Z",
@@ -1234,7 +1234,7 @@ Risk Level: {{risk_level}}
 
 ### 通用查询模式
 
-```text
+```
 # 获取产品查询信息（通过 Cross-Skill Delegation）
 {{user.product_skill}}: 提供以下信息：
 1. 查询命令（如 DescribeInstances, DescribeDBInstances）
@@ -1269,7 +1269,7 @@ aliyun {{user.product}} {{output.query_command}} \
 
 ## CLI Template
 
-```bash
+```
 # ========== PHASE 1: DISCOVER INSTANCES (Generic Pattern) ==========
 
 # Step 1: Get product-specific query info via skill delegation
@@ -1320,7 +1320,7 @@ aliyun cms PutResourceMetricRule \
 
 ### Scenario 1: Tag-based dynamic targeting with optimization feedback
 
-```bash
+```
 # Step 1: Query production ECS instances
 OUTPUT=$(aliyun ecs DescribeInstances \
   --RegionId cn-hangzhou \
@@ -1360,7 +1360,7 @@ aliyun cms PutResourceMetricRule \
 
 ### Scenario 2: Zero instances detected - auto-correction
 
-```bash
+```
 # 初始查询（过滤器可能有误）
 OUTPUT=$(aliyun ecs DescribeInstances \
   --RegionId cn-hangzhou \
@@ -1415,7 +1415,7 @@ fi
 
 ### Scenario 3: Multi-filter targeting - High-memory RDS instances
 
-```bash
+```
 # Query specific RDS instances
 OUTPUT=$(aliyun rds DescribeDBInstances \
   --RegionId cn-hangzhou \
@@ -1445,7 +1445,7 @@ aliyun cms PutResourceMetricRule \
 
 ### Scenario 4: HITL triggered - Critical production environment
 
-```bash
+```
 # 查询生产环境 ECS（关键业务）
 OUTPUT=$(aliyun ecs DescribeInstances \
   --RegionId cn-hangzhou \
@@ -1510,7 +1510,7 @@ fi
 
 ### Scenario 5: Auto-processing with confidence check
 
-```bash
+```
 # 查询开发环境实例（低风险评估）
 OUTPUT=$(aliyun ecs DescribeInstances \
   --RegionId cn-hangzhou \
@@ -1694,7 +1694,7 @@ Critic MUST trigger optimization review when:
 
 ### Self-Review Checklist
 
-```text
+```
 ## 自审清单 (Self-Review Checklist)
 
 ### 1. 过滤器有效性审查
@@ -1726,7 +1726,7 @@ Critic MUST trigger optimization review when:
 
 #### 场景 1: 过滤器过严（实例数 = 0）
 
-```text
+```
 🚨 问题: 过滤条件过于严格，未匹配到任何实例
 
 建议优化:
@@ -1745,7 +1745,7 @@ Critic MUST trigger optimization review when:
 
 #### 场景 2: 过滤器过宽（实例数 > 100）
 
-```text
+```
 🚨 问题: 过滤器过于宽泛，匹配到 {{count}} 个实例，超过建议值 100
 
 建议优化:
@@ -1766,7 +1766,7 @@ Critic MUST trigger optimization review when:
 
 #### 场景 3: 重叠监控（同一实例多规则）
 
-```text
+```
 🚨 问题: 检测到 {{overlap_count}} 个实例同时出现在多条告警规则中
 
 重叠实例:
@@ -1790,7 +1790,7 @@ Critic MUST trigger optimization review when:
 
 #### 场景 4: 缺少状态过滤
 
-```text
+```
 ⚠️  警告: 过滤器未包含状态条件，可能包含 Stopped/Deleted 实例
 
 建议优化:
@@ -1809,7 +1809,7 @@ Critic MUST trigger optimization review when:
 
 ### Auto-Optimization Workflow
 
-```text
+```
 ## 自动优化工作流 (高级)
 
 当启用 auto-optimization 模式时:
@@ -1854,7 +1854,7 @@ Step 4: 人工确认
 
 ### Optimization Trace Format
 
-```json
+```
 {
   "optimization_review": {
     "triggered_at": "2026-06-05T15:30:00Z",
@@ -1963,7 +1963,7 @@ Monitor application performance metrics (Java, Golang, Python, Node.js, etc.) us
 
 ### Generator: Create APM monitoring rules
 
-```text
+```
 You are the Generator in a GCL for Alibaba Cloud CMS APM Monitoring (CMS2 feature).
 
 # APM Monitoring Rules
@@ -2050,7 +2050,7 @@ aliyun cms2 apm configuration delete \
 
 ### Critic: Verify APM monitoring configuration
 
-```text
+```
 You are the Critic in a GCL for Alibaba Cloud CMS APM Monitoring. Read-only.
 
 # APM Monitoring Verification Rules
@@ -2083,7 +2083,7 @@ Monitor frontend application performance (web, mobile apps,小程序) using Alib
 
 ### Generator: Create RUM monitoring rules
 
-```text
+```
 You are the Generator in a GCL for Alibaba Cloud CMS RUM Monitoring (CMS2 feature).
 
 # RUM Monitoring Rules
@@ -2170,7 +2170,7 @@ aliyun cms2 rum configuration delete \
 
 ### Critic: Verify RUM monitoring configuration
 
-```text
+```
 You are the Critic in a GCL for Alibaba Cloud CMS RUM Monitoring. Read-only.
 
 # RUM Monitoring Verification Rules
@@ -2203,7 +2203,7 @@ Integrate Alibaba Cloud Prometheus Service for metrics collection and monitoring
 
 ### Generator: Create Prometheus Service integration
 
-```text
+```
 You are the Generator in a GCL for Alibaba Cloud CMS Prometheus Service (CMS2 feature).
 
 # Prometheus Service Rules
@@ -2293,7 +2293,7 @@ aliyun cms2 prometheus instance delete \
 
 ### Critic: Verify Prometheus Service configuration
 
-```text
+```
 You are the Critic in a GCL for Alibaba Cloud CMS Prometheus Service. Read-only.
 
 # Prometheus Service Verification Rules
@@ -2317,6 +2317,5 @@ You are the Critic in a GCL for Alibaba Cloud CMS Prometheus Service. Read-only.
   - High replica count (> 3)
   - Long data retention period (> 90 days)
   - No notification channels configured
-```markdown
 
 ## Phase Summary: When to Use Which

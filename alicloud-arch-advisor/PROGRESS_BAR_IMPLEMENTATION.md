@@ -88,7 +88,7 @@ else
         log_error "操作失败(退出码: ${exit_code})"
     fi
 fi
-```markdown
+```
 
 #### 应用范围
 
@@ -115,7 +115,7 @@ elapsed = now - start_time
 steps_per_sec = current_step / elapsed
 remaining_steps = total_steps - current_step
 eta_seconds = remaining_steps / steps_per_sec
-```markdown
+```
 
 ### 兼容性
 
@@ -158,7 +158,7 @@ eta_seconds = remaining_steps / steps_per_sec
 ✓ common.sh 语法检查通过
 ✓ recommend.sh 语法检查通过
 ✓ interactive-wizard.sh 语法检查通过
-```markdown
+```
 
 ---
 
@@ -166,13 +166,13 @@ eta_seconds = remaining_steps / steps_per_sec
 
 ### 使用前
 
-```json
+```text
 [INFO] [Step 1/7] Checking dependencies...
 [INFO] [Step 2/7] Initializing recommendation report...
 [INFO] [Step 3/7] Validating scenario...
 ...
 (用户不知道还要等多久，是否卡死)
-```markdown
+```
 
 ### 使用后
 
@@ -182,7 +182,7 @@ eta_seconds = remaining_steps / steps_per_sec
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ▌██████████████████████████░░░░░░░░░░░░░░░░▐ 64% | ⏱ 28s | ETA 16s
   → Validating component availability in cn-hangzhou...
-```markdown
+```
 
 **优势**:
 
@@ -243,7 +243,7 @@ progress_update 2 "Completed step 2"
 
 # 3. 完成
 progress_complete "Operation finished"
-```markdown
+```
 
 ### 自定义进度条
 
@@ -256,7 +256,7 @@ readonly PROGRESS_COLOR='\033[0;35m'  # 紫色
 
 # 禁用 ETA (如果不需要)
 # 注释掉 progress_update 中的 ETA 计算部分
-```markdown
+```
 
 ---
 

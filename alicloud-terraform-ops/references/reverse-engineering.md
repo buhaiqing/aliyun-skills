@@ -66,7 +66,7 @@
 │  - State 验证                             │
 │  - Drift 检测                             │
 └─────────────────────────────────────────┘
-```markdown
+```
 
 ## 2. 资源发现
 
@@ -183,7 +183,7 @@ Step 4: ECS 关联资源
 
 Step 5: 去重与排序
   └─ 生成资源图谱
-```markdown
+```
 
 ## 3. 属性映射
 
@@ -277,7 +277,7 @@ handling_strategy:
   - 生成敏感变量声明
   - 标记 `sensitive = true`
   - 提示用户后续设置
-```markdown
+```
 
 ## 4. 分级导入策略
 
@@ -375,7 +375,7 @@ Step 6: 导入执行 (Execution)
    └─ 输出: terraform state
    └─ 操作: terraform import / apply
    └─ 验证: terraform plan 无漂移
-```markdown
+```
 
 ### 5.2 输出文件结构
 
@@ -417,7 +417,7 @@ import {
 }
 
 # ... 更多 import 块
-```bash
+```
 
 ### 5.4 import.sh 格式（兼容旧版本）
 
@@ -533,13 +533,13 @@ resource "alicloud_instance" "imported_ecs_1" {
 }
 
 # ... 更多资源
-```markdown
+```
 
 ## 6. 与 HITL 集成
 
 ### 6.1 CheckPoint 模式工作流
 
-```json
+```text
 User: "导入这个 VPC 的所有资源: vpc-bp1xxxxxx"
 
 Agent: [发现中...]
@@ -665,7 +665,7 @@ $ pi "继续上次的导入任务"
 > 1
 
 [恢复会话，继续审核...]
-```markdown
+```
 
 ## 7. Dry-Run 支持
 
@@ -679,7 +679,7 @@ $ pi "继续上次的导入任务"
 
 ### 7.2 Dry-Run 流程 (Reverse Engineering)
 
-```json
+```text
 用户: "导入这个 VPC 的所有资源，先 dry-run 验证"
 
 Agent: [资源发现中...]
@@ -765,7 +765,7 @@ hitl:
           show_cost: false  # 导入不产生新费用
       - review        # 人工审核
       - import        # 实际导入
-```markdown
+```
 
 ### 7.5 限制
 

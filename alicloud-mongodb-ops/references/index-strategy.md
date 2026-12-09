@@ -22,7 +22,7 @@ B-tree Index Structure:
       [25,40]  [75,90]
       /  |  \   /  |  \
     Leaf nodes contain document references
-```markdown
+```
 
 #### Index Types on Alibaba Cloud MongoDB
 
@@ -54,7 +54,7 @@ Every index adds overhead to write operations:
 
 ```text
 Write latency = Base latency + (Index count × Index update time)
-```markdown
+```
 
 **Recommendations**:
 
@@ -89,7 +89,7 @@ The ESR rule defines optimal compound index field ordering:
 db.users.find({ status: "active", age: { $gte: 18, $lte: 65 } })
          .sort({ created_at: -1 })
          .limit(100)
-```text
+```
 
 **Optimal Index (ESR Order)**:
 
@@ -98,7 +98,7 @@ db.users.find({ status: "active", age: { $gte: 18, $lte: 65 } })
 // Sort: created_at descending
 // Range: age >= 18 AND age <= 65
 db.users.createIndex({ status: 1, created_at: -1, age: 1 })
-```markdown
+```
 
 **Index Field Explanation**:
 
@@ -145,7 +145,7 @@ db.products.createIndex({ category: 1 })
 db.products.createIndex({ price: 1 })
 
 // MongoDB may intersect both indexes
-```markdown
+```
 
 **Intersection vs Compound Index**:
 
@@ -186,7 +186,7 @@ db.orders.createIndex({ status: 1, customer_id: 1, total: 1 })
 // Verify covered query
 db.orders.explain("executionStats").find(...)
 // Look for: "totalDocsExamined": 0, "stage": "IXSCAN"
-```markdown
+```
 
 **Covered Query Benefits**:
 
@@ -205,7 +205,7 @@ db.users.createIndex({ name: 1, created_at: -1, age: 1 })
 
 // Query pattern: status + department + sort by salary
 db.employees.createIndex({ status: 1, department: 1, salary: -1 })
-```text
+```
 
 **Pattern 2: Time-series Data**:
 
@@ -215,7 +215,7 @@ db.metrics.createIndex({ device_id: 1, timestamp: -1, metric_type: 1 })
 
 // Query pattern: region + date + status
 db.logs.createIndex({ region: 1, date: -1, status: 1 })
-```text
+```
 
 **Pattern 3: E-commerce Search**:
 
@@ -225,7 +225,7 @@ db.products.createIndex({ category: 1, rating: -1, price: 1 })
 
 // Query pattern: brand + availability + sort by discount
 db.inventory.createIndex({ brand: 1, availability: 1, discount: -1 })
-```markdown
+```
 
 ---
 
@@ -281,7 +281,7 @@ db.sessions.createIndex(
   { created_at: 1 },
   { expireAfterSeconds: 3600 }
 )
-```text
+```
 
 **Custom Expiration Time**:
 
@@ -291,7 +291,7 @@ db.events.createIndex(
   { expire_at: 1 },
   { expireAfterSeconds: 0 }  // Expire exactly at expire_at value
 )
-```text
+```
 
 **TTL with Partial Index**:
 
@@ -304,7 +304,7 @@ db.logs.createIndex(
     partialFilterExpression: { temp_log: true }
   }
 )
-```markdown
+```
 
 ### Monitoring TTL Deletion Rate
 
@@ -324,7 +324,7 @@ db.serverStatus().metrics.ttl
     "passes": 245
   }
 }
-```markdown
+```
 
 **Alibaba Cloud Monitoring**:
 
@@ -373,7 +373,7 @@ db.articles.createIndex(
 // Available languages (partial list):
 // english, chinese, french, german, spanish, portuguese,
 // russian, japanese, korean, italian, dutch, norwegian, etc.
-```text
+```
 
 **Chinese Text Search**:
 
@@ -386,7 +386,7 @@ db.posts.createIndex(
     weights: { content: 10, title: 5 }
   }
 )
-```markdown
+```
 
 ### Text Index Limitations
 
@@ -405,21 +405,21 @@ db.posts.createIndex(
 
 ```javascript
 db.articles.find({ $text: { $search: "mongodb index optimization" } })
-```text
+```
 
 **Phrase Search**:
 
 ```javascript
 // Exact phrase (escape quotes)
 db.articles.find({ $text: { $search: "\"compound index\" optimization" } })
-```text
+```
 
 **Negation**:
 
 ```javascript
 // Exclude terms with minus sign
 db.articles.find({ $text: { $search: "mongodb -mysql" } })
-```text
+```
 
 **Language Override**:
 
@@ -427,7 +427,7 @@ db.articles.find({ $text: { $search: "mongodb -mysql" } })
 db.articles.find(
   { $text: { $search: "optimisation", $language: "english" } }
 )
-```text
+```
 
 **Case/Diacritic Sensitivity**:
 
@@ -441,7 +441,7 @@ db.articles.find(
     }
   }
 )
-```markdown
+```
 
 ### Relevance Scoring with Weights
 
@@ -459,7 +459,7 @@ db.blog.createIndex(
     default_language: "english"
   }
 )
-```text
+```
 
 **Project Relevance Score**:
 
@@ -468,7 +468,7 @@ db.blog.find(
   { $text: { $search: "mongodb performance" } },
   { score: { $meta: "textScore" }, title: 1, content: 1 }
 ).sort({ score: { $meta: "textScore" } })
-```markdown
+```
 
 ---
 
@@ -500,7 +500,7 @@ db.users.createIndex({ user_id: "hashed" })
 
 // Shard collection using hashed shard key
 sh.shardCollection("mydb.users", { user_id: "hashed" })
-```text
+```
 
 **Sharding Commands**:
 
@@ -510,7 +510,7 @@ sh.enableSharding("mydb")
 
 // Shard collection with hashed key
 sh.shardCollection("mydb.orders", { order_id: "hashed" })
-```markdown
+```
 
 ### Limitations: No Range Queries on Hashed Field
 
@@ -529,7 +529,7 @@ db.users.createIndex({ user_id: 1 })  // Regular index for ranges
 
 // Shard key remains hashed
 sh.shardCollection("mydb.users", { user_id: "hashed" })
-```markdown
+```
 
 ### Creation Examples
 
@@ -538,7 +538,7 @@ sh.shardCollection("mydb.users", { user_id: "hashed" })
 ```javascript
 db.logs.createIndex({ log_id: "hashed" })
 sh.shardCollection("app.logs", { log_id: "hashed" })
-```markdown
+```
 
 **Choosing Hashed Shard Key**:
 
@@ -598,7 +598,7 @@ db.places.find({
     }
   }
 })
-```text
+```
 
 **2d Index** (Legacy, flat coordinate system):
 
@@ -608,7 +608,7 @@ db.legacy.createIndex({ loc: "2d" })
 
 // Query with 2d index
 db.legacy.find({ loc: { $near: [121.47, 31.23], $maxDistance: 0.1 } })
-```markdown
+```
 
 ### Partial Index (Filter Expression)
 
@@ -628,7 +628,7 @@ db.orders.createIndex(
   { total: -1 },
   { partialFilterExpression: { total: { $gt: 10000 } } }
 )
-```markdown
+```
 
 **Benefits**:
 
@@ -656,7 +656,7 @@ db.products.createIndex(
   { sku: 1, reviews: 1 },
   { sparse: true }
 )
-```markdown
+```
 
 **Behavior**:
 
@@ -685,7 +685,7 @@ db.products.createIndex(
   { product_name: 1 },
   { collation: { locale: "zh" } }
 )
-```markdown
+```
 
 **Collation Strength Levels**:
 
@@ -700,7 +700,7 @@ db.products.createIndex(
 ```javascript
 // Query must specify same collation
 db.names.find({ name: "john" }).collation({ locale: "en", strength: 2 })
-```markdown
+```
 
 ---
 
@@ -728,7 +728,7 @@ workflow:
   3. Retrieve index suggestions
   4. Evaluate recommendations
   5. Apply validated changes
-```markdown
+```
 
 ### Index Suggestions from Performance Insights
 
@@ -757,7 +757,7 @@ db.collection.aggregate([
   "name": "status_1",
   "accesses": { "ops": 1542, "since": ISODate("...") }
 }
-```markdown
+```
 
 **DAS Unused Index Analysis**:
 
@@ -797,7 +797,7 @@ db.currentOp(true).inprog.forEach(function(op) {
           " - Progress: " + op.progress);
   }
 });
-```markdown
+```
 
 **Alibaba Cloud Best Practices**:
 
@@ -824,7 +824,7 @@ db.collection.explain("executionStats").find(query)
 // - totalDocsExamined: documents scanned
 // - totalKeysExamined: index entries scanned
 // - executionTimeMillis: query duration
-```markdown
+```
 
 **Common Causes and Solutions**:
 
@@ -845,7 +845,7 @@ db.users.find({ status: "active" }).hint({ status: 1, created_at: -1 })
 // Add coverage fields
 db.orders.createIndex({ status: 1, customer_id: 1, total: 1 })
 // Now covers: find({status: "X"}, {_id:0, status:1, customer_id:1, total:1})
-```markdown
+```
 
 ### Scenario 2: 索引未命中 (Index Not Used)
 
@@ -859,7 +859,7 @@ printjson(plan.queryPlanner.winningPlan);
 // Look for:
 // - "stage": "COLLSCAN" → No index used (BAD)
 // - "stage": "IXSCAN" → Index used (GOOD)
-```markdown
+```
 
 **Common Causes**:
 
@@ -885,7 +885,7 @@ db.users.find({ status: { $in: ["pending", "inactive"] } })
 // Use prefix regex for index usage
 db.products.find({ name: /^Apple/ })
 // Not: { name: /Apple/ }
-```markdown
+```
 
 ### Scenario 3: 索引过多影响写入 (Too Many Indexes)
 
@@ -900,7 +900,7 @@ db.collection.stats().indexSizes
 
 // Monitor write performance
 db.collection.stats().wiredTiger
-```markdown
+```
 
 **Symptoms**:
 
@@ -934,7 +934,7 @@ db.collection.createIndex(
 
 // Verify improvement
 db.collection.stats().indexSizes
-```markdown
+```
 
 ### Scenario 4: 索引构建阻塞 (Index Build Blocking)
 
@@ -948,7 +948,7 @@ db.currentOp(true)
 // - createIndexes command
 // - Progress percentage
 // - Lock held duration
-```markdown
+```
 
 **Causes**:
 
@@ -979,7 +979,7 @@ db.killOp(<opId>)
 
 // 5. Use build in background (MongoDB < 4.2)
 db.collection.createIndex({ field: 1 }, { background: true })
-```markdown
+```
 
 ---
 
@@ -1042,7 +1042,7 @@ db.collection.stats().indexSizes
 
 // Index usage statistics
 db.collection.aggregate([{ $indexStats: {} }])
-```text
+```
 
 **Query Performance Analysis**:
 
@@ -1059,7 +1059,7 @@ db.collection.explain("executionStats").find(query)
     "executionTimeMillis": N  // Query duration
   }
 }
-```text
+```
 
 **Efficiency Calculation**:
 
@@ -1079,7 +1079,7 @@ print("Efficiency ratio: " + ratio);
 // ratio < 1 → Excellent (covered or exact match)
 // ratio 1-10 → Good
 // ratio > 10 → Needs optimization
-```markdown
+```
 
 ### Alibaba Cloud Monitoring Integration
 
@@ -1132,7 +1132,7 @@ db.coll.createIndex({ location: "2dsphere" })
 
 // Unique
 db.coll.createIndex({ field: 1 }, { unique: true })
-```markdown
+```
 
 ### Index Management Commands
 
@@ -1151,7 +1151,7 @@ db.coll.hideIndex("index_name")
 
 // Unhide index
 db.coll.unhideIndex("index_name")
-```markdown
+```
 
 ### Query Optimization Commands
 
@@ -1164,7 +1164,7 @@ db.coll.explain("executionStats").find(query)
 
 // Check index stats
 db.coll.aggregate([{ $indexStats: {} }])
-```markdown
+```
 
 ---
 

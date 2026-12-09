@@ -251,4 +251,50 @@ A one-file docs change does NOT require the full repository gate.
 
 ---
 
+## 5. Orchestrator Wiring (reference)
+
+The Orchestrator is a thin loop, not a prompt. It owns six responsibilities:
+
+1. Load `SKILL.md`, `references/rubric.md`, and this `prompt-templates.md`
+   before the first iteration; never paraphrase them into the Generator prompt.
+2. Resolve `{{env.*}}` from the environment (HALT when missing) and
+   `{{user.*}}` interactively — ask once, reuse across iterations.
+3. Run the Generator in a **fresh** context (or sub-agent) so earlier iterations
+   leak in only via `{{output.critic_feedback}}` and `{{output.previous_trace}}`.
+4. Run the Critic in an **isolated** context (separate sub-agent or fork) that
+   never receives `{{user.request}}` — only `{{output.rubric}}`,
+   `{{output.generator_output}}`, and the redacted `{{output.trace}}`.
+5. Persist every iteration to `./audit-results/gcl-trace-YYYYMMDD-HHMMSS.json`
+   before scoring continues; a missing trace is `blocking=true`, not a warning.
+6. Apply the termination rules from `AGENTS.md` §12.5 and
+   [`rubric.md` §4 Pass Threshold](rubric.md#4-pass-threshold): stop on PASS, on
+   Safety = 0 (ABORT), or at `max_iter=2`, whichever comes first — never run a
+   third iteration.
+
+> Wrapper-first still applies inside the loop: the Generator invokes
+> `./scripts/config-harness-wrapper.sh`, and any `direct_aliyun` execution path
+> is scored down under `wrapper_compliance` (`rubric.md` §2).
+
+---
+
+## 6. Anti-Patterns (inherited from `AGENTS.md` §12.9 + Config-specific)
+
+- ❌ Passing `{{user.request}}` to the Critic — it must judge the executed trace, not the intent, or scoring degenerates into rubber-stamping.
+- ❌ Printing `ALIBABA_CLOUD_ACCESS_KEY_SECRET` "for debugging", in the trace, or inside `result_excerpt`.
+- ❌ Passing `--ResourceTypes` to `StartConfigurationRecorder` — that flag belongs to the deprecated `PutConfigurationRecorder`.
+- ❌ Emitting 2020-09-07 SDK-only capabilities (account groups, compliance packs, remediation, advanced SQL search) as `aliyun config` CLI commands.
+- ❌ Inferring confirmation for a mutating/destructive op from earlier context instead of a verbatim assent in the current session.
+- ❌ Bypassing `scripts/config-harness-wrapper.sh` with a bare `aliyun config ...` call.
+- ❌ Looping beyond `max_iter=2`, or returning best-effort output after Safety = 0 instead of ABORT.
+
+---
+
+## 7. Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | Initial Cloud Config GCL prompt templates: Generator + Critic + test/regression assessment + output contract; orchestrator wiring, anti-patterns. |
+
+---
+
 *Aligned with `AGENTS.md` §12 and [`rubric.md`](rubric.md).*

@@ -17,7 +17,7 @@
 │  │              执行轨迹记录 (GCL Trace)                 │  │
 │  └─────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 ## 2. 向导流程
 
@@ -205,7 +205,7 @@
 │                                                         │
 │ [确认并导入]  [仅生成配置，稍后手动导入]  [取消]          │
 └────────────────────────────────────────────────────────┘
-```markdown
+```
 
 ## 3. 交互组件规范
 
@@ -249,7 +249,7 @@
 
 ### 3.3 实时验证
 
-```json
+```text
 用户输入: VPC 名称 "my vpc"
               ↓
     [实时验证] 包含空格
@@ -257,7 +257,7 @@
     ⚠️ 建议使用下划线或连字符: "my-vpc" 或 "my_vpc"
               ↓
     [一键修复] → 自动替换为 "my-vpc"
-```markdown
+```
 
 ## 4. Dry-Run 集成
 
@@ -340,7 +340,7 @@ aliyun-terraform wizard nl2hcl --quick \
 
 # 从文件加载参数
 aliyun-terraform wizard nl2hcl --config ./my-vpc.yaml
-```markdown
+```
 
 ### 5.2 会话恢复
 
@@ -427,7 +427,7 @@ aliyun-terraform wizard resume session-20240608-112345
     "gcl_trace_file": "./audit-results/gcl-trace-...json"
   }
 }
-```markdown
+```
 
 ### 6.2 诊断命令
 
@@ -466,7 +466,7 @@ tf-wizard export session-20240608-112345 --format pdf --output ./report.pdf
 │ [查看帮助] ← 显示 alicloud_vpc 文档                      │
 │ [跳过验证] ← 继续生成 (不推荐)                           │
 └────────────────────────────────────────────────────────┘
-```markdown
+```
 
 ### 7.2 中断恢复
 
@@ -488,7 +488,7 @@ tf-wizard export session-20240608-112345 --format pdf --output ./report.pdf
 
 ### 8.1 向导与 GCL 交互图
 
-```json
+```text
 用户 → 向导界面 → 参数收集
               ↓
          ┌─────────┐
@@ -515,7 +515,7 @@ tf-wizard export session-20240608-112345 --format pdf --output ./report.pdf
          └────┬────┘
               ↓
          向导界面更新
-```markdown
+```
 
 ### 8.2 向导中的 GCL 状态展示
 

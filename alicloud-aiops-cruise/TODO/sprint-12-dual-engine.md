@@ -157,7 +157,7 @@
 # Lock 文件: /tmp/cruise-{runbook}-{customer}.lock
 # 包含: PID + start_time + hostname
 # TTL: 10 分钟自动过期
-```markdown
+```
 
 ---
 

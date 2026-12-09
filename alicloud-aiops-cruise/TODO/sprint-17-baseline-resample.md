@@ -40,7 +40,7 @@ python3 baseline-manager.py \
     --resample \
     --from-baseline 2026-06-07 \
     --as-of 2026-05-15
-```markdown
+```
 
 **语义**: 把 `2026-06-07` 的 baseline 复制为 `2026-05-15`, 资源数据完全相同, 仅 `generated_at` 时间戳改为 `2026-05-15T00:00:00Z`。
 
@@ -58,7 +58,7 @@ python3 baseline-manager.py \
     --resample \
     --as-of 2026-05-15 \
     --trigger-scan
-```text
+```
 
 **语义**: 真正调 `topo-scan.sh` 扫描一次云上资源, 但 `generated_at` 写 `2026-05-15T00:00:00Z`。
 
@@ -74,7 +74,7 @@ python3 baseline-manager.py \
     --resample \
     --from-baseline 2026-06-07 \
     --as-of-range 2026-05-01:2026-05-31
-```markdown
+```
 
 **语义**: 在 `2026-05-01` 到 `2026-05-31` 之间的**每一天**都生成一份复制 (源 = 2026-06-07)。
 
@@ -89,7 +89,7 @@ python3 baseline-manager.py \
     --from-baseline latest \
     --as-of-range 2026-05-01:2026-06-07 \
     --fill-gaps
-```text
+```
 
 **语义**: 在区间内**只为已存在目录外的缺失日期**生成, 不覆盖已有 baseline。
 
@@ -115,7 +115,7 @@ class LocalBackend:
 
     def fill_gaps(self, src_date: str, start: str, end: str) -> List[str]:
         """用 src_date 复制填充区间内所有缺失日期, 返回实际创建的日期列表."""
-```markdown
+```
 
 **实现要点**:
 
@@ -142,7 +142,7 @@ python3 baseline-manager.py --output-dir <DIR> --resample \
 # 模式 4: 智能补全
 python3 baseline-manager.py --output-dir <DIR> --resample \
     --from-baseline latest --as-of-range 2026-05-01:2026-06-07 --fill-gaps
-```markdown
+```
 
 **实现要点**:
 
@@ -166,7 +166,7 @@ bash configdrift.sh --resample --from-baseline latest --as-of 2026-05-15 \
 # 实际场景: 不带 --compare-with 时, 重采样完成后不立即对比
 bash configdrift.sh --resample --from-baseline latest \
     --as-of-range 2026-05-01:2026-05-31 --fill-gaps
-```markdown
+```
 
 **实现要点**:
 
@@ -207,7 +207,7 @@ python3 baseline-manager.py --output-dir <DIR> --resample \
 bash configdrift.sh --resample --from-baseline latest \
     --as-of 2026-05-15 --compare-with 2026-05-15
 # 预期: drift_count=0 (重采样自对比)
-```markdown
+```
 
 ---
 
@@ -228,7 +228,7 @@ bash configdrift.sh --resample --from-baseline latest \
 Sprint 16: --compare-with <date>    <- 读: 历史 baseline
 Sprint 17: --resample --as-of <date> <- 写: 补建历史 baseline
 组合用法: 重采样补全 -> 对比验证
-```text
+```
 
 **典型工作流**:
 
@@ -240,7 +240,7 @@ python3 baseline-manager.py --output-dir <DIR> --resample \
 
 # 第 2 步: 对比 90 天前 vs 现在
 bash configdrift.sh --compare-with $(date -v-90d '+%Y-%m-%d')
-```markdown
+```
 
 ---
 
@@ -269,7 +269,7 @@ bash alicloud-aiops-cruise/scripts/agents/perceive/infra/configdrift.sh \
     --resample --from-baseline latest --as-of 2026-05-15 \
     --compare-with 2026-05-15
 # 预期: 补建 + 0 漂移 (与自身对比)
-```markdown
+```
 
 ---
 

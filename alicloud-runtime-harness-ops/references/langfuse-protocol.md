@@ -26,7 +26,7 @@ Every trace (both local `.runtime/traces/` file and Langfuse mirror) carries an 
 
 ### Local trace file (`trace-*.json`) — nested `invocation` object
 
-```json
+```text
 {
   "invocation": {
     "entrypoint": "wrapper" | "direct" | "gcl_runner",

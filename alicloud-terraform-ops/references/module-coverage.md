@@ -37,7 +37,7 @@ Each entry key is a Terraform resource type (`alicloud_*`).
 report = check_nl2hcl_coverage(intent, request)
 if report.must_halt:
     sys.exit(6)  # COVERAGE_GAP
-```markdown
+```
 
 Triggered from:
 
@@ -91,16 +91,18 @@ modules/addon-mongodb/
 ├── variables.tf
 ├── outputs.tf
 └── versions.tf
-```markdown
+```
 
 ### Step 2 — Manifest
 
 ```json
+{
 "alicloud_mongodb_instance": {
   "registry_name": "mongodb",
   "nl2hcl_module": "addon-mongodb",
   "import_supported": true,
   "keywords": ["mongodb", "mongo", "文档数据库"]
+}
 }
 ```
 
@@ -113,7 +115,7 @@ modules/addon-mongodb/
 
 ```python
 r"mongodb|mongo|文档数据库": "alicloud_mongodb_instance",
-```markdown
+```
 
 ### Step 5 — Tests + verify
 

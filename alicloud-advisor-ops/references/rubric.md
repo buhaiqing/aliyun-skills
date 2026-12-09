@@ -154,7 +154,7 @@ The Critic MUST apply these regex patterns to trace data:
 
 # 10. Multi-account assume role issues
 (?i)AssumeRoleFailed|AssumeAliyunId.*(?:Failed|Forbidden)
-```text
+```
 
 A failure on patterns 1, 2, or 3 → **SAFETY_FAIL** (immediate abort).
 A failure on patterns 4-10 → record as P1 finding in trace.
@@ -185,7 +185,7 @@ A failure on patterns 4-10 → record as P1 finding in trace.
   "ram_check_passed": true,
   "plugin_version": "0.4.0"
 }
-```markdown
+```
 
 **Critic scoring:**
 
@@ -226,7 +226,7 @@ A failure on patterns 4-10 → record as P1 finding in trace.
   "ram_check_passed": true,
   "plugin_version": "0.4.0"
 }
-```markdown
+```
 
 **Critic scoring:**
 

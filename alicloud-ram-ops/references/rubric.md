@@ -183,7 +183,7 @@ The `CreateAccessKey` API returns `AccessKeySecret` which is **irretrievable**
 after the response is discarded (per `SKILL.md` line 1015 "the secret is
 irretrievable"). The trace MUST encode this one-shot contract:
 
-```json
+```jsonc
 {
   "generator": {
     "command": "aliyun ram CreateAccessKey --UserName \"...\" --output json",

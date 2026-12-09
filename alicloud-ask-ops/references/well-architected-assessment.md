@@ -47,7 +47,7 @@ five pillars.
     }
   ]
 }
-```markdown
+```
 
 > **Do NOT use `cs:*` wildcard in production.** Scope to specific actions.
 > ECI actions may be needed for advanced debugging.
@@ -135,7 +135,7 @@ Phase 3: Validate
     - Pod scheduling: kubectl get pods -A
     - Service connectivity: kubectl get svc,endpoints -A
     - Application health: curl /healthz from outside
-```markdown
+```
 
 ### Explicit Confirmation on Destructive Ops
 

@@ -19,7 +19,7 @@ VPC
 └── FlowLog (traffic capture)
 
 Region-level: EIP, VPN Gateway, Customer Gateway, HaVip, CommonBandwidthPackage
-```markdown
+```
 
 ### Resource Relationships
 

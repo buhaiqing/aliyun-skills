@@ -33,7 +33,7 @@ Parameters that accept **multiple values** via indexed suffix `.N`.
 --InstanceId.1 i-xxx
 --InstanceId.2 i-yyy
 --InstanceId.3 i-zzz
-```markdown
+```
 
 ### Wrong Pattern (Causes MissingParam Error)
 
@@ -75,7 +75,7 @@ Parameters that accept **JSON-formatted arrays**.
 # Nested objects in array
 --Tag.1.Key=env --Tag.1.Value=prod
 --Tag.2.Key=project --Tag.2.Value=test
-```markdown
+```
 
 ### Wrong Pattern
 
@@ -106,7 +106,7 @@ Parameters that accept **key-value pairs** as nested objects.
 --SecurityGroupRule.1.IpProtocol=tcp
 --SecurityGroupRule.1.PortRange=80/80
 --SecurityGroupRule.1.SourceCidrIp=0.0.0.0/0
-```markdown
+```
 
 ### Wrong Pattern
 
@@ -141,7 +141,7 @@ aliyun ecs RunCommand \
 aliyun ecs CreateInstance \
   --SecurityGroupId.1 sg-xxx \
   --SecurityGroupId.2 sg-yyy
-```bash
+```
 
 ### RDS (Relational Database Service)
 
@@ -169,7 +169,7 @@ aliyun r-kvstore CreateInstance \
   --RegionId cn-hangzhou \
   --InstanceClass redis.master.small.default \
   --InstanceName my-redis
-```markdown
+```
 
 ---
 
@@ -227,7 +227,7 @@ Before executing ANY `aliyun` CLI command:
 │    → Check InvocationStatus for CloudShell commands              │
 │    → Decode Base64 Output if needed                             │
 └─────────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 ---
 

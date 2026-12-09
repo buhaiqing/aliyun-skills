@@ -44,7 +44,7 @@ AIOps 异常检测能力，用于自动识别 PolarDB PostgreSQL 集群的性能
 │     ↓                                                        │
 │ [最终定位] → Connection Bottleneck (连接瓶颈)                │
 └─────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 ## Key Metrics for Anomaly Detection
 
@@ -135,7 +135,7 @@ aliyun cms GetMetricStatisticsData \
   --Statistics Average,Maximum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```text
+```
 
 #### Step 2: Fetch Slow Query Details for Correlation
 
@@ -147,7 +147,7 @@ aliyun polardb DescribeSlowLogRecords \
   --EndTime "{{user.end_time}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}" \
   --output cols=SQLText,QueryTime,LockTime,RowsExamined,DBName rows=Items.SlowLogRecord[]
-```text
+```
 
 #### Step 3: Get Cluster Performance Overview
 
@@ -174,7 +174,7 @@ aliyun polardb DescribeGlobalDatabaseNetwork \
 aliyun polardb DescribeDBClusterServerlessConf \
   --DBClusterId "{{user.db_cluster_id}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 ### JIT Go SDK (Detection Engine)
 
@@ -931,7 +931,7 @@ func extractTopSlowSQLs(records []map[string]interface{}) []map[string]interface
     }
     return result
 }
-```markdown
+```
 
 ## Output Format
 
@@ -954,7 +954,7 @@ func extractTopSlowSQLs(records []map[string]interface{}) []map[string]interface
 
 ## 根因链路
 
-```mermaid
+```
 graph TD
     A[CPU突增 85% - P001] --> B{慢查询分析}
     B -->|增加| C[慢查询 120/h - P005]
@@ -1032,7 +1032,7 @@ graph TD
 2. **读写分离**: 优化应用层读写分离策略
 3. **DAS深度诊断**: 委托DAS进行自动化SQL优化建议
 
-```markdown
+```
 
 ## Pattern Detection Checklist
 

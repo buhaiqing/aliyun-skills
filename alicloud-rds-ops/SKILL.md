@@ -1357,7 +1357,7 @@ For multi-statement SQL files (`mysql < file.sql`) or single SQL statements
 
 Unlike ECS (cli-first), RDS supports THREE execution paths:
 
-```json
+```text
 {
   "generator": {
     "path": "control-plane-cli",  // or "control-plane-sdk" | "data-plane-mysql" | "data-plane-rds-data"

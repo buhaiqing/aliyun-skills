@@ -53,7 +53,7 @@
 │  Output: Terraform 配置文件               │
 │  main.tf / variables.tf / outputs.tf      │
 └─────────────────────────────────────────┘
-```markdown
+```
 
 ## 2. 语义解析层
 
@@ -104,7 +104,7 @@
     }
   ]
 }
-```markdown
+```
 
 ### 2.3 关系建模
 
@@ -252,7 +252,7 @@ defaults:
     slb_502_threshold: 5
     silence_minutes: 15
     escalation_minutes: 5
-```markdown
+```
 
 ## 4. 生成流程
 
@@ -309,7 +309,7 @@ Step 6: Dry-Run 预览 (可选)
     {"from": "vswitch", "to": "ecs", "type": "contain", "multiplicity": "1:n"}
   ]
 }
-```text
+```
 
 **Step 2 - 资源标准化**:
 
@@ -361,7 +361,7 @@ alicloud_vswitch.subnet[1] ──┘
        ▼
 alicloud_instance.web[2]
 alicloud_instance.web[3]
-```bash
+```
 
 **Step 4 - HCL 生成**: (见第 7 节输出规范)
 
@@ -396,7 +396,7 @@ $ terraform validate
     {"from": "custom_ecs", "to": "custom_vpc", "reason": "业务逻辑依赖"}
   ]
 }
-```markdown
+```
 
 ### 5.3 拓扑排序算法
 
@@ -453,7 +453,7 @@ resource "alicloud_instance" "web" {
   image_id      = "centos_8"
   vswitch_id    = alicloud_vswitch.subnet.id
 }
-```markdown
+```
 
 **变量化后**:
 
@@ -489,7 +489,7 @@ ecs_count         = 1
 # terraform.tfvars (prod)
 ecs_instance_type = "ecs.c6.xlarge"
 ecs_count         = 4
-```markdown
+```
 
 ## 7. 输出规范
 
@@ -594,7 +594,7 @@ data "alicloud_zones" "available" {
   available_disk_category     = "cloud_efficiency"
   available_resource_creation = "VSwitch"
 }
-```markdown
+```
 
 ### 7.3 variables.tf 格式
 
@@ -704,7 +704,7 @@ output "security_group_id" {
   description = "安全组 ID"
   value       = alicloud_security_group.web.id
 }
-```markdown
+```
 
 ## 8. Dry-Run 支持
 
@@ -718,7 +718,7 @@ output "security_group_id" {
 
 ### 8.2 Dry-Run 流程
 
-```json
+```text
 用户: "生成一个 VPC 和 2 台 ECS 的配置，先 preview 一下"
 
 Agent: [NL2HCL 生成中...]
@@ -775,7 +775,7 @@ hitl:
       dry_run: true  # 强制 dry-run 后再确认
       show_cost: true  # 显示预估费用
       show_risk: true  # 显示风险提示
-```markdown
+```
 
 ### 8.4 限制
 
@@ -866,7 +866,7 @@ Dry-Run 需要：
 
 **处理**:
 
-```json
+```text
 [歧义检测] "大的"规格不明确，请选择:
   [1] 高 CPU (ecs.c6.xlarge - 4核4G)
   [2] 高内存 (ecs.r6.xlarge - 2核16G)  
@@ -887,7 +887,7 @@ Dry-Run 需要：
 
 ### 11.1 语义解析 Prompt
 
-```json
+```text
 你是一位 Terraform 专家，负责将自然语言描述转换为结构化配置。
 
 任务: 解析用户的基础设施需求，提取以下信息:
@@ -910,7 +910,7 @@ Dry-Run 需要：
 }
 
 用户输入: {{user_input}}
-```markdown
+```
 
 ### 11.2 HCL 生成 Prompt
 
@@ -956,7 +956,7 @@ Dry-Run 需要：
 → 读取现有 main.tf
 → 仅生成新增资源
 → 保持已有格式和变量
-```yaml
+```
 
 ---
 

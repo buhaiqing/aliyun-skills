@@ -64,7 +64,7 @@ kubectl describe pvc {{user.pvc_name}} -n {{user.namespace}}
 
 # Step 5: Check node conditions
 kubectl get nodes -o wide
-```markdown
+```
 
 **Decision Tree:**
 
@@ -98,7 +98,7 @@ kubectl describe pod {{user.pod_name}} -n {{user.namespace}} | grep -A10 Events
 
 # Step 5: Check resource limits
 kubectl get pod {{user.pod_name}} -n {{user.namespace}} -o yaml | grep -A5 resources
-```markdown
+```
 
 **Decision Tree:**
 
@@ -138,7 +138,7 @@ aliyun cms DescribeMetricList \
 
 # Step 5: Check kubelet status (if SSH access available)
 # ssh {{user.node_ip}} "systemctl status kubelet"
-```markdown
+```
 
 **Decision Tree:**
 
@@ -177,7 +177,7 @@ kubectl get networkpolicies -n {{user.namespace}}
 
 # Step 5: Check Ingress configuration (if using Ingress)
 kubectl get ingress {{user.ingress_name}} -n {{user.namespace}} -o yaml
-```markdown
+```
 
 **Decision Tree:**
 
@@ -210,7 +210,7 @@ aliyun ecs DescribeAccountAttributes \
 
 # Step 4: Check RAM role existence (delegate to alicloud-ram-ops)
 aliyun ram GetRole --RoleName "AliyunCSDefaultRole"
-```markdown
+```
 
 **Decision Tree:**
 
@@ -244,7 +244,7 @@ aliyun cs GET /clusters/{{user.cluster_id}}/components | jq '.components[] | sel
 
 # Step 5: Identify high-request clients
 kubectl get --raw /metrics | grep apiserver_request_count | sort -t= -k2 -nr | head -10
-```markdown
+```
 
 **Decision Tree:**
 
@@ -281,7 +281,7 @@ kubectl get --raw '/api/v1/nodes/{{user.node_name}}/proxy/healthz'
 
 # Step 5: Certificate validation (control plane -> node)
 kubectl get nodes -o yaml | grep -A5 "client-certificate-data"
-```markdown
+```
 
 **Decision Tree:**
 
@@ -317,7 +317,7 @@ aliyun vpc DescribeRouteTables --VpcId "{{user.vpc_id}}"
 # Step 5: Check CNI plugin (Terway/Flannel) configuration
 kubectl get pods -n kube-system -l app=terway  # For Terway
 kubectl get configmap -n kube-system terway-config -o yaml
-```markdown
+```
 
 **Decision Tree:**
 
@@ -351,7 +351,7 @@ aliyun cs GET /clusters/{{user.cluster_id}}/nodepools | jq '.nodepools[] | {name
 # Step 5: Check autoscaler status (if enabled)
 kubectl get configmap cluster-autoscaler-status -n kube-system -o yaml
 kubectl logs -n kube-system -l app=cluster-autoscaler --tail=100
-```markdown
+```
 
 **Decision Tree:**
 
@@ -390,7 +390,7 @@ kubectl logs -n kube-system -l app=csi-plugin --tail=100
 # Step 5: Test disk performance (inside pod)
 kubectl exec -it {{user.pod_name}} -n {{user.namespace}} -- \
   dd if=/dev/zero of=/data/test bs=1M count=1024 conv=fdatasync
-```markdown
+```
 
 **Decision Tree:**
 
@@ -431,7 +431,7 @@ fault_chain_analysis:
     - SLB layer → alicloud-slb-ops
     - CMS layer → alicloud-cms-ops
     - RAM layer → alicloud-ram-ops
-```markdown
+```
 
 ### Example: Pod Crash Due to Storage Chain
 
@@ -451,7 +451,7 @@ ECS API error: QuotaExceeded
 Root cause: Disk quota exceeded
   ↓
 Action: Raise disk quota via ECS quota management
-```markdown
+```
 
 ---
 
@@ -468,7 +468,7 @@ kubectl get events -n {{user.namespace}} --since=1h > /tmp/events.log
 # System logs (if SSH access)
 ssh {{user.node_ip}} "journalctl -u kubelet --since='1 hour ago'" > /tmp/kubelet.log
 ssh {{user.node_ip}} "journalctl -u docker --since='1 hour ago'" > /tmp/docker.log
-```markdown
+```
 
 ### Log Pattern Analysis
 
@@ -481,7 +481,7 @@ grep -oE "error_type=[a-zA-Z]+" /tmp/pod.log | sort | uniq -c | sort -nr
 
 # Timestamp correlation
 grep -E "^[0-9]{4}-[0-9]{2}-[0-9]{2}" /tmp/pod.log | awk '{print $1, $2}' | sort | uniq -c
-```markdown
+```
 
 ### Common Log Patterns Reference
 
@@ -560,7 +560,7 @@ aliyun cms DescribeMetricList \
 echo ""
 echo "=== Addons ==="
 aliyun cs GET /clusters/$CLUSTER_ID/addons | jq '.addons[] | {name, version, state}'
-```markdown
+```
 
 ### Script 2: Node Deep Inspection
 
@@ -607,7 +607,7 @@ aliyun cms DescribeMetricList \
   --Period 60 \
   --StartTime "$START_TIME" \
   --EndTime "$END_TIME"
-```markdown
+```
 
 ---
 

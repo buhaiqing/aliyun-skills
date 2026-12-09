@@ -95,14 +95,14 @@
 - Recommend: Backup before restart if data is critical
 
 **Execution (Enterprise Edition):**
-```bash
+```
 aliyun clickhouse RestartDBInstance \
   --DBInstanceId {{instance_id}} \
   --RegionId {{region_id}}
 ```
 
 **Execution (Classic Edition — SDK):**
-```go
+```
 client.RestartInstance(&clickhouse.RestartInstanceRequest{
     RegionId:     tea.String(regionId),
     DBInstanceId: tea.String(instanceId),
@@ -139,7 +139,7 @@ client.RestartInstance(&clickhouse.RestartInstanceRequest{
 - Verify: No `OperationDenied.PendingTask` in current state
 
 **Execution (Horizontal Scale - Enterprise):**
-```bash
+```
 aliyun clickhouse ModifyDBInstanceClass \
   --DBInstanceId {{instance_id}} \
   --RegionId {{region_id}} \
@@ -147,7 +147,7 @@ aliyun clickhouse ModifyDBInstanceClass \
 ```
 
 **Execution (Vertical Scale - Classic via SDK):**
-```go
+```
 client.ModifyDBCluster(&clickhouse.ModifyDBClusterRequest{
     RegionId:     tea.String(regionId),
     DBInstanceId: tea.String(instanceId),
@@ -186,7 +186,7 @@ client.ModifyDBCluster(&clickhouse.ModifyDBClusterRequest{
 - Recommend: Create final manual backup before delete
 
 **Execution (Enterprise Edition):**
-```bash
+```
 # Pre-check: confirm backup
 aliyun clickhouse DescribeBackups \
   --DBInstanceId {{instance_id}} \
@@ -201,7 +201,7 @@ aliyun clickhouse DeleteDBInstance \
 ```
 
 **Execution (Classic Edition — SDK):**
-```go
+```
 client.DeleteDBCluster(&clickhouse.DeleteDBClusterRequest{
     RegionId:     tea.String(regionId),
     DBInstanceId: tea.String(instanceId),
@@ -242,7 +242,7 @@ client.DeleteDBCluster(&clickhouse.DeleteDBClusterRequest{
   - Normal accounts: cannot use DDLOnly
 
 **Execution (Enterprise Edition):**
-```bash
+```
 aliyun clickhouse CreateAccount \
   --DBInstanceId {{instance_id}} \
   --Account {{account_name}} \
@@ -279,7 +279,7 @@ aliyun clickhouse CreateAccount \
 - Confirm: User has explicitly approved adding {{new_ips}}
 
 **Execution:**
-```bash
+```
 # Append (safe, default)
 aliyun clickhouse ModifySecurityIPList \
   --DBInstanceId {{instance_id}} \
@@ -322,7 +322,7 @@ aliyun clickhouse ModifySecurityIPList \
 
 **Diagnostic Path:**
 1. Pull slow query trend:
-```bash
+```
 aliyun clickhouse DescribeSlowLogTrend \
   --DBInstanceId {{instance_id}} \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
@@ -330,7 +330,7 @@ aliyun clickhouse DescribeSlowLogTrend \
 ```
 
 2. Get top slow query records:
-```bash
+```
 aliyun clickhouse DescribeSlowLogRecords \
   --DBInstanceId {{instance_id}} \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
@@ -338,14 +338,14 @@ aliyun clickhouse DescribeSlowLogRecords \
 ```
 
 3. Check current process list (for active long queries):
-```bash
+```
 aliyun clickhouse DescribeProcessList \
   --DBInstanceId {{instance_id}} \
   --RegionId {{region_id}}
 ```
 
 4. Correlate with CMS metrics:
-```bash
+```
 aliyun cms DescribeMetricList \
   --Namespace acs_clickhouse \
   --MetricName cpu_usage,memory_usage,disk_usage \
@@ -378,21 +378,21 @@ aliyun cms DescribeMetricList \
 
 **Diagnostic Path:**
 1. Verify endpoint exists:
-```bash
+```
 aliyun clickhouse DescribeEndpoints \
   --DBInstanceId {{instance_id}} \
   --RegionId {{region_id}}
 ```
 
 2. Verify client IP is whitelisted:
-```bash
+```
 aliyun clickhouse DescribeSecurityIPList \
   --DBInstanceId {{instance_id}} \
   --RegionId {{region_id}}
 ```
 
 3. Check connection usage:
-```bash
+```
 aliyun cms DescribeMetricList \
   --Namespace acs_clickhouse \
   --MetricName connection_usage \

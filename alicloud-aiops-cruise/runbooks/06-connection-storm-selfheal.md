@@ -302,7 +302,7 @@ fi
 
 **JSON:**
 
-```json
+```text
 {
   "report_id": "connection-storm-${CUSTOMER}-$(date +%Y%m%dT%H%M%SZ)",
   "scenario": "connection_storm_selfheal",

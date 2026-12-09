@@ -42,6 +42,7 @@ The OpenAPI does **not** have a single `CpuOptions` object. Instead it has:
 ### Major correction 3: `ImageRegistryCredential` shape is `Server` + `UserName` + `Password`
 
 ```json
+{
 "ImageRegistryCredential": [
   {
     "Server": "registry-vpc.cn-shanghai.aliyuncs.com",
@@ -49,6 +50,7 @@ The OpenAPI does **not** have a single `CpuOptions` object. Instead it has:
     "Password": "yourpassword"
   }
 ]
+}
 ```
 
 (Note: `UserName`, not `Username`; no `Registry` field — `Server` is the

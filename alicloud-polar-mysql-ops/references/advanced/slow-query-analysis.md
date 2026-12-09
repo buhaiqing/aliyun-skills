@@ -17,7 +17,7 @@ flowchart TD
     E --> F[Generate Index Recommendations]
     F --> G[Produce Analysis Report]
     G --> H[End]
-```markdown
+```
 
 ## Stage 1: Data Collection
 
@@ -30,7 +30,7 @@ aliyun polardb DescribeSlowLogs \
   --DBClusterId "{{user.db_cluster_id}}" \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}"
-```markdown
+```
 
 **Key Response Fields:**
 
@@ -50,7 +50,7 @@ aliyun polardb DescribeSlowLogRecords \
   --EndTime "{{user.end_time}}" \
   --PageSize 100 \
   --PageNumber 1
-```text
+```
 
 **Paginated retrieval (for complete analysis):**
 
@@ -83,7 +83,7 @@ while true; do
 done
 
 echo "$ALL_RECORDS" > slow_query_records.json
-```markdown
+```
 
 ## Stage 2: Top N Analysis
 
@@ -114,7 +114,7 @@ jq '
   sort_by(-.total_time_ms) |
   .[:10]
 ' slow_query_records.json > top_10_slow_queries.json
-```markdown
+```
 
 ### 2.2 Response Format
 
@@ -130,7 +130,7 @@ jq '
     "databases": ["ecommerce_db"]
   }
 ]
-```markdown
+```
 
 ### 2.3 Scripted Aggregation Tool (Recommended)
 
@@ -159,7 +159,7 @@ python3 scripts/slow-sql-aggregator.py \
   --end-time "2026-06-10T09:28Z" \
   --top-n 15 \
   --output slow_sql_report.txt
-```markdown
+```
 
 **Output sections:**
 
@@ -183,7 +183,7 @@ python3 scripts/slow-sql-aggregator.py \
   --cluster-id "{{output.db_cluster_id}}" \
   --start-time "{{user.start_time}}" \
   --end-time "{{user.end_time}}"
-```markdown
+```
 
 **Security note:** The script only reads credentials from environment variables
 (`ALIBABA_CLOUD_ACCESS_KEY_ID`, `ALIBABA_CLOUD_ACCESS_KEY_SECRET`). It never
@@ -269,7 +269,7 @@ for r in high_risk[:5]:
     print(f"\nSQL: {r['sql']}")
     print(f"Patterns: {', '.join(r['patterns_detected'])}")
     print(f"Risk: {r['risk_level']}")
-```markdown
+```
 
 ## Stage 4: Index Optimization Recommendations
 
@@ -339,7 +339,7 @@ def extract_order_columns(sql):
         columns = [c.strip().split()[0] for c in order_clause.split(',')]
         return columns
     return []
-```markdown
+```
 
 ## Stage 5: Report Generation
 
@@ -371,9 +371,9 @@ def extract_order_columns(sql):
 **优化建议:**
 {{#each recommendations}}
 - {{reason}}
-  ```sql
+```
   {{sql}}
-```json
+```text
 
 {{/each}}
 
@@ -419,13 +419,13 @@ def extract_order_columns(sql):
 
 ### A. 完整SQL样例
 
-```sql
+```
 {{sample_full_sql}}
 ```markdown
 
 ### B. 执行计划示例
 
-```json
+```
 {{explain_output}}
 ```markdown
 
@@ -433,7 +433,7 @@ def extract_order_columns(sql):
 *报告生成时间: {{report_time}}*
 *分析工具: alicloud-polar-mysql-ops Skill v1.1.0*
 
-```markdown
+```
 
 ## Stage 6: Integration
 
@@ -475,7 +475,7 @@ slow_query_analysis:
       template: slow_query_report.md
       inputs:
         analysis_results: "{{output.generate_recommendations}}"
-```markdown
+```
 
 ### 6.2 API Response Validation
 

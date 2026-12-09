@@ -72,7 +72,7 @@ if [ "$(echo "$STD > 0" | bc -l)" = "1" ]; then
 else
   Z="0"
 fi
-```markdown
+```
 
 ### 方法 2: 分位数偏离（适用于突发特征指标）
 
@@ -84,7 +84,7 @@ fi
   current > P95 -> Warning
   current > P75 -> Info
   current ≤ P75 -> Normal
-```text
+```
 
 **Agent 实现**：
 
@@ -97,7 +97,7 @@ CURRENT=$(echo "$HISTORY" | jq 'max // 0')
 if [ "$(echo "$CURRENT > $P99" | bc -l)" = "1" ]; then echo "CRITICAL CRITICAL"
 elif [ "$(echo "$CURRENT > $P95" | bc -l)" = "1" ]; then echo "WARNING WARNING"
 else echo "PASS OK"; fi
-```markdown
+```
 
 ### 方法 3: 时序分解（适用于强周期性指标）
 
@@ -115,7 +115,7 @@ else echo "PASS OK"; fi
 # μ[hour] = mean(bucket[hour])
 # σ[hour] = stddev(bucket[hour])
 # 当前小时 h 的异常分: Z = (current - μ[h]) / σ[h]
-```markdown
+```
 
 **局限**: jq 做分桶逻辑复杂，7×24=168 数据点尚可，30天就吃力了。
 
@@ -140,7 +140,7 @@ residual = result.resid
 # 异常分 = 当前残差 / 残差标准差
 threshold = 3.0 * np.std(residual)
 anomaly = np.abs(residual[-1]) > threshold
-```markdown
+```
 
 **优势**: 自动分离日周期和趋势，比纯 Z-Score 精准 30-50%。
 **依赖**: `pip install statsmodels pandas numpy`
@@ -179,7 +179,7 @@ if actual > upper or actual < lower:
     anomaly_level = 'CRITICAL'
 elif abs(actual - predicted) > 1.5 * (upper - lower) / 2:
     anomaly_level = 'WARNING'
-```markdown
+```
 
 **优势**: 处理节假日效应（春节/双11流量变化），支持多季节性。
 **依赖**: `pip install prophet scikit-learn pandas`
@@ -194,7 +194,7 @@ go build -o bin/baseline-scorer scripts/baseline-scorer.go
 
 # 输入 JSON -> 输出 anomaly score
 cat metrics.json | ./bin/baseline-scorer --method stl --period 24
-```markdown
+```
 
 **优势**: 无 Python 运行时依赖，适合容器化/CI/CD 场景，延迟 < 10ms。
 **依赖**: Go 1.21+（仅编译时需要，运行时不需要）
@@ -209,7 +209,7 @@ cat metrics.json | ./bin/baseline-scorer --method stl --period 24
 └─ 否 -> 环境有 Go 编译器？
     ├─ 是 -> 编译 Go 版 scorer（Level 4）
     └─ 否 -> 用 jq 分桶（Level 1），精度有限
-```markdown
+```
 
 ## 指标 -> 方法映射表
 
@@ -265,7 +265,7 @@ cat metrics.json | ./bin/baseline-scorer --method stl --period 24
 
 例 3: CPU 当前 90%, 固定阈值 -> Critical, Z-Score = 5.0 -> Critical
   最终 -> Critical（两者一致）
-```markdown
+```
 
 ## 报告输出格式
 
@@ -284,7 +284,7 @@ cat metrics.json | ./bin/baseline-scorer --method stl --period 24
   "window_days": 7,
   "bucket_strategy": "global"
 }
-```markdown
+```
 
 ## 实现层选型指南
 

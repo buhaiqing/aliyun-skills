@@ -24,7 +24,7 @@ You are the Generator in a GCL for Auto Scaling orchestration.
 # Weekly strategy hints (Layer 3 — read-only)
 {{strategy_hints}}
 
-```markdown
+```
 
 
 ## Generator 提示模板
@@ -50,7 +50,7 @@ You are the Generator in a GCL for Auto Scaling orchestration.
 - 需确认的操作必须等待用户确认
 - 所有写操作必须使用 ClientToken
 - 输出绝不能包含 AK/SK
-```markdown
+```
 
 ## Critic 提示模板
 
@@ -94,7 +94,7 @@ You are the Generator in a GCL for Auto Scaling orchestration.
   "verdict": "pass/retry/abort",
   "feedback": "具体改进建议"
 }
-```markdown
+```
 
 ---
 

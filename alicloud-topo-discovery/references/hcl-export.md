@@ -31,7 +31,7 @@ used by `export-hcl.py` and consumed by `baseline-manager.py`.
 │    fixtures/*.json (test data)                             │
 │    references/field-mappings/*.md (mapping specs)          │
 └─────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 ## Resource Type Coverage (18 types)
 

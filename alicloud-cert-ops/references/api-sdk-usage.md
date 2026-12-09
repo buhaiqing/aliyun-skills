@@ -49,7 +49,7 @@ metadata:
 
 ### UploadUserCertificate
 
-```json
+```text
 // Request
 {
   "Name": "string",          // required, ≤63 chars, unique per account
@@ -69,7 +69,7 @@ metadata:
 
 ### CreateDeploymentJob
 
-```json
+```text
 // Request
 {
   "CertIds": "123,456",     // comma-separated CertificateIds (max 10)
@@ -87,7 +87,7 @@ metadata:
 
 ### DescribeDeploymentJobStatus
 
-```json
+```text
 // Response
 {
   "Status": "success",      // pending/running/success/failed/partial_success/canceled
@@ -100,7 +100,7 @@ metadata:
 
 ### ListCloudResources
 
-```json
+```text
 // Response
 {
   "Resources": [{

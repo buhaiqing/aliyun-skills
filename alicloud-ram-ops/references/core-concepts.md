@@ -72,7 +72,7 @@ deleted.
     }
   ]
 }
-```markdown
+```
 
 ### Effect
 
@@ -155,7 +155,7 @@ Alibaba Cloud Resource Name (ARN) uniquely identifies a resource:
 
 ```text
 acs:<service>:<region>:<account-id>:<resource-type>/<resource-id>
-```markdown
+```
 
 Examples:
 

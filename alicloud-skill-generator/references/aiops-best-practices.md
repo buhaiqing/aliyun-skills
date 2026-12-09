@@ -40,7 +40,7 @@
 
 每个具备诊断能力的 Skill 必须遵循以下闭环：
 
-```json
+```text
 [发现异常] → [验证确认] → [关联分析] → [根因定位] → [修复建议]
      ↑                                                      |
      └──────────────── 反馈优化 ─────────────────────────────┘
@@ -122,7 +122,7 @@
 
 每个具备诊断能力的 Skill 必须实现以下决策树：
 
-```json
+```text
 [告警触发]
     │
     ├── Step 1: 验证告警有效性
@@ -182,7 +182,7 @@
 
 ### 4.2 委托协议
 
-```json
+```text
 [告警触发]
     │
     ├── 1. 识别命名空间 + 指标
@@ -207,7 +207,7 @@
 
 ### 5.1 五步巡检闭环
 
-```json
+```text
 [Discovery] → [Metric Collection] → [Anomaly Detection] → [Cross-Skill Diagnosis] → [Report Generation]
 ```
 
@@ -441,7 +441,7 @@ func calculateSlope(points []DataPoint) float64 {
 
 ### 11.2 三轮复盘流程
 
-```json
+```text
 [第一轮：初步诊断]
     │
     ├── 收集所有 Skill 输出

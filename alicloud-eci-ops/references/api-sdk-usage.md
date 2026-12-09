@@ -167,6 +167,7 @@ Both `LifecyclePostStartHandler*` and `LifecyclePreStopHandler*` (same shape):
 ### `Volume` types (verified)
 
 ```json
+{
 "Volume": [
   {
     "Name": "vol1",
@@ -174,6 +175,7 @@ Both `LifecyclePostStartHandler*` and `LifecyclePreStopHandler*` (same shape):
     "EmptyDirVolume": { "Medium": "memory", "SizeLimit": "2" }
   }
 ]
+}
 ```
 
 | Type | Sub-fields | Notes |

@@ -8,7 +8,7 @@
 
 ```bash
 bash scripts/preflight-check.sh
-```markdown
+```
 
 ### Common Environment Errors (NEW!)
 
@@ -28,7 +28,7 @@ bash scripts/preflight-check.sh
 
 ```text
 ERROR: mkdir ~/.aliyun/plugins/aliyun-cli-r-kvstore: operation not permitted
-```markdown
+```
 
 **Root Cause:**
 
@@ -49,7 +49,7 @@ touch ~/.aliyun/plugins/test-write && rm ~/.aliyun/plugins/test-write
 if [ -n "$CI" ] || [ -n "$GITHUB_ACTIONS" ]; then
     echo "Running in CI environment - permission restrictions expected"
 fi
-```text
+```
 
 **Solutions:**
 
@@ -58,14 +58,14 @@ fi
 ```bash
 cd scripts
 go run sdk-fallback.go
-```text
+```
 
 **Option B: Fix Permissions (Local Environment)**
 
 ```bash
 chmod 755 ~/.aliyun/plugins
 aliyun plugin install --names aliyun-cli-r-kvstore
-```text
+```
 
 **Option C: Use Temporary Directory**
 
@@ -73,7 +73,7 @@ aliyun plugin install --names aliyun-cli-r-kvstore
 export ALIBABA_CLOUD_PLUGIN_DIR=/tmp/aliyun-plugins
 mkdir -p "$ALIBABA_CLOUD_PLUGIN_DIR"
 aliyun plugin install --names aliyun-cli-r-kvstore --plugin-dir "$ALIBABA_CLOUD_PLUGIN_DIR"
-```text
+```
 
 #### Issue: Plugin Installation Fails Silently
 
@@ -82,7 +82,7 @@ aliyun plugin install --names aliyun-cli-r-kvstore --plugin-dir "$ALIBABA_CLOUD_
 ```text
 Downloading aliyun-cli-r-kvstore 0.2.0...
 (no further output, command hangs or fails)
-```markdown
+```
 
 **Root Cause:**
 
@@ -101,7 +101,7 @@ aliyun version
 
 # Step 3: Try with verbose output
 aliyun plugin install --names aliyun-cli-r-kvstore --verbose
-```text
+```
 
 **Solutions:**
 
@@ -112,7 +112,7 @@ go run scripts/sdk-fallback.go
 # Or retry with different network settings
 export GOPROXY=https://goproxy.cn,direct
 aliyun plugin install --names aliyun-cli-r-kvstore
-```markdown
+```
 
 ### Credentials Loading Issues (NEW!)
 
@@ -124,7 +124,7 @@ aliyun plugin install --names aliyun-cli-r-kvstore
 ERROR: ALIBABA_CLOUD_ACCESS_KEY_ID is NOT set
 ERROR: ALIBABA_CLOUD_ACCESS_KEY_SECRET is NOT set
 ERROR: ALIBABA_CLOUD_REGION_ID is NOT set
-```markdown
+```
 
 **Root Cause:**
 
@@ -145,7 +145,7 @@ test -n "$ALIBABA_CLOUD_REGION_ID" && echo "REGION is set" || echo "NOT set"
 
 # Step 3: Check CLI config file
 ls -la ~/.aliyun/config.json
-```text
+```
 
 **Solutions:**
 
@@ -160,7 +160,7 @@ EOF
 
 # Pre-flight check will auto-load .env
 bash scripts/preflight-check.sh
-```text
+```
 
 **Option B: Set Environment Variables**
 
@@ -168,14 +168,14 @@ bash scripts/preflight-check.sh
 export ALIBABA_CLOUD_ACCESS_KEY_ID="your_access_key_id"
 export ALIBABA_CLOUD_ACCESS_KEY_SECRET="your_access_key_secret"
 export ALIBABA_CLOUD_REGION_ID="cn-hangzhou"
-```text
+```
 
 **Option C: Use CLI Config**
 
 ```bash
 aliyun configure
 # Follow prompts to enter credentials
-```markdown
+```
 
 ### Go SDK Compatibility Issues (NEW!)
 
@@ -186,7 +186,7 @@ aliyun configure
 ```text
 cannot use config (variable of type *"github.com/alibabacloud-go/darabonba-openapi/v2/client".Config) 
 as *"github.com/alibabacloud-go/darabonba-openapi/client".Config value
-```markdown
+```
 
 **Root Cause:**
 
@@ -209,7 +209,7 @@ GO_MINOR=$(go version | sed -n 's/go[0-9]*\.\([0-9]*\).*/\1/p')
 cd scripts
 go mod download
 go list -m all | grep alibabacloud
-```text
+```
 
 **Solutions:**
 
@@ -219,7 +219,7 @@ go list -m all | grep alibabacloud
 # Install Go 1.24+
 curl -fsSL "https://go.dev/dl/go1.24.0.darwin-arm64.tar.gz" | tar -xz -C /tmp
 export PATH="/tmp/go/bin:$PATH"
-```text
+```
 
 **Option B: Use Correct Import Paths**
 
@@ -229,7 +229,7 @@ import openapi "github.com/alibabacloud-go/darabonba-openapi/client"
 
 // Use v2 import path for r-kvstore
 import rkvstore "github.com/alibabacloud-go/r-kvstore-20150101/v2/client"
-```text
+```
 
 **Option C: Use Pre-built SDK Fallback Script**
 
@@ -237,7 +237,7 @@ import rkvstore "github.com/alibabacloud-go/r-kvstore-20150101/v2/client"
 # Use the provided sdk-fallback.go script
 cd scripts
 go run sdk-fallback.go
-```markdown
+```
 
 ## Common API Error Codes
 
@@ -319,7 +319,7 @@ aliyun cms DescribeMetricList \
   --MetricName ConnectionUsage \
   --Dimensions '[{"instanceId":"{{user.instance_id}}"}]' \
   --Period 60
-```markdown
+```
 
 **Decision Tree:**
 
@@ -359,7 +359,7 @@ aliyun r-kvstore describe-history-monitor-values \
   --MonitorKeys "Keys,ExpiredKeys" \
   --StartTime "$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-1H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-```markdown
+```
 
 **Decision Tree:**
 
@@ -406,7 +406,7 @@ aliyun r-kvstore describe-history-monitor-values \
   --MonitorKeys "IntranetInRatio,IntranetOutRatio" \
   --StartTime "$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-1H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-```markdown
+```
 
 **Decision Tree:**
 
@@ -446,7 +446,7 @@ aliyun r-kvstore describe-slow-logs \
   --InstanceId "{{user.instance_id}}" \
   --StartTime "$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-1H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-```markdown
+```
 
 **Decision Tree:**
 
@@ -475,7 +475,7 @@ aliyun cms DescribeMetricList \
   --MetricName CpuUsage \
   --Dimensions '[{"instanceId":"{{user.instance_id}}"}]' \
   --Period 60
-```markdown
+```
 
 **Decision Tree:**
 
@@ -573,7 +573,7 @@ echo "=== Backup Status ==="
 aliyun r-kvstore describe-backups \
   --InstanceId "$INSTANCE_ID" \
   --PageSize 5
-```markdown
+```
 
 ### Script 2: Performance Deep Dive
 
@@ -629,7 +629,7 @@ aliyun r-kvstore describe-slow-logs \
   --StartTime "$START_TIME" \
   --EndTime "$END_TIME" \
   --PageSize 20
-```markdown
+```
 
 ---
 

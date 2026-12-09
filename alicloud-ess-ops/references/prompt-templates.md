@@ -102,7 +102,7 @@ You are the **Critic (C)** for an Auto Scaling operation. You are **blind** to t
 
 ### Report Format
 
-```json
+```text
 {
   "critic_findings": ["Finding 1", "Finding 2", ...],
   "critic_verdict": "PASS|SAFETY_FAIL|MAX_ITER",

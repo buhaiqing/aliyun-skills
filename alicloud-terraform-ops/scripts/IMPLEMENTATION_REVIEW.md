@@ -26,7 +26,7 @@
 # 新增: _rds_to_hcl(), _redis_to_hcl(), _slb_to_hcl(), 
 #       _eip_to_hcl(), _sg_to_hcl()
 # 修复: _vpc_to_hcl(), _vswitch_to_hcl() 添加 lifecycle
-```markdown
+```
 
 ---
 
@@ -71,7 +71,7 @@ if not self.skip_preflight:
     
     if preflight_result.fallback_available:
         # 降级模式警告
-```bash
+```
 
 **命令行效果:**
 
@@ -151,7 +151,7 @@ $ python3 reverse_engineering.py --type mongodb --id test --dry-run
    # 当前 VPC 只发现 VSwitch 和 RouteTable
    # 可扩展: VPC → NAT Gateway, VPN Gateway
 
-```text
+   ```
 
 2. **HCL 生成的字段完善**
 
@@ -168,7 +168,7 @@ $ python3 reverse_engineering.py --type mongodb --id test --dry-run
    # 当前: vpc_id = "vpc-xxx"  # TODO: Reference
    # 目标: vpc_id = alicloud_vpc.main.id
 
-```text
+   ```
 
 2. **HCL 模板系统**
 
@@ -185,7 +185,7 @@ $ python3 reverse_engineering.py --type mongodb --id test --dry-run
    # 从阿里云 OpenAPI 元数据自动生成 HCL 映射
    # 减少手工维护工作量
 
-```text
+   ```
 
 2. **多厂商支持架构**
 
@@ -222,7 +222,7 @@ def _new_resource_to_hcl(self, data: Dict) -> str:
 # 3. 在 to_hcl() 中添加分支
 elif resource_type == "new_resource":
     return self._new_resource_to_hcl(resource_data)
-```markdown
+```
 
 ### 对于用户
 
@@ -236,7 +236,7 @@ python3 resource_registry.py
 
 ```bash
 python3 reverse_engineering.py --type mongodb --id test --dry-run
-```text
+```
 
 **跳过 PreFlight 检查（不推荐）:**
 

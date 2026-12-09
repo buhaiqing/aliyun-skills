@@ -28,7 +28,7 @@ You are the Generator in a GCL for Architecture Advisor.
 # Weekly strategy hints (Layer 3 — read-only)
 {{strategy_hints}}
 
-```markdown
+```
 
 
 ## Generator 提示模板
@@ -65,7 +65,7 @@ Phase 3 — 报告产出
 - 本 Skill NEVER 执行任何写操作
 - 输出绝不能包含 AK/SK
 - 数据源不可用时标注 confidence 级别
-```markdown
+```
 
 ### Mode B — WAF 成熟度评估
 
@@ -101,7 +101,7 @@ Phase 3 — 报告产出
 - 本 Skill NEVER 执行任何写操作
 - 输出绝不能包含 AK/SK
 - 每个评分必须标注依据
-```markdown
+```
 
 ### Mode C — 架构方案推荐
 
@@ -135,7 +135,7 @@ Phase 3 — 推荐与报告
 - 本 Skill 仅做方案推荐，不执行任何资源操作
 - 输出绝不能包含 AK/SK
 - 标注不确定性
-```markdown
+```
 
 ---
 
@@ -182,7 +182,7 @@ Phase 3 — 推荐与报告
   "verdict": "pass/retry/abort",
   "feedback": "具体改进建议"
 }
-```markdown
+```
 
 ---
 

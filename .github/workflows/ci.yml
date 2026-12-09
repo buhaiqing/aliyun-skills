@@ -76,12 +76,18 @@ jobs:
       - name: Python 3.10 compatibility [HARD GATE]
         run: python3 scripts/check_py310_compat.py
 
-      - name: Validate skill structures [signal, non-blocking]
-        continue-on-error: true
+      - name: Validate skill structures [HARD GATE]
         run: python3 scripts/validate_all_skills.py
 
       - name: Skill matrix drift check [HARD GATE]
         run: python3 scripts/gen_skill_matrix.py check
+
+      - name: Markdown fence + JSON block gate [HARD GATE]
+        run: |
+          if ! command -v pandoc >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq pandoc
+          fi
+          python3 scripts/audit-fence-parity.py .
 
   test:
     name: Test (gcl-runner + topo-discovery + product skills)
@@ -108,6 +114,9 @@ jobs:
 
       - name: Product-skill doc/contract tests (43 skills)
         run: python3 -m pytest scripts/skill_docs_test.py -v --tb=short
+
+      - name: Fence tooling regression tests
+        run: python3 -m pytest scripts/test_fence_tools.py -v --tb=short
 
   docker-build:
     name: Docker build (non-blocking signal)

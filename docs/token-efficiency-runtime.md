@@ -67,7 +67,7 @@ ${SKILLS_DIR}/.runtime/
 │       └── efficiency-YYYYMMDD.md
 ├── audit/gcl/gcl-trace-*.json       # GCL trace（含 critic llm_usage）
 └── memory/、reflexion/              # ❌ 不含 runtime token
-```markdown
+```
 
 Legacy `alicloud-*/.runtime/` 已废弃；测试可用 `ALIBABA_CLOUD_RUNTIME_DIR` 覆盖为扁平目录。
 
@@ -251,7 +251,7 @@ flowchart LR
     }
   }
 }
-```markdown
+```
 
 | 字段 | 含义 |
 |------|------|
@@ -435,7 +435,7 @@ fixtures/mcp-context/cursor/
   02-invoked-only/         # 仅 postToolUse JSON → invoked 去重
   03-loaded-and-invoked/   # 二者合并 → utilization = |invoked|/|loaded|
   04-empty-config/         # 无 MCP → 空数组，confidence=estimated
-```markdown
+```
 
 编排器 `test-mcp-context-adapters.sh` 依次调用五个 `test-mcp-context-*.sh`；`skill-change-critic-gate` 在 Phase 4.5 diff 时 **机械要求** 五脚本均出现在 `regression_suites`。
 

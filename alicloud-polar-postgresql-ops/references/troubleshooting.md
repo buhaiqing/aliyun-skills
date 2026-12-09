@@ -14,7 +14,7 @@
 
 ```text
 psql: could not connect to server: Connection refused
-```text
+```
 
 **诊断步骤：**
 
@@ -35,7 +35,7 @@ aliyun polardb DescribeDBClusterAccessWhitelist \
 aliyun ecs DescribeSecurityGroupAttribute \
   --SecurityGroupId "{{user.security_group_id}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```text
+```
 
 **解决方案：**
 
@@ -45,7 +45,7 @@ aliyun ecs DescribeSecurityGroupAttribute \
 aliyun polardb StartDBCluster \
   --DBClusterId "{{user.db_cluster_id}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```text
+```
 
 2. 白名单限制：添加客户端 IP
 
@@ -55,7 +55,7 @@ aliyun polardb ModifyDBClusterAccessWhitelist \
   --DBClusterIPArrayName "default" \
   --SecurityIps "{{user.client_ip}}/32" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 ### Connection Timeout
 
@@ -63,7 +63,7 @@ aliyun polardb ModifyDBClusterAccessWhitelist \
 
 ```text
 psql: connection to server at "..." timed out
-```text
+```
 
 **诊断步骤：**
 
@@ -77,7 +77,7 @@ aliyun cms DescribeMetricList \
   --MetricName "ConnectionUsage" \
   --Dimensions "[{\"instanceId\":\"{{user.db_cluster_id}}\"}]" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 **解决方案：**
 
@@ -90,7 +90,7 @@ aliyun cms DescribeMetricList \
 
 ```text
 FATAL: sorry, too many clients already
-```text
+```
 
 **诊断：**
 
@@ -99,7 +99,7 @@ FATAL: sorry, too many clients already
 # 需要通过 SQL 执行：
 SELECT count(*) FROM pg_stat_activity;
 SELECT state, count(*) FROM pg_stat_activity GROUP BY state;
-```text
+```
 
 **解决方案：**
 
@@ -110,7 +110,7 @@ aliyun polardb ModifyDBClusterParameters \
   --DBClusterId "{{user.db_cluster_id}}" \
   --Parameters "[{\"ParameterName\":\"max_connections\",\"ParameterValue\":\"2000\"}]" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```text
+```
 
 2. 关闭空闲连接 (SQL)
 
@@ -119,7 +119,7 @@ SELECT pg_terminate_backend(pid)
 FROM pg_stat_activity 
 WHERE state = 'idle' 
   AND state_change < NOW() - INTERVAL '1 hour';
-```markdown
+```
 
 ## Performance Issues
 
@@ -137,7 +137,7 @@ aliyun cms DescribeMetricList \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --Period 60 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```text
+```
 
 **解决方案：**
 
@@ -149,7 +149,7 @@ SELECT pid, usename, application_name, client_addr,
 FROM pg_stat_activity
 WHERE state = 'active'
   AND query_start < NOW() - INTERVAL '1 minute';
-```text
+```
 
 2. 升级节点规格
 
@@ -158,7 +158,7 @@ aliyun polardb ModifyDBCluster \
   --DBClusterId "{{user.db_cluster_id}}" \
   --DBNodeClass "{{user.larger_node_class}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 ### Slow Queries
 
@@ -171,7 +171,7 @@ aliyun polardb DescribeSlowLogs \
   --StartTime "$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-1H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 **解决方案：**
 
@@ -194,7 +194,7 @@ aliyun cms DescribeMetricList \
 
 # SQL 查看复制状态
 SELECT * FROM pg_stat_replication;
-```text
+```
 
 **解决方案：**
 
@@ -206,7 +206,7 @@ SELECT * FROM pg_stat_replication;
 aliyun polardb RestartDBNode \
   --DBNodeId "{{user.db_node_id}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 ## Storage Issues
 
@@ -216,7 +216,7 @@ aliyun polardb RestartDBNode \
 
 ```text
 ERROR: could not extend file: No space left on device
-```text
+```
 
 **诊断：**
 
@@ -227,7 +227,7 @@ aliyun cms DescribeMetricList \
   --MetricName "DiskUsage" \
   --Dimensions "[{\"instanceId\":\"{{user.db_cluster_id}}\"}]" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```text
+```
 
 **解决方案：**
 
@@ -238,14 +238,14 @@ aliyun polardb ModifyDBCluster \
   --DBClusterId "{{user.db_cluster_id}}" \
   --StorageSpace "{{user.new_storage_gb}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```text
+```
 
 2. 清理 WAL 文件
 
 ```sql
 -- 检查 WAL 保留策略
 SHOW wal_keep_size;
-```text
+```
 
 3. 删除不必要的备份
 
@@ -258,7 +258,7 @@ aliyun polardb DeleteBackup \
   --DBClusterId "{{user.db_cluster_id}}" \
   --BackupId "{{user.old_backup_id}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 ## Cluster State Issues
 
@@ -278,7 +278,7 @@ aliyun polardb DescribeErrorLogs \
   --StartTime "$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-1H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)" \
   --EndTime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 **解决方案：**
 
@@ -300,7 +300,7 @@ aliyun polardb DescribeDBNodes \
 aliyun polardb DescribeErrorLogs \
   --DBClusterId "{{user.db_cluster_id}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```text
+```
 
 **解决方案：**
 
@@ -311,7 +311,7 @@ aliyun polardb DescribeErrorLogs \
 aliyun polardb RestartDBNode \
   --DBNodeId "{{user.db_node_id}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 ## Error Codes Reference
 
@@ -405,4 +405,4 @@ aliyun polardb DescribeSlowLogs \
 echo ""
 
 echo "=== Diagnostic Report Complete ==="
-```text
+```

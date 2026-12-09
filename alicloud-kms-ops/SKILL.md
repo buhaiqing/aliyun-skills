@@ -937,7 +937,7 @@ Additionally, the user MUST be informed of:
 plaintext that is **irrecoverable** after the response is discarded. The
 trace MUST encode:
 
-```json
+```jsonc
 {
   "generator": {
     "command": "aliyun kms GetSecretValue --SecretName \"...\"",

@@ -95,7 +95,7 @@ else
   WINDOW_END=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 fi
 echo "[INFO] 诊断窗口: $WINDOW_START -> $WINDOW_END"
-```markdown
+```
 
 ### Phase 1: 拓扑发现 + 链路构建
 
@@ -148,7 +148,7 @@ echo "  ECS:  $(echo "$ECS_IDS" | wc -l) 台"
 echo "  RDS:  $(echo "$RDS_IDS" | wc -l) 个"
 echo "  Redis: $(echo "$REDIS_IDS" | wc -l) 个"
 echo "  NAT:  $(echo "$NAT_IDS" | wc -l) 个"
-```markdown
+```
 
 ### Phase 2: 逐层延迟采集（瓶颈定位核心）
 
@@ -195,7 +195,7 @@ for EIP_ID in $EIP_IDS; do
     echo "  PASS EIP 带宽充足"
   fi
 done
-```markdown
+```
 
 #### Step 2.2: 分发层（SLB/ALB）— 连接数 + 延迟
 
@@ -245,7 +245,7 @@ for LB_ID in $SLB_IDS; do
     echo "  PASS SLB 状态正常"
   fi
 done
-```markdown
+```
 
 #### Step 2.3: 计算层（ECS）— CPU/内存/网络/IOPS
 
@@ -408,7 +408,7 @@ done
 if [ "$ECS_BOTTLENECK" = "NO" ]; then
   echo "  PASS ECS 层无瓶颈"
 fi
-```markdown
+```
 
 #### Step 2.4: 数据层（RDS/PolarDB）— CPU/连接/慢查询
 
@@ -477,7 +477,7 @@ for DB_ID in $RDS_IDS; do
     echo "  PASS RDS 状态正常"
   fi
 done
-```markdown
+```
 
 #### Step 2.5: 缓存层（Redis）— 内存/命中率/大key
 
@@ -527,7 +527,7 @@ for REDIS_ID in $REDIS_IDS; do
     echo "  PASS Redis 状态正常"
   fi
 done
-```markdown
+```
 
 #### Step 2.6: 出网层（NAT）— SNAT 连接数
 
@@ -565,7 +565,7 @@ for NAT_ID in $NAT_IDS; do
     echo "  PASS NAT 状态正常"
   fi
 done
-```markdown
+```
 
 ### Phase 3: 链路关联推理 + 瓶颈判定
 
@@ -609,7 +609,7 @@ done
     ├── 查 ActionTrail 近期配置变更
     ├── 查应用日志/ARMS APM
     └── 结论: "阿里云基础设施正常，建议查应用层"
-```markdown
+```
 
 #### Step 3.2: 生成瓶颈定位报告
 
@@ -647,7 +647,7 @@ else
   BOTTLENECK_LAYER="无（全链路正常）"
   BOTTLENECK_REASON="全链路基础设施指标在安全阈值内，建议查应用层"
 fi
-```text
+```
 
 **Markdown（给人读）：**
 
@@ -716,7 +716,7 @@ ${OPTIMIZATION_SUGGESTIONS}
 ═══════════════════════════════════════════════════════
   JSON: audit-results/bottleneck-$CUSTOMER-$(date +%Y%m%d).json
   耗时: $EXECUTION_DURATION | runbook: v1.0.0
-```text
+```
 
 **JSON（持久化到 `audit-results/`）：**
 
@@ -743,7 +743,7 @@ cat > "audit-results/bottleneck-${CUSTOMER}-$(date +%Y%m%d).json" << BTN_JSON
 }
 BTN_JSON
 echo "[RESULT] JSON报告已持久化到 audit-results/"
-```markdown
+```
 
 ---
 

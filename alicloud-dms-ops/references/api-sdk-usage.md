@@ -57,7 +57,7 @@ go get github.com/alibabacloud-go/dms-enterprise-2024-04-14/v1/client
 
 ## Common JSON Paths
 
-```json
+```text
 // CreateResourceLocker response
 $.LockerId     → string, polling target
 $.Status       → "Approving" | "Approved" | "Rejected"

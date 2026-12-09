@@ -118,6 +118,7 @@ req := &bailian.CreateKnowledgeBaseRequest{
 # Normalize: Whitespace, encoding (UTF-8)
 
 # 2. Structure with markdown
+```
 ```markdown
 # Product Name
 
@@ -130,7 +131,7 @@ Role-based access control...
 
 ### Upload Strategy
 
-```bash
+```
 # Batch upload (max 100 files per batch)
 for batch in $(ls docs/*.pdf | xargs -n 100); do
   for file in $batch; do
@@ -148,7 +149,7 @@ Done
 
 ### Metadata Strategy
 
-```json
+```
 {
   "DocumentName": "api-reference.pdf",
   "Metadata": {
@@ -171,7 +172,7 @@ Done
 
 ### Query Strategies
 
-```bash
+```
 # Basic retrieval
 aliyun bailian Retrieve --body '{
   "KnowledgeBaseId": "kb-xxx",
@@ -197,7 +198,7 @@ aliyun bailian Retrieve --body '{
 
 ### Re-ranking
 
-```go
+```
 // Retrieve more than needed, then re-rank
 req := &bailian.RetrieveRequest{
     KnowledgeBaseId: tea.String("kb-xxx"),
@@ -264,7 +265,7 @@ User Query ──▶ LLM ──▶ Hypothetical Answer ──▶ Embed ──▶
 
 ### Test Set Creation
 
-```json
+```
 [
   {
     "query": "how to reset password",
@@ -276,7 +277,7 @@ User Query ──▶ LLM ──▶ Hypothetical Answer ──▶ Embed ──▶
 
 ### A/B Testing
 
-```bash
+```
 # Test chunk size impact
 # Variant A: 500 tokens
 # Variant B: 1000 tokens
@@ -300,7 +301,7 @@ User Query ──▶ LLM ──▶ Hypothetical Answer ──▶ Embed ──▶
 
 ### Health Check Script
 
-```bash
+```
 #!/bin/bash
 KB_ID="kb-xxx"
 

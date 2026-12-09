@@ -183,3 +183,4 @@ done
 | 资源 | 规格 | CPU 7天平均 | 建议 |
 |---|---|---|---|
 | i-yyy | ecs.g7.4xlarge | 12% | 降配至 ecs.g7.xlarge |
+```

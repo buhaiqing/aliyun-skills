@@ -33,7 +33,7 @@ AIOps 异常检测能力，用于自动识别 PolarDB MySQL 集群的性能异�
 │     ↓                                                        │
 │ [最终定位] → Connection Bottleneck (连接瓶颈)                │
 └─────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 ## Key Metrics for Anomaly Detection
 
@@ -98,7 +98,7 @@ aliyun cms GetMetricStatisticsData \
   --Statistics Average,Maximum \
   --Period 300 \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```text
+```
 
 #### Step 2: Fetch Slow Query Details for Correlation
 
@@ -110,7 +110,7 @@ aliyun polardb DescribeSlowLogRecords \
   --EndTime "{{user.end_time}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}" \
   --output cols=SQLText,QueryTime,LockTime,RowsExamined,DBName rows=Items.SlowLogRecord[]
-```text
+```
 
 #### Step 3: Get Cluster Performance Overview
 
@@ -122,7 +122,7 @@ aliyun polardb DescribeDBClusterPerformance \
   --Key "CpuUsage,MemoryUsage,IopsUsage,ConnectionUsage,SlowQueries" \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}"
-```markdown
+```
 
 ### JIT Go SDK (Fallback Path)
 
@@ -663,7 +663,7 @@ func print_analysis_report(chain *RootCauseChain) {
     
     fmt.Println("```")
 }
-```markdown
+```
 
 ## Output Format
 
@@ -686,7 +686,7 @@ func print_analysis_report(chain *RootCauseChain) {
 
 ## 根因链路
 
-```mermaid
+```
 graph TD
     A[CPU突增 85%] --> B{慢查询分析}
     B -->|增加| C[慢查询 120/h]
@@ -774,7 +774,7 @@ graph TD
 - [ ] 检查连接池参数 `SHOW VARIABLES LIKE 'max_connections'`
 - [ ] 增加只读节点分流负载
 
-```markdown
+```
 
 ## Anomaly Chain Diagram (Mermaid)
 
@@ -801,7 +801,7 @@ graph TD
     style B1 fill:#ffa94d,stroke:#e67700
     style F1 fill:#ff8787,stroke:#e03131
     style G1 fill:#51cf66,stroke:#2f9e44
-```markdown
+```
 
 ## Acceptance Criteria (验收标准)
 
@@ -957,7 +957,7 @@ func (e *CorrelationEngine) matchRule(rule CorrelationRule, events []AnomalyEven
     
     return nil
 }
-```markdown
+```
 
 ---
 
@@ -1038,7 +1038,7 @@ func analyzeReplicationLagCauses(clusterId string) []string {
     
     return causes
 }
-```text
+```
 
 **CLI Command for P008 Detection**
 
@@ -1058,7 +1058,7 @@ aliyun cms GetMetricStatisticsData \
 aliyun polardb DescribeDBNodes \
   --DBClusterId "{{user.db_cluster_id}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 ---
 
@@ -1142,7 +1142,7 @@ func calculateNodeStats(metrics []NodeMetric) (max, min, avg float64) {
     avg = sum / float64(len(metrics))
     return max, min, avg
 }
-```text
+```
 
 **CLI Command for P009 Detection**
 
@@ -1163,7 +1163,7 @@ for nodeId in $(aliyun polardb DescribeDBNodes \
       --Period 300 \
       --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
 done
-```markdown
+```
 
 ---
 
@@ -1236,7 +1236,7 @@ func analyzeStorageBottleneck(clusterId string, latency float64) []string {
     
     return causes
 }
-```markdown
+```
 
 ---
 
@@ -1321,7 +1321,7 @@ func analyzeGDNLagCauses(clusterId string, gdnInfo GDNInfo) []string {
     
     return causes
 }
-```text
+```
 
 **CLI Command for P011 Detection**
 
@@ -1341,7 +1341,7 @@ aliyun cms GetMetricStatisticsData \
 aliyun polardb DescribeGlobalDatabaseNetwork \
   --GDNId "{{user.gdn_id}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 ---
 
@@ -1429,7 +1429,7 @@ func analyzeElasticityFrequency(clusterId string, changes int, config Serverless
     
     return causes
 }
-```text
+```
 
 **CLI Command for P012 Detection**
 
@@ -1449,7 +1449,7 @@ aliyun cms GetMetricStatisticsData \
 aliyun polardb DescribeDBClusterServerlessConf \
   --DBClusterId "{{user.db_cluster_id}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
-```markdown
+```
 
 ---
 
@@ -1628,7 +1628,7 @@ func (c *ExtendedRootCauseChain) analyzeServerlessElasticity(
         "调整弹性策略参数",
         "检查定时任务影响")
 }
-```markdown
+```
 
 ---
 

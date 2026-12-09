@@ -61,7 +61,7 @@ flowchart TB
     PREFLIGHT --> L3
     PREFLIGHT --> PROMPT
     PROMPT --> WRAP
-```markdown
+```
 
 ### 1.1 一句话对比
 
@@ -119,7 +119,7 @@ make memory-maintain-apply（离线）
 
 make doctor-weekly-apply（weekly）
           rollup + weekly          → Layer 3 baseline / runtime-rollup.json
-```markdown
+```
 
 ### 3.2 读取（执行前，闭环消费）
 
@@ -161,7 +161,7 @@ Layer 0  可观测性（原始 telemetry）
 Layer 1  Execution Memory — 「按 (skill, op) 索引的 trace 摘要」
 Layer 2  Reflexion — 「dedup 失败模式 + count」
 Layer 3  Strategy — 「跨 skill 趋势 + Git 信号 → baseline」
-```markdown
+```
 
 | 层级 | 保留什么 | 适合做什么 |
 |------|----------|------------|

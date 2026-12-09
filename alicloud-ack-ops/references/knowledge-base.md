@@ -448,7 +448,7 @@ echo "=== Node Health Check ==="
 kubectl get nodes -o wide
 kubectl describe nodes | grep -A5 "Conditions:"
 kubectl top nodes
-```markdown
+```
 
 ### 快速诊断脚本 2: Pod 异常排查
 
@@ -468,7 +468,7 @@ kubectl get pods -A | grep Pending | while read line; do
   echo "Describing $POD in $NS:"
   kubectl describe pod $POD -n $NS | grep -A10 "Events:"
 done
-```markdown
+```
 
 ### 快速诊断脚本 3: 网络连通性检查
 
@@ -482,7 +482,7 @@ echo ""
 echo "=== Service Endpoints ==="
 kubectl get svc -A | head -20
 kubectl get endpoints -A | head -20
-```markdown
+```
 
 ### 快速诊断脚本 4: 存储状态检查
 
@@ -495,7 +495,7 @@ kubectl get pv | grep -v Bound
 echo ""
 echo "=== CSI Driver Status ==="
 kubectl get pods -n kube-system | grep csi
-```markdown
+```
 
 ---
 
@@ -532,7 +532,7 @@ kubectl get pods -n kube-system | grep csi
 │     ├── RDS 问题 → alicloud-rds-ops                          │
 │     └── OSS 问题 → alicloud-oss-ops                          │
 └─────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 ---
 
@@ -765,7 +765,7 @@ echo "### Optimization Recommendations ###"
 echo "1. Remove $IDLE_COUNT idle nodes → Save ¥$((IDLE_COUNT * 150))/month"
 echo "2. Review Pod resource requests for over-provisioning"
 echo "3. Clean up idle PVCs"
-```markdown
+```
 
 ---
 

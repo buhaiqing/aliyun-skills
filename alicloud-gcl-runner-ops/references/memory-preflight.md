@@ -58,7 +58,7 @@ fills memory slots into `trace["generator_prompt_with_memory"]` for LLM Orchestr
 Layer 2 via `store-wrapper-lite` (see [`memory-strategy.md`](../../docs/memory-strategy.md)).
 Langfuse, when enabled, mirrors the trace remotely only.
 
-```json
+```text
 {
   "version": "1.0.0",
   "skill": "alicloud-ecs-ops",

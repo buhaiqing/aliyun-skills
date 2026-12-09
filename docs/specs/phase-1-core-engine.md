@@ -64,7 +64,7 @@ Input (任意文本 / 结构化 JSON)
 ┌─────────────────┐
 │  OutputAdapter   │  格式化为诊断报告 / 回写工单 / IM 推送 / CI 回调
 └─────────────────┘
-```markdown
+```
 
 ### 2.2 IntentParser（意图解析器）
 
@@ -134,7 +134,7 @@ symptoms:
   cost_spike:
     keywords: ["费用异常", "成本飙升", "账单异常", "cost anomaly"]
     default_products: ["billing"]
-```markdown
+```
 
 ### 2.3 ContextEnricher（上下文富化器）
 
@@ -190,7 +190,7 @@ class Step:
     timeout: int                     # 超时秒数，默认 30
     on_failure: str                  # skip | abort | retry
     output_mapping: dict             # 输出映射: {"connection_trend": "$.PerformanceKeys..."}
-```text
+```
 
 **诊断模板匹配逻辑**：
 
@@ -291,7 +291,7 @@ async def execute(plan: Plan, context: EnrichedContext) -> ExecutionResult:
                 results[step.id] = result
     
     return ExecutionResult(steps=results, trace=build_trace(plan, results))
-```markdown
+```
 
 **关键约束**：
 
@@ -370,7 +370,7 @@ rules:
       - action: "升级 RDS 实例规格"
         category: short_term
         risk: medium
-```yaml
+```
 
 **置信度计算**：
 
@@ -430,7 +430,7 @@ class ToolRegistry:
     def to_openai_tools() -> list[dict]: ...       # OpenAI Function Calling 格式
     def to_anthropic_tools() -> list[dict]: ...    # Anthropic Tool Use 格式
     def to_mcp_tools() -> list[dict]: ...          # MCP tools/list 格式
-```markdown
+```
 
 ---
 
@@ -505,7 +505,7 @@ output:
 
 #### POST /api/v1/diagnose
 
-```json
+```text
 // Request
 {
   "source": "alert | ticket | chat | manual",
@@ -541,11 +541,11 @@ output:
   "estimated_duration": "30s",
   "poll_url": "/api/v1/tasks/task-20260717-abc123"
 }
-```markdown
+```
 
 #### GET /api/v1/tasks/{task_id}/result
 
-```json
+```text
 // Response (任务完成后)
 {
   "task_id": "task-20260717-abc123",
@@ -599,7 +599,7 @@ output:
 
 #### POST /api/v1/check（CI/CD 健康检查）
 
-```json
+```text
 // Request
 {
   "source": "ci-cd",
@@ -621,7 +621,7 @@ output:
   ],
   "summary": "3 pass, 1 warn, 0 fail — 建议人工确认延迟变化后继续"
 }
-```markdown
+```
 
 ### 5.3 认证
 
@@ -697,7 +697,7 @@ MCP_TOOLS = [
 
 ### 6.2 流式输出（SSE）
 
-```json
+```text
 // MCP Client 连接后，调用 diagnose tool 时的 SSE 事件流：
 
 {"type": "progress", "step": "intent_parsing", "status": "running", "message": "正在解析意图..."}
@@ -719,7 +719,7 @@ MCP_TOOLS = [
 
 {"type": "progress", "step": "root_cause", "status": "running", "message": "正在交叉分析根因..."}
 {"type": "result", "status": "done", "result": {"root_cause": "...", "confidence": 0.92, "suggestions": [...]}}
-```markdown
+```
 
 ### 6.3 渐进式加载
 
@@ -827,7 +827,7 @@ class Exchange:
 ---
 
 *诊断耗时: 28.3s | Trace: langfuse-trace-abc123*
-```markdown
+```
 
 ---
 

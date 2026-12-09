@@ -23,7 +23,7 @@
 
 ## JSON extension (add to Critic strict-JSON output schema)
 
-```json
+```text
   "test_assessment": {
     "tests_accurate": true|false,
     "accuracy_issues": ["stale/wrong assertion/masked failure/shallow test — concrete fixes"],

@@ -65,7 +65,7 @@ aliyun polardb DescribeDBClusterAttribute \
   --DBClusterId "{{user.db_cluster_id}}" \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}" \
   --output cols=StorageUsed,StorageSpace,StorageType,DBClusterClass rows=DBCluster
-```markdown
+```
 
 ### Step 2: Parse and Prepare Data for Prediction
 
@@ -84,7 +84,7 @@ aliyun cms GetMetricStatisticsData \
   --Statistics Average \
   --Period 86400 \
   | jq '.Datapoints[] | {timestamp: .timestamp, value: .Average}'
-```markdown
+```
 
 ### Step 3: Execute Prediction Algorithm
 
@@ -120,7 +120,7 @@ aliyun cms GetMetricStatisticsData \
   --EndTime "$(date +%Y-%m-%dT%H:%M:%SZ)" \
   --Statistics Average,Maximum,Minimum \
   --Period 3600
-```markdown
+```
 
 ### JIT Go SDK (Prediction Engine)
 
@@ -588,7 +588,7 @@ func main() {
 		fmt.Println("⚠️ 预测模型需优化，建议增加历史数据样本")
 	}
 }
-```markdown
+```
 
 ## Output Format
 
@@ -633,7 +633,7 @@ func main() {
 
 ## 预警级别: `medium`
 
-```text
+```
 
 当前状态: 存储增长稳定，建议中期规划扩容
 风险评级: 中等风险
@@ -658,7 +658,7 @@ func main() {
 | R²拟合度 | 0.92 | 高置信度 |
 
 > **验收结论**: ✅ 预测模型准确率 > 80%，符合验收标准
-```markdown
+```
 
 ### JSON Output Format
 
@@ -688,7 +688,7 @@ func main() {
   ],
   "validation_accuracy": 87.5
 }
-```markdown
+```
 
 ## Acceptance Criteria (验收标准)
 

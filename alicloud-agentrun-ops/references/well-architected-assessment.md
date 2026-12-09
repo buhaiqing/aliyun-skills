@@ -71,7 +71,7 @@ Alibaba Cloud Well-Architected Framework evaluates systems across five pillars:
     }
   ]
 }
-```markdown
+```
 
 > See [security-enhancement.md](security-enhancement.md) for full Read-Only / Operator / Admin / Data-Plane-Only policy templates.
 
@@ -100,7 +100,7 @@ states:
   CREATING: Wait (poll interval 5s, max 120s)
   READY: Proceed with operations
   TERMINATED: Create new sandbox
-```markdown
+```
 
 **Recovery Matrix**:
 
@@ -243,7 +243,7 @@ states:
 
 ```text
 Overall = (Security + Stability + Cost + Efficiency + Performance) / 5
-```markdown
+```
 
 ---
 

@@ -347,7 +347,7 @@ done
 
 **JSON:**
 
-```json
+```text
 {
   "report_id": "redis-perf-${CUSTOMER}-$(date +%Y%m%dT%H%M%SZ)",
   "scenario": "redis_performance_diagnosis",

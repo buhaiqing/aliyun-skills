@@ -8,7 +8,7 @@ Alibaba Cloud WAF 3.0 provides **Layer 7 (application layer)** protection for we
 
 ```text
 Client → DNS (CNAME to WAF) → WAF Instance → Origin Server (ECS/SLB/ALB/OSS)
-```markdown
+```
 
 ### Key Components
 

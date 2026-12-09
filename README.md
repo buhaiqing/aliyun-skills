@@ -227,7 +227,7 @@ vim .env
 
 ```bash
 source .env
-```bash
+```
 
 ### Method 2: Export Environment Variables Directly
 
@@ -241,7 +241,7 @@ export ALIBABA_CLOUD_REGION_ID="cn-hangzhou"
 
 ```bash
 aliyun configure
-```text
+```
 
 **Configuration file:**
 

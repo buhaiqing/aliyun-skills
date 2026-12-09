@@ -81,7 +81,7 @@ github.com/alibabacloud-go/cs-20151215/v4/client
   "controlplane_log_components": ["apiserver", "kcm", "scheduler"],
   "kubernetes_version": "1.32.1-aliyun.1"
 }
-```markdown
+```
 
 ### Required (high confidence, verified)
 
@@ -140,13 +140,15 @@ github.com/alibabacloud-go/cs-20151215/v4/client
 ### Addons (verified — array of objects)
 
 ```json
+{
 "addons": [
   { "name": "terway-eniip", "config": "" },
   { "name": "csi-plugin", "config": "" },
   { "name": "csi-provisioner", "config": "" },
   { "name": "nginx-ingress-controller", "config": "{\"IngressSlbNetworkType\":\"internet\"}" }
 ]
-```markdown
+}
+```
 
 | Field | Required? | Description |
 |-------|-----------|-------------|
@@ -281,7 +283,7 @@ func createASKCluster(c *cs.Client, name, vpcId string, vswitchIds []string) (st
     }
     return *resp.Body.ClusterId, nil
 }
-```markdown
+```
 
 > **Never log the SK or print the full config struct.**
 

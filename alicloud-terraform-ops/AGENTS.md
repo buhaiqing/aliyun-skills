@@ -36,7 +36,7 @@
   变更/销毁 apply ──►│ Apply / Destroy │──► environments 模板 seed
                     │ + HITL + GCL    │     .runtime/.../environments/<env>/
                     └─────────────────┘
-```markdown
+```
 
 | 路径 | HCL 形态 | 依赖 `modules/` |
 |------|----------|-----------------|
@@ -99,7 +99,7 @@ NL2HCL 在生成前调用 `module_coverage.check_nl2hcl_coverage()`：
 cd alicloud-terraform-ops/scripts
 python3 module_coverage.py --verify
 python3 -m unittest discover -p 'test_*.py' -q
-```markdown
+```
 
 `--verify` 检查：manifest ↔ `modules/` ↔ registry ↔ `RESOURCE_PATTERNS` 一致性。
 

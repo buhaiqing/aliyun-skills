@@ -127,4 +127,4 @@ Resource Directory (prerequisite)
 │   └── Control Policies (attached to folders or accounts)
 ├── Handshakes (for external account invitations)
 └── Tag Policies (cross-account tag governance)
-```text
+```

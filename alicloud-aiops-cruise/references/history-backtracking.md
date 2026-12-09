@@ -117,7 +117,7 @@ def backtrack_7d(cluster_id, region):
             })
     
     return report
-```markdown
+```
 
 ### 输出示例（巡检报告中的回溯章节）
 
@@ -135,7 +135,7 @@ def backtrack_7d(cluster_id, region):
 ### OOM 高风险 Pod
 - default/payment-svc (memory.utilization=97.3%) CRITICAL
 - default/user-svc (memory.utilization=91.8%) WARNING
-```markdown
+```
 
 ---
 
@@ -160,7 +160,7 @@ aliyun cs GET /clusters/{clusterId}/controlplanelog
 {
     "components": null
 }
-```markdown
+```
 
 ### 当前环境状态
 
@@ -190,7 +190,7 @@ aliyun cs PUT /clusters/{clusterId}/audit_log \
 # 开启控制面日志
 aliyun cs PUT /clusters/{ClusterId}/controlplanelog \
   --body '{"components":["apiserver","scheduler","controller-manager"]}'
-```markdown
+```
 
 ---
 
@@ -208,7 +208,7 @@ aliyun ecs RunCommand \
   --CommandContent "kubectl get events --all-namespaces --sort-by='.lastTimestamp' --output=wide" \
   --InstanceId i-xxx \
   --RegionId cn-hangzhou
-```markdown
+```
 
 ### 能获取到的事件类型
 
@@ -258,7 +258,7 @@ Phase 2 (P1): Layer 3 kubectl 兜底
 Phase 3 (P2): Layer 2 SLS 增强
   -> 如果用户开启了审计日志，自动接入
   -> 精确事件回溯
-```markdown
+```
 
 ---
 

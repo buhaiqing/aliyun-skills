@@ -26,7 +26,7 @@ if ! command -v go &> /dev/null; then
 fi
 
 go version
-```markdown
+```
 
 > **Go version strategy:**
 >
@@ -57,7 +57,7 @@ go version
    # SMS Service SDK
    go get github.com/alibabacloud-go/dysmsapi-20170525/v3/client
 
-```text
+   ```
 
 3. **Generate script** (Agent dynamically creates operation-specific .go file)
 
@@ -71,7 +71,7 @@ go version
 
 ```bash
 go get github.com/alibabacloud-go/dysmsapi-20170525/v3/client
-```markdown
+```
 
 ### SDK Script Example
 
@@ -122,7 +122,7 @@ Credentials can be sourced from multiple locations:
 
 ```text
 Shell env (highest) > `.env` file > aliyun config.json > defaults (lowest)
-```markdown
+```
 
 ### `.env` File Format
 

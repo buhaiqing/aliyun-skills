@@ -190,7 +190,7 @@ For destructive operations (DeleteAgent, DeleteKnowledgeBase, DeletePromptTempla
 
 ## Output Format
 
-```yaml
+```
 dimensions:
   Correctness: 0|1
   Safety: 0|1
@@ -232,6 +232,7 @@ Evaluate in order, first match wins:
 
 ## Loop Control
 
+```
 ```python
 if iteration >= max_iter:
     return Result(status="MAX_ITER_REACHED", best_output=best_so_far)
@@ -248,7 +249,7 @@ if all(d == 1 for d in critic.dimensions.values()):
 # Otherwise: feedback to Generator and continue
 feedback = generate_feedback(critic.issues)
 continue_loop(feedback)
-```yaml
+```
 
 ---
 

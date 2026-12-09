@@ -91,27 +91,27 @@ from _shared import q_cached
 
 # 直接替换 q() 调用
 result = q_cached(["ecs", "DescribeInstances", "--RegionId", region])
-```markdown
+```
 
 ### 4.2 强制刷新
 
 ```python
 # 紧急情况下绕过缓存（如怀疑数据过期）
 result = q_cached(["ecs", "DescribeInstances", "--RegionId", region], no_cache=True)
-```markdown
+```
 
 ### 4.3 全局禁用（CI / 调试）
 
 ```bash
 # 一次性禁用本次运行所有缓存
 AIOPS_NO_CACHE=1 python3 runbooks/scripts/daily-health-check.py ...
-```markdown
+```
 
 ### 4.4 CLI 参数禁用（仅 daily-health-check）
 
 ```bash
 python3 runbooks/scripts/daily-health-check.py --no-cache --resource-group-id rg-xxx
-```markdown
+```
 
 ### 4.5 缓存统计
 
@@ -119,7 +119,7 @@ python3 runbooks/scripts/daily-health-check.py --no-cache --resource-group-id rg
 from _shared import cache_stats
 print(cache_stats())
 # {'hit': 42, 'miss': 8, 'bypass': 0, 'error': 0, 'total': 50, 'hit_rate': 0.84}
-```markdown
+```
 
 **自动输出**：`daily-health-check.py` 完成后自动打印 `cache_stats: {...}`
 
@@ -138,7 +138,7 @@ print(cache_stats())
 # _shared.py 末尾自动调用
 _cache_cleanup()
 # 清理 mtime > TTL 的所有文件
-```markdown
+```
 
 **日志输出**：`[DIAG] cache_cleanup removed=N dir=...`
 
@@ -150,7 +150,7 @@ rm -rf audit-results/cache/
 
 # 清理 1 小时前的（不推荐，建议用 TTL）
 find audit-results/cache/ -mmin +60 -delete
-```markdown
+```
 
 ### 5.4 gitignore
 
@@ -158,7 +158,7 @@ find audit-results/cache/ -mmin +60 -delete
 
 ```gitignore
 audit-results/cache/
-```markdown
+```
 
 ---
 

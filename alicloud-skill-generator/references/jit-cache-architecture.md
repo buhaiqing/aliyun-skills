@@ -139,7 +139,7 @@ cacheKey := "rds-20140815-DescribeDBInstances"
 
 ### 3.4 版本管理
 
-```json
+```text
 // ~/.cache/aliyun-skills/meta/versions.json
 {
   "sdk_versions": {

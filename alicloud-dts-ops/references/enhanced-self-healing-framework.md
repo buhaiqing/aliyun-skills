@@ -671,7 +671,7 @@ download_sdk_dependencies_enhanced() {
 ### Recommended Actions
 
 #### Option 1: Manual Installation (Recommended)
-```bash
+```
 # Step 1: Download CLI manually
 curl -fsSL https://aliyuncli.alicdn.com/aliyun-cli-latest.tgz -o /tmp/aliyun-cli.tgz
 
@@ -688,7 +688,7 @@ aliyun version
 
 #### Option 2: Use JIT Go SDK Mode
 
-```bash
+```
 # The Agent will automatically use Go SDK fallback
 # Ensure Go runtime is available or will be JIT downloaded
 ```markdown

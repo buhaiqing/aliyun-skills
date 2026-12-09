@@ -86,7 +86,7 @@ ufw status | firewall-cmd --list-all | getenforce
 
 # 资源限制
 ulimit -a
-```markdown
+```
 
 ### 4.2 禁止的命令（绝对黑名单）
 
@@ -103,7 +103,7 @@ bash -c | sh -c | eval | exec | source | . /
 
 # 任何重定向
 > file | >> file | < file | tee file
-```markdown
+```
 
 ### 4.3 校验逻辑
 
@@ -115,7 +115,7 @@ bash -c | sh -c | eval | exec | source | . /
   4. 检查是否含 `> >> < | tee` 重定向符
   5. 全部通过 -> 标记 [AUTO-QUIET]
      任一失败 -> 降级 [SUGGESTED]，等用户确认
-```markdown
+```
 
 ---
 
@@ -173,7 +173,7 @@ bash -c | sh -c | eval | exec | source | . /
 ### 审批
 - 安全团队: _____________  日期: ___
 - 运维负责人: _____________  日期: ___
-```markdown
+```
 
 ---
 
@@ -208,7 +208,7 @@ bash -c | sh -c | eval | exec | source | . /
   "rollback_command": null,
   "notified": ["dingtalk:oncall-group"]
 }
-```markdown
+```
 
 ### 6.2 字段说明
 
@@ -297,7 +297,7 @@ bash -c | sh -c | eval | exec | source | . /
 - [ ] 安全团队负责人签字: ____ 日期: ____
 - [ ] 运维负责人签字: ____ 日期: ____
 - [ ] 业务方确认（如果是涉及业务的操作）: ____ 日期: ____
-```markdown
+```
 
 ---
 

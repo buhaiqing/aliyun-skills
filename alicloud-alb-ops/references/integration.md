@@ -33,7 +33,7 @@ go get github.com/alibabacloud-go/alb-20200616/v2/client
 
 # Run script
 go run ./main.go
-```markdown
+```
 
 ## Go SDK Script Template
 
@@ -73,7 +73,7 @@ func main() {
     }
     fmt.Println(tea.ToString(response.Body))
 }
-```markdown
+```
 
 ## SDK Package Naming Reference
 

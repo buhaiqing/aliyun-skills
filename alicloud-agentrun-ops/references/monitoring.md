@@ -29,7 +29,7 @@ GET https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/
   "timestamp": "2025-11-15T09:45:01Z",
   "uptime": 1142269582541
 }
-```markdown
+```
 
 **Usage**:
 
@@ -54,7 +54,7 @@ def check_sandbox_health(sandbox_id, account, region, auth_headers):
 # Pre-execution pattern
 if not check_sandbox_health(sandbox_id, ...):
     raise Exception("Sandbox not healthy, cannot execute code")
-```markdown
+```
 
 ---
 
@@ -82,7 +82,7 @@ if not check_sandbox_health(sandbox_id, ...):
     {"type": "endOfExecution", "status": "ok", "executionTimeMs": 150}
   ]
 }
-```markdown
+```
 
 **Metric Extraction**:
 
@@ -100,7 +100,7 @@ if not check_sandbox_health(sandbox_id, ...):
     {"name": "file.txt", "size": 1024, "type": "file"}
   ]
 }
-```markdown
+```
 
 **Metric Extraction**:
 
@@ -116,7 +116,7 @@ if not check_sandbox_health(sandbox_id, ...):
     {"processId": 12345, "status": "running", "command": "...", "createdAt": "..."}
   ]
 }
-```markdown
+```
 
 ---
 
@@ -139,7 +139,7 @@ aliyun actiontrail LookupEvents \
   --ResourceType "acs:agentrun:*:*:sandbox/*" \
   --StartTime "2025-01-01T00:00:00Z" \
   --EndTime "2025-01-02T00:00:00Z"
-```markdown
+```
 
 ### 4.2 Execution Logs (Data Plane)
 
@@ -152,7 +152,7 @@ aliyun actiontrail LookupEvents \
     {"type": "stderr", "text": "error messages"}
   ]
 }
-```markdown
+```
 
 **Log Analysis Patterns**:
 
@@ -200,7 +200,7 @@ def check_execution_timeout_rate(sandbox_id, sample_size=10):
         alert(f"High timeout rate {rate:.0%} for sandbox {sandbox_id}")
         return "WARNING"
     return "OK"
-```markdown
+```
 
 ---
 
@@ -241,7 +241,7 @@ def collect_sandbox_metrics():
         # ...
     
     return metrics
-```markdown
+```
 
 ---
 

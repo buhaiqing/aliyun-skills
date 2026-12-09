@@ -95,7 +95,7 @@ Credentials can be sourced from multiple locations:
 
 ```text
 Shell env (highest) > `.env` file > aliyun config.json > defaults (lowest)
-```markdown
+```
 
 ### `.env` File Format
 
@@ -104,7 +104,7 @@ Shell env (highest) > `.env` file > aliyun config.json > defaults (lowest)
 ALIBABA_CLOUD_ACCESS_KEY_ID=your_access_key_id
 ALIBABA_CLOUD_ACCESS_KEY_SECRET=your_access_key_secret
 ALIBABA_CLOUD_REGION_ID=cn-hangzhou
-```markdown
+```
 
 - **Security**: `.env` MUST be in `.gitignore` — never commit credentials
 - **RAM note:** RAM is global; `cn-hangzhou` is the typical default even if
@@ -129,7 +129,7 @@ func main() {
     sk := os.Getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET")
     region := os.Getenv("ALIBABA_CLOUD_REGION_ID")
 }
-```markdown
+```
 
 ## Credential Verification
 
@@ -137,7 +137,7 @@ func main() {
 # Primary: aliyun CLI validation
 aliyun ram ListUsers --MaxItems 5
 aliyun sts GetCallerIdentity
-```text
+```
 
 If `aliyun` validation fails, attempt retries per retry logic. After 3 failures,
 proceed to JIT Go SDK and verify:
@@ -161,7 +161,7 @@ func main() {
 }
 EOF
 go run /tmp/aliyun-sdk-workspace/verify.go
-```markdown
+```
 
 > **SECURITY WARNING:** Verification code ONLY checks for existence. NEVER log
 > the actual secret value.
@@ -215,7 +215,7 @@ are commonly used. Delegate to `alicloud-cms-ops` for actual monitoring operatio
     }
   ]
 }
-```text
+```
 
 #### Full Access Policy for CMS
 
@@ -230,17 +230,17 @@ are commonly used. Delegate to `alicloud-cms-ops` for actual monitoring operatio
     }
   ]
 }
-```markdown
+```
 
 ### Delegation Protocol
 
 When a user needs monitoring permissions:
 
-```json
+```text
 [RAM Permission Request]
     │
     ├── 1. Determine required CMS operations (read-only or full access)
     ├── 2. Create or attach CMS policy via this skill (alicloud-ram-ops)
     ├── 3. Verify CMS access via alicloud-cms-ops (DescribeMetricList)
     └── 4. If access denied → check policy attachment and return to step 2
-```text
+```

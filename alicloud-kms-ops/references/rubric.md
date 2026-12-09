@@ -173,7 +173,7 @@ that is **irrecoverable** after the response is discarded (the caller can
 re-`Decrypt` only if they have the `CiphertextBlob`, but `GenerateDataKey`'s
 plaintext is unique per call). The trace MUST encode this one-shot contract:
 
-```json
+```jsonc
 {
   "generator": {
     "command": "aliyun kms GetSecretValue --SecretName \"...\"",

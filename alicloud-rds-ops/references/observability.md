@@ -26,7 +26,7 @@ aliyun das GetSlowSQLRecord \
 aliyun das GetRequestAnalysis \
   --DBInstanceId "{{user.rds_instance_id}}" \
   --StartTime "2026-05-16T00:00:00Z"
-```markdown
+```
 
 ## Metrics → Traces 联动
 
@@ -57,7 +57,7 @@ aliyun das CreateDiagnosticReport \
 # 获取诊断报告
 aliyun das DescribeDiagnosticReport \
   --ReportId "{{output.report_id}}"
-```markdown
+```
 
 ## 降级策略
 
@@ -115,7 +115,7 @@ aliyun das CreateDiagnosticReport \
   --DiagnosticType "AnomalyAnalysis" \
   --StartTime "2026-05-16T00:00:00Z" \
   --EndTime "2026-05-16T01:00:00Z"
-```markdown
+```
 
 ### 预测报告解读
 
@@ -144,6 +144,6 @@ aliyun das CreateDiagnosticReport \
 └─ 连接增长预测 → 预计 6h 内耗尽
    ├─ 触发诊断 (alert-diagnosis.md §1.3)
    └─ 建议: 连接泄漏排查 + 紧急扩容
-```markdown
+```
 
 > **详细预测分析**: 参考 [AIOps Prediction & Anomaly Detection](../references/advanced/aiops-prediction.md)

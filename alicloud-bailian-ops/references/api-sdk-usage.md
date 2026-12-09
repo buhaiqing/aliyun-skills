@@ -82,7 +82,7 @@ github.com/alibabacloud-go/bailian-20231229/v1/client
 {
   "ModelId": "qwen-turbo"
 }
-```markdown
+```
 
 **Response Fields:**
 
@@ -114,7 +114,7 @@ github.com/alibabacloud-go/bailian-20231229/v1/client
   "top_p": 0.95,
   "stream": false
 }
-```markdown
+```
 
 **Response Fields:**
 
@@ -130,7 +130,7 @@ github.com/alibabacloud-go/bailian-20231229/v1/client
 
 **List operations** use `NextToken` pagination:
 
-```json
+```text
 // Request
 {
   "MaxResults": 50,
@@ -142,7 +142,7 @@ github.com/alibabacloud-go/bailian-20231229/v1/client
   "Items": [...],
   "NextToken": "eyJuZXh0IjogInBhZ2UifQ=="
 }
-```markdown
+```
 
 Continue until `NextToken` is empty/null.
 

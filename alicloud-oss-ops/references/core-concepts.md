@@ -32,7 +32,7 @@ oss://my-bucket/        ← Bucket
   ├── logs/2026-06-04/access.log      ← Object (key: "logs/2026-06-04/access.log")
   ├── images/hero.jpg                  ← Object
   └── archive/2025/db-backup.tar.gz   ← Object
-```markdown
+```
 
 > **Key encoding:** Object keys are UTF-8, max 1024 bytes after URL encoding.
 > Avoid `?`, `#`, `*` in raw key names — these may need URL encoding.
@@ -100,7 +100,7 @@ Account
         ├── Encryption Configuration (SSE-OSS / SSE-KMS)
         ├── Access Monitor
         └── Inventory Rule
-```markdown
+```
 
 ## Authentication & Authorization
 

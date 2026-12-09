@@ -47,7 +47,7 @@
 
 ### 1.2 自愈决策树原则
 
-```json
+```text
 [异常发生]
     │
     ├── Step 1: 错误分类
@@ -232,7 +232,7 @@ else
 fi
 
 echo "✅ System compatible: $OS $ARCH_SUFFIX"
-```text
+```
 
 #### Phase 2: 智能下载阶段 (增强)
 
@@ -297,7 +297,7 @@ if ! download_aliyun_cli; then
     echo "Proceeding to JIT Go SDK fallback path..."
     proceed_to_go_sdk_fallback
 fi
-```text
+```
 
 #### Phase 3: 安装执行阶段 (增强)
 
@@ -345,7 +345,7 @@ else
         proceed_to_go_sdk_fallback
     fi
 fi
-```text
+```
 
 #### Phase 4: 安装验证阶段 (增强)
 
@@ -623,7 +623,7 @@ download_sdk_dependencies_enhanced() {
 
 ### 4.1 降级路径决策树
 
-```json
+```text
 [CLI安装失败]
     │
     ├── 尝试自愈(最多5次)
@@ -671,7 +671,7 @@ download_sdk_dependencies_enhanced() {
 ### Recommended Actions
 
 #### Option 1: Manual Installation (Recommended)
-```bash
+```
 # Step 1: Download CLI manually
 curl -fsSL <https://aliyuncli.alicdn.com/aliyun-cli-latest.tgz> -o /tmp/aliyun-cli.tgz
 
@@ -688,7 +688,7 @@ aliyun version
 
 #### Option 2: Use JIT Go SDK Mode
 
-```bash
+```
 # The Agent will automatically use Go SDK fallback
 # Ensure Go runtime is available or will be JIT downloaded
 ```
@@ -721,7 +721,7 @@ If the issue persists after following recommended actions:
 
 ### 5.1 安装后健康检查
 
-```bash
+```
 # 健康检查脚本
 health_check_aliyun_cli() {
     echo "=== Aliyun CLI Health Check ==="
@@ -788,7 +788,7 @@ health_check_aliyun_cli() {
 
 ### 5.2 Go Runtime健康检查
 
-```bash
+```
 health_check_go_runtime() {
     echo "=== Go Runtime Health Check ==="
     
@@ -863,7 +863,7 @@ health_check_go_runtime() {
 
 ### 6.2 自愈日志记录
 
-```bash
+```
 # 自愈日志记录函数
 log_self_healing_event() {
     local event_type="$1"
@@ -881,7 +881,6 @@ log_self_healing_event() {
 log_self_healing_event "CLI_INSTALL" "NET_TIMEOUT" "MIRROR_SWITCH" "SUCCESS" "15s"
 log_self_healing_event "GO_DOWNLOAD" "GO_DOWNLOAD_FAIL" "VERSION_FALLBACK" "SUCCESS" "45s"
 log_self_healing_event "DEP_DOWNLOAD" "DEP_NET_TIMEOUT" "PROXY_SWITCH" "FAIL" "120s"
-```
 
 ---
 

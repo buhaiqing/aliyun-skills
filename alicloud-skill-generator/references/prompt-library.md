@@ -111,7 +111,7 @@ Output: decision (EXTEND or NEW) with justification.
 ```text
 Create the standard directory layout for `alicloud-{{product}}-ops`:
 
-```text
+```
 
 alicloud-{{product}}-ops/
 ├── SKILL.md

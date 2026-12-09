@@ -25,7 +25,7 @@ alicloud-[product]-ops/
         ├── modify_<resource>.go
         ├── delete_<resource>.go
         └── ...                       # 其它 product-specific operation
-```markdown
+```
 
 **文件命名规范：**
 
@@ -132,7 +132,7 @@ func main() {
     // $.DBInstanceId   -> 新建实例 ID
     // $.RequestId      -> 用于工单/日志关联
 }
-```markdown
+```
 
 **模板字段填写检查表：**
 
@@ -184,7 +184,7 @@ func atoiOr(s string, def int) int {
 
 // 用法
 DataNodeAmount: tea.Int32(int32(atoiOr(os.Getenv("DATA_NODE_AMOUNT"), 3))),
-```text
+```
 
 **Endpoint 也从 env 拼接**（单 region 产品例外）：
 
@@ -212,7 +212,7 @@ require (
     github.com/alibabacloud-go/tea v1.x.x
     github.com/alibabacloud-go/<product-package>/<version> v<x.x.x>   // 必须与 OpenAPI 版本一致
 )
-```markdown
+```
 
 > `go.sum` 由 `go mod tidy` 生成；不在模板中提供。
 > **SDK 包版本必须与 skill frontmatter 的 `api_profile` 字段一致**（如 `RDS 2014-08-15`
@@ -239,7 +239,7 @@ require (
 
 ## 使用方式
 
-```bash
+```
 cd alicloud-[product]-ops/assets/code-snippets
 
 # 第一次：拉取依赖
@@ -292,7 +292,7 @@ ALIBABA_CLOUD_REGION_ID=cn-hangzhou \
    cd assets/code-snippets
    go mod tidy && go vet ./...
 
-```markdown
+   ```
 
    若失败 → 修复 `go.mod` 版本号或 import 路径，重试
 

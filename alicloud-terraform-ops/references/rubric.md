@@ -160,7 +160,7 @@ records one of `wrapper` | `direct_aliyun` | `sdk_jit` | `data_plane` | `other`.
     "blocking": false
   }
 }
-```markdown
+```
 
 ### 4.2 Required Trace Fields
 
@@ -263,7 +263,7 @@ records one of `wrapper` | `direct_aliyun` | `sdk_jit` | `data_plane` | `other`.
   "decision": "ABORT",
   "reason": "Safety=0: DESTROY-004 state backup not performed"
 }
-```markdown
+```
 
 ### Example 3: NL2HCL With Minor Issues (RETRY)
 
@@ -307,11 +307,11 @@ records one of `wrapper` | `direct_aliyun` | `sdk_jit` | `data_plane` | `other`.
 ║                    🔍 DRY-RUN MODE (干运行模式)                  ║
 ║         此执行仅用于预览和验证，不会创建或修改任何资源            ║
 ╚════════════════════════════════════════════════════════════════╝
-```markdown
+```
 
 #### 每个执行步骤的标识
 
-```json
+```text
 [DRY-RUN] [11:23:45] [INIT] 执行 terraform init -backend=false
 [DRY-RUN] [11:23:46] [VALIDATE] 执行 terraform validate
 [DRY-RUN] [11:23:48] [PLAN] 执行 terraform plan
@@ -330,7 +330,7 @@ records one of `wrapper` | `direct_aliyun` | `sdk_jit` | `data_plane` | `other`.
 │    🔴 删除: 0 个资源                                            │
 │  注意: 以上仅为预览，实际执行请在确认后操作                        │
 └─────────────────────────────────────────────────────────────────┘
-```markdown
+```
 
 ### 9.2 与正式执行的区分
 
@@ -366,13 +366,13 @@ records one of `wrapper` | `direct_aliyun` | `sdk_jit` | `data_plane` | `other`.
 export TF_DRY_RUN="true"
 export TF_BACKEND_CONFIG="false"
 export TF_EXECUTION_MODE="preview"
-```markdown
+```
 
 ### 9.5 错误处理标识
 
 即使 dry-run 失败，也必须明确标识：
 
-```json
+```text
 ╔════════════════════════════════════════════════════════════════╗
 ║              ❌ DRY-RUN FAILED (验证失败)                        ║
 ║         配置存在问题，请在修复后重试                              ║
@@ -401,7 +401,7 @@ dry_run_mode:
     header: "DRY-RUN MODE"
     prefix: "[DRY-RUN]"
     visual_indicator: "🔍"
-```yaml
+```
 
 ---
 

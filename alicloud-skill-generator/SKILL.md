@@ -439,7 +439,7 @@ This workflow follows the **"fail first, evaluate first"** principle: define wha
 
 ### Workflow Checklist
 
-```json
+```text
 [ ] Step 1: Define Evaluation Targets — What does success look like?
 [ ] Step 2: Analyze Sources — Extract operations, fields, errors from OpenAPI
     ↓ [Feedback Loop: Sources complete? If gaps found → research, then return]

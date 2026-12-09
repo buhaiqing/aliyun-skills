@@ -20,7 +20,7 @@ to the linked reference for the full pre-flight + execution + validation.
 Step 1: CreateUser                                 → [user-operations.md §Create](operations/user-operations.md#operation-create-ram-user)
 Step 2: AttachPolicyToUser (AliyunECSReadOnlyAccess) → [policy-operations.md §Attach to User](operations/policy-operations.md#operation-attach-policy-to-user)
 Done
-```text
+```
 
 #### Task: Create a RAM role for ECS instances
 
@@ -28,7 +28,7 @@ Done
 Step 1: GetCallerIdentity                          → [role-operations.md §GetCallerIdentity](operations/role-operations.md#operation-get-caller-identity)
 Step 2: CreateRole (with ECS service principal)     → [role-operations.md §Create](operations/role-operations.md#operation-create-ram-role)
 Done
-```text
+```
 
 #### Task: Rotate an access key
 
@@ -39,7 +39,7 @@ Step 3: Wait for user confirmation
 Step 4: UpdateAccessKey (old key → Inactive)        → [user-operations.md §Update AK](operations/user-operations.md#operation-update-access-key-status)
 Step 5: Wait grace period (default 24h)
 Step 6: DeleteAccessKey (old key)                   → [user-operations.md §Delete AK](operations/user-operations.md#operation-delete-access-key)
-```text
+```
 
 #### Task: Audit all permissions (least-privilege)
 
@@ -48,7 +48,7 @@ Step 1: ListUsers + ListRoles + ListGroups         → [audit-operations.md §Au
 Step 2: For each identity → ListPoliciesForX
 Step 3: GetAccessKeyLastUsed for each AK
 Step 4: Report findings (High / Medium / Low) + remediation
-```text
+```
 
 #### Task: Set up MFA for a user
 
@@ -59,7 +59,7 @@ Step 3: Present QR code / base32 seed to user
 Step 4: User provides 2 consecutive TOTP codes
 Step 5: BindMFADevice (with TOTP code 1 + 2)        → [user-operations.md §Bind MFA](operations/user-operations.md#operation-bind-mfa-device)
 Done
-```text
+```
 
 #### Task: Enable console login for a user
 
@@ -68,7 +68,7 @@ Step 1: CreateLoginProfile (password shown once)   → [user-operations.md §Cre
 Step 2: Display initial password to user once
 Step 3: Force reset on first login (PasswordResetRequired=true) — recommended
 Done
-```text
+```
 
 #### Task: Create a custom policy for ECS management in cn-hangzhou
 
@@ -76,7 +76,7 @@ Done
 Step 1: CreatePolicy (with region-restricted policy document)
         → [policy-operations.md §Create](operations/policy-operations.md#operation-create-ram-policy)
 Done
-```markdown
+```
 
 ---
 

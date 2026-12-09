@@ -479,7 +479,7 @@ kubectl get events --all-namespaces \
 kubectl get events --all-namespaces \
   --field-selector reason=NodeNotReady \
   --sort-by='.lastTimestamp'
-```markdown
+```
 
 ---
 
@@ -506,7 +506,7 @@ When user reports an alert (e.g., "ACK节点NotReady告警"), Agent executes the
    ├─ Pod CrashLoopBackOff > 20 pods → Critical
    ├─ CPU > 85% OR Memory > 90% → High, 标准诊断流程
    └─ 其他 → Warning, 标准诊断流程
-```markdown
+```
 
 #### Phase 2: Multi-Dimensional Correlation (60 seconds)
 
@@ -538,7 +538,7 @@ When user reports an alert (e.g., "ACK节点NotReady告警"), Agent executes the
 
 5. 应用关联矩阵 (Section 2.1)
    → 识别 Primary Root Cause vs Secondary Effects
-```markdown
+```
 
 #### Phase 3: Kubernetes-Specific Deep Dive (90 seconds)
 
@@ -569,7 +569,7 @@ When user reports an alert (e.g., "ACK节点NotReady告警"), Agent executes the
 7. 获取时间窗口内的详细事件
    → kubectl get events --all-namespaces --sort-by='.lastTimestamp'
    → 分析事件时间线,追溯根因触发点
-```markdown
+```
 
 #### Phase 4: Root Cause Synthesis (30 seconds)
 
@@ -585,7 +585,7 @@ When user reports an alert (e.g., "ACK节点NotReady告警"), Agent executes the
    ├─ 影响评估
    ├─ 即时建议 (可立即执行)
    └─ 长期建议 (需计划执行)
-```markdown
+```
 
 ### 5.2 Diagnosis Report Template
 
@@ -625,13 +625,13 @@ When user reports an alert (e.g., "ACK节点NotReady告警"), Agent executes the
 
 ### 即时建议 (可立即执行)
 1. {{immediate_action_1}}
-   ```bash
+```
    {{immediate_command_1}}
    ```text
 
 2. {{immediate_action_2}}
 
-   ```bash
+   ```
    {{immediate_command_2}}
    ```markdown
 
@@ -642,7 +642,7 @@ When user reports an alert (e.g., "ACK节点NotReady告警"), Agent executes the
 
 ### 相关诊断命令
 
-```bash
+   ```
 # 验证诊断结果
 kubectl describe node {{node_name}}
 kubectl logs {{pod_name}} -n {{namespace}} --previous --tail=100
@@ -651,7 +651,7 @@ kubectl get events --field-selector involvedObject.name={{pod_name}} --sort-by='
 # 集群健康状态
 aliyun cs GET /clusters/{{cluster_id}}/nodes | jq '.nodes[] | {instance_id, state, node_status}'
 aliyun cms DescribeMetricList --Namespace acs_k8s_dashboard --MetricName CpuUsage --Dimensions '[{"clusterId":"{{cluster_id}}"}]'
-```json
+```text
 
 ### API调用统计
 
@@ -709,7 +709,7 @@ for INSTANCE_ID in $(jq -r '.[].instance_id' /tmp/notready_nodes.json); do
     --EndTime "$END_TIME" \
     --Period 60 | jq '.Datapoints[-5:]'
 done
-```markdown
+```
 
 **根因判断**:
 
@@ -764,7 +764,7 @@ kubectl get pods --all-namespaces -o json | jq '
 
 # Step 5: 检查Deployment更新时间 (10s)
 kubectl get deployments --all-namespaces -o wide | grep -E "NAME|$(jq -r '.[].namespace' /tmp/crashloop_pods.json | head -5 | tr '\n' '|' | sed 's/|$//')"
-```markdown
+```
 
 **根因判断**:
 
@@ -825,7 +825,7 @@ kubectl get pods -n kube-system -l k8s-app=metrics-server
 kubectl get pods --all-namespaces --field-selector status.phase=Pending | head -20
 
 kubectl describe pod {{pending_pod_name}} -n {{namespace}} | grep -A10 "Events:"
-```markdown
+```
 
 **根因判断**:
 
@@ -1091,7 +1091,7 @@ echo "Report saved to: $REPORT_FILE"
 
 # Cleanup
 rm -f /tmp/ack-kubeconfig_$CLUSTER_ID
-```markdown
+```
 
 ### 11.2 Pod Deep Diagnosis Script
 
@@ -1147,4 +1147,4 @@ kubectl get pod "$POD_NAME" -n "$NAMESPACE" -o json | jq '.spec.containers[].env
 kubectl get pod "$POD_NAME" -n "$NAMESPACE" -o json | jq '.spec.containers[].volumeMounts[]'
 
 rm -f /tmp/ack-kubeconfig
-```text
+```

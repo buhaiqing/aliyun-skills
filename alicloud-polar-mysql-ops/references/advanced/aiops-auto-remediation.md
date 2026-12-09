@@ -44,7 +44,7 @@
 
 ```text
 异常检测 → 根因分析 → 生成修复建议 → [人工确认] → 一键执行 → 效果验证
-```markdown
+```
 
 ---
 
@@ -89,7 +89,7 @@ aliyun polardb ModifyParameters \
 aliyun polardb DescribeDBClusterAttribute \
   --DBClusterId "{{user.db_cluster_id}}" \
   --output cols=DBClusterStatus,ParameterStatus rows=DBClusterStatus,ParameterStatus
-```markdown
+```
 
 ---
 
@@ -133,7 +133,7 @@ aliyun polardb AddDBNodes \
 aliyun polardb RemoveDBNodes \
   --DBClusterId "{{user.db_cluster_id}}" \
   --DBNodeIds "{{user.low_usage_node_id}}"
-```markdown
+```
 
 ### 2.3 Serverless 配置优化
 
@@ -183,7 +183,7 @@ aliyun polardb RemoveDBNodes \
     - 异常模式: P002 连接-慢查询关联
     - SlowQueries 增加 30%
     - Top slow SQL 执行时间 > 5s
-```markdown
+```
 
 ### 3.3 一键 SQL 优化流程
 
@@ -202,7 +202,7 @@ aliyun polardb DescribeSlowLogRecords \
 # - 创建索引: ALTER TABLE ... ADD INDEX
 # - 修改 SQL: 应用层代码调整
 # - 参数调整: ModifyParameters
-```markdown
+```
 
 ---
 
@@ -237,7 +237,7 @@ aliyun polardb DescribeSlowLogRecords \
  Low风险                    Medium/High风险
     |                           |
  自动执行                    人工确认后执行
-```markdown
+```
 
 ### 5.2 Remediation Actions Matrix
 
@@ -277,7 +277,7 @@ auto_execute_conditions:
     - Critical pattern detected (requires human review)
     - Peak business hours (configurable window)
     - Mode = "Suggestion" (默认模式)
-```markdown
+```
 
 ### 6.2 用户确认必须场景
 
@@ -290,7 +290,7 @@ user_confirmation_required:
   - Kill 长事务/阻塞会话
   - 任何 High 风险操作
   - 所有 Medium 风险操作
-```markdown
+```
 
 ### 6.3 自动执行白名单 (Auto Mode Only)
 
@@ -309,7 +309,7 @@ user_confirmation_required:
 aliyun polardb ModifyDBCluster \
   --DBClusterId "{{user.db_cluster_id}}" \
   --Tags '[{"Key":"AIOpsMode","Value":"Auto"}]'
-```markdown
+```
 
 ---
 
@@ -344,7 +344,7 @@ Context:
   - SQL 优化建议列表
   - 建议索引列表
   - 参数调整建议
-```markdown
+```
 
 ---
 
@@ -527,7 +527,7 @@ main() {
 }
 
 main "$@"
-```markdown
+```
 
 ### 8.2 执行模式说明
 
@@ -536,14 +536,14 @@ main "$@"
 ```bash
 ./auto-parameter-tune.sh pc-xxx P001
 # 输出修复建议，等待人工确认后执行
-```text
+```
 
 **自动模式 (Auto Mode):**
 
 ```bash
 ./auto-parameter-tune.sh pc-xxx P001 --auto-mode
 # 检查白名单后直接执行 (仅适用于白名单内的低风险操作)
-```markdown
+```
 
 ---
 
@@ -568,7 +568,7 @@ main "$@"
 #### 风险评估详情
 
 **建议 #1: {{suggestion_1}}**
-```text
+```
 
 风险等级: Low
 ├─ 是否需要重启: 否
@@ -586,7 +586,7 @@ main "$@"
 ```text
 
 **建议 #2: {{suggestion_2}}**
-```text
+```
 
 风险等级: Medium
 ├─ 是否需要重启: 是（需要重启生效）
@@ -621,7 +621,7 @@ main "$@"
 ### 下一步建议
 - {{next_step_1}}
 - {{next_step_2}}
-```markdown
+```
 
 ---
 
@@ -662,7 +662,7 @@ main "$@"
     - 建议配合应用层重试机制使用
   - 回滚方式: 立即修改回原值
   - 安全建议: 在高并发场景下，从50s逐步调整至30s，观察业务影响
-```text
+```
 
 ```yaml
 参数: innodb_buffer_pool_size
@@ -682,7 +682,7 @@ main "$@"
     - 确保预热脚本准备就绪
     - 建议先在只读节点测试
   - 执行窗口: 凌晨00:00-06:00 或维护窗口
-```markdown
+```
 
 #### 架构优化风险矩阵
 
@@ -714,7 +714,7 @@ main "$@"
     - 添加后观察 ReplicationLag 指标，待稳定后再接入流量
     - 若使用读写分离，建议先调整权重逐步引入流量
   - 回滚方式: RemoveDBNodes（High风险，需谨慎）
-```text
+```
 
 ```yaml
 操作: RemoveDBNodes (移除只读节点)
@@ -735,7 +735,7 @@ main "$@"
     - 确保剩余节点连接池充足
   - 执行窗口: 业务低峰期，且需业务方配合观察
   - 回滚方式: AddDBNodes（Medium风险）
-```markdown
+```
 
 #### 存储优化风险矩阵
 
@@ -766,7 +766,7 @@ main "$@"
     - 降级操作需要额外的业务影响评估审批
   - 执行窗口: 严格维护窗口（如周末凌晨）
   - 回滚方式: 再次变更存储层级（High风险，需再次维护窗口）
-```markdown
+```
 
 ### 10.3 安全执行检查清单 (Pre-execution Checklist)
 
@@ -803,7 +803,7 @@ main "$@"
   - 24小时内无备份
   - High风险操作未在维护窗口
   - API限流导致无法执行回滚
-```markdown
+```
 
 ### 10.4 客户通知模板
 
@@ -827,7 +827,7 @@ main "$@"
 
 回滚方案: {{rollback_plan}}
 联系人: {{contact_info}}
-```text
+```
 
 #### High 风险操作通知
 
@@ -855,7 +855,7 @@ main "$@"
 - [ ] 运维负责人确认
 
 紧急回滚: {{emergency_rollback_contact}}
-```markdown
+```
 
 ---
 

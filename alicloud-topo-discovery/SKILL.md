@@ -147,7 +147,7 @@ Generator → Critic loop details are in [references/gcl-rubric.md](references/g
 
 Before running a scan, **MUST** confirm the following options with the user:
 
-```json
+```text
 📋 Topology Scan Configuration:
 
 1. Report mode (required):
@@ -208,7 +208,7 @@ Reply with option numbers or descriptions to confirm before scanning begins.
    ```bash
    command -v aliyun >/dev/null || { echo "ERROR: aliyun CLI not found"; exit 1; }
 
-```
+   ```
 
 3. Verify read-only mode:
    - Review the list of commands planned for execution

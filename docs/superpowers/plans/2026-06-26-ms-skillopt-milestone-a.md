@@ -46,7 +46,7 @@ scripts/skill_evolution/
     ├── trajectories.jsonl
     ├── trainable_seed.md
     └── dataset.jsonl
-```markdown
+```
 
 **Modify:**
 
@@ -109,7 +109,7 @@ Key functions:
   "duration_ms": 120,
   "failure_pattern": null
 }
-```bash
+```
 
 CLI: `python3 export_trajectories.py --skill alicloud-ecs-ops [--memory-root PATH] [--out PATH]`
 
@@ -150,7 +150,7 @@ Header comment in output:
 
 ```markdown
 <!-- trainable_seed.md — Milestone A export for Microsoft SkillOpt; NOT a drop-in SKILL.md replacement -->
-```markdown
+```
 
 - [ ] **Step 4: Run test — PASS**
 
@@ -218,7 +218,7 @@ if command -v skillopt >/dev/null 2>&1; then
 else
   echo "[HINT] pip install skillopt  # optional for offline training"
 fi
-```bash
+```
 
 - [ ] **Step 2: README.md** — document flywheel, outputs, manual merge policy (`best_skill.md` → PR into SKILL.md sections only), link glossary §1.1
 
@@ -237,7 +237,7 @@ bash -n ../skill_evolution/run_milestone_a.sh
 ```bash
 bash scripts/test-skill-evolution-milestone-a.sh
 python3 scripts/check_py310_compat.py
-```markdown
+```
 
 - [ ] **Step 5: Commit**
 

@@ -37,7 +37,7 @@ alicloud-billing-ops/
 ├── assets/
 │   ├── example-config.yaml
 │   └── eval_queries.json
-```text
+```
 
 **Key operations to cover:**
 

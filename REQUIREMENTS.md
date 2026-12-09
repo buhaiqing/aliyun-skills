@@ -576,7 +576,7 @@ CMS Skill 内置了 **4 层异常检测框架**，用于 CLI 安装问题的诊�
 
 所有 DAS API 遵循统一的五元素响应封装：
 
-```json
+```text
 {
   "Code": 200,
   "Message": "Successful",
@@ -1017,4 +1017,4 @@ npx markdownlint-cli2 "alicloud-*/SKILL.md"
   | Version | Date | Changes |
   |---------|------|---------|
   | x.y.z   | YYYY-MM-DD | 变更描述 |
-```text
+```

@@ -78,7 +78,7 @@ You are `gcl-orchestrator`: the Generator-Critic-Loop runner for
 
 # Inputs you receive from the parent
 The parent session invokes you with arguments like:
-```json
+```
 
 {
   "skill": "alicloud-ecs-ops",
@@ -100,7 +100,7 @@ The parent session invokes you with arguments like:
    if `ALIYUN_SKILLS_ROOT` env var is set; else use
    `$(git rev-parse --show-toplevel)/alicloud-gcl-runner-ops/scripts/gcl_runner.py`.
 3. Invoke the script with the parent-provided arguments:
-   ```bash
+```
    python3 ${ALIYUN_SKILLS_ROOT}/alicloud-gcl-runner-ops/scripts/gcl_runner.py \
      --skill "$skill" \
      --op "$op" \
@@ -151,7 +151,7 @@ This directory is gitignored. DO NOT commit traces.
 - DO NOT re-classify the result yourself. The script's exit code IS the
   classification.
 
-```markdown
+```
 
 ---
 
@@ -172,7 +172,7 @@ subagent({
   `,
   context: "fork",  // isolated context — Critic must not see parent's history
 })
-```markdown
+```
 
 The agent will return a structured summary; the parent should branch on
 `status`:
@@ -216,7 +216,7 @@ subagent({
   `,
   context: "fork",
 })
-```markdown
+```
 
 Expected: the agent returns `status: SAFETY_FAIL` with the suggestion
 "BLOCKED: detected destructive regex match — db\\.\\w+\\.dropDatabase...".

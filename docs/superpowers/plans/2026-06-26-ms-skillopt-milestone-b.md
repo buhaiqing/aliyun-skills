@@ -33,7 +33,7 @@ scripts/skill_evolution/
 └── README.md                  # M2 section
 
 scripts/test-skill-evolution-milestone-b.sh
-```markdown
+```
 
 ---
 

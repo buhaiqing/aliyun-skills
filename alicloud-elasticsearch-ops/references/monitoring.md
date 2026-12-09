@@ -65,7 +65,7 @@ GET _cluster/health
 
 Response fields:
 
-```json
+```jsonc
 {
   "status": "green",  // green/yellow/red
   "number_of_nodes": 3,

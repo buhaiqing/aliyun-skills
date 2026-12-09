@@ -172,7 +172,7 @@ CREATING ──► READY ──(idle timeout / 6h hard limit / StopSandbox)─�
   "enabledTools": ["health", "run_code", "read_file", "write_file"],
   "transport": "streamable-http"
 }
-```markdown
+```
 
 **StopTemplateMCP**: 停止 MCP 服务，删除相关资源（端点不可访问）。
 
@@ -282,7 +282,7 @@ CREATING ──► READY ──(idle timeout / 6h hard limit / StopSandbox)─�
 
 ```text
 GET <https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}/health>
-```text
+```
 
 **Response**:
 
@@ -294,7 +294,7 @@ GET <https://{account}.agentrun-data.{region}.aliyuncs.com/sandboxes/{sandboxId}
   "timestamp": "2025-11-15T09:45:01Z",
   "uptime": 1142269582541
 }
-```markdown
+```
 
 ---
 

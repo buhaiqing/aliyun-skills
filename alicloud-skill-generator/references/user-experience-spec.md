@@ -67,14 +67,14 @@ Every `SKILL.md` MUST include a **Quick Start** section immediately after the Ov
 - [ ] Region set: `ALIBABA_CLOUD_REGION_ID`
 
 ### Verify Setup
-```bash
+```
 # Check CLI and credentials
 aliyun {{product}} DescribeRegions
 ```bash
 
 ### Your First Command
 
-```bash
+```
 # Example: List resources
 aliyun {{product}} Describe{{Resources}} --RegionId {{env.ALIBABA_CLOUD_REGION_ID}}
 ```bash
@@ -216,7 +216,7 @@ Step 4/4: Validating creation... pending
 ```text
 Waiting for resource to reach "Running" state...
 Current: Creating... (poll 3/60, elapsed: 15s)
-```bash
+```
 
 ### 3.5 Command Composition Assistance
 
@@ -224,7 +224,7 @@ Provide copy-paste ready command blocks:
 
 ```
 **Ready-to-use command:**
-```bash
+```
 aliyun {{product}} Create{{Resource}} \
   --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}" \
   --{{Resource}}Name "my-resource" \
@@ -322,7 +322,7 @@ State changes SHOULD be observable:
 
 All error messages MUST follow this format:
 
-```json
+```text
 [ERROR] {error.code}: {human_readable_summary}
 
 What happened:
@@ -337,7 +337,7 @@ Next step:
 
 **Example:**
 
-```json
+```text
 [ERROR] InvalidParameter.RegionId: The specified region is not valid or not supported.
 
 What happened:
@@ -386,7 +386,7 @@ Alternatives:
 1. Request quota increase: [link]
 2. Delete unused resources: aliyun {{product}} Delete{{Resource}} --{{Id}} "xxx"
 3. Use a different region with available quota
-```yaml
+```
 
 **Pattern 3: Partial Success**
 

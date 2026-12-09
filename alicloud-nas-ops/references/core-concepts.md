@@ -59,7 +59,7 @@ A NAS file system is not directly addressable. Clients mount it through a
    │ ECS-A1   │                  │ ECS-B1    │                  │ ECS-A2    │
    │ mount    │                  │ mount     │                  │ mount     │
    └──────────┘                  └───────────┘                  └───────────┘
-```markdown
+```
 
 **Key rules:**
 
@@ -83,7 +83,7 @@ AccessGroup (e.g., "web-app-group")
   ├── AccessRule #1: 10.0.0.0/8    RDWR  root_squash  priority=1
   ├── AccessRule #2: 10.1.0.0/16   RDONLY root_squash  priority=2
   └── AccessRule #3: 192.168.0.0/16 RDWR  all_squash   priority=3
-```markdown
+```
 
 - **AccessGroup** (权限组) — Container of rules. Bound to a mount target.
 - **AccessRule** (权限规则) — Authorizes a source CIDR with `RWAccessType`
@@ -131,7 +131,7 @@ aliyun nas DescribeRegions
 
 # Discover supported zones in a region
 aliyun nas DescribeZones --RegionId cn-hangzhou
-```markdown
+```
 
 ## Service Activation
 
@@ -140,7 +140,7 @@ region before creating file systems. Activation is a one-time operation:
 
 ```bash
 aliyun nas OpenNASService --RegionId cn-hangzhou
-```markdown
+```
 
 Activation returns an `OrderId` even though no money is charged. Subsequent
 `OpenNASService` calls in the same region are idempotent.
@@ -175,7 +175,7 @@ Activation returns an `OrderId` even though no money is charged. Subsequent
    │(Mount │  │(Mount   │  │(SSE-KMS │  │(Per-  │  │(Cross-region   │
    │Target)│  │ Client) │  │ encrypt)│  │ mission│  │ replication)   │
    └───────┘  └─────────┘  └─────────┘  └────────┘  └────────────────┘
-```markdown
+```
 
 - **VPC**: required for mount targets
 - **ECS / containers**: required as mount clients

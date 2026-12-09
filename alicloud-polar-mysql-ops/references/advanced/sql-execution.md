@@ -23,7 +23,7 @@
 └─ 可选路径（无 mysql 客户端、仅需查询类操作）
     └─ ⚠️ 通过 DMS 或控制台执行（见 §Path B）
         · 适合临时查询、无自动化需求
-```markdown
+```
 
 | 需求 | 推荐方式 | Endpoint 类型 |
 |------|----------|---------------|
@@ -68,7 +68,7 @@ SQL 类型决策树
 └─ 混合操作（事务中含读写）
     └─ ✅ Primary Endpoint
         · 事务内读写需在同一节点
-```markdown
+```
 
 ---
 
@@ -113,7 +113,7 @@ CLUSTER_HOST=$(aliyun polardb DescribeDBClusterEndpoints \
 # 4) 查看白名单配置
 aliyun polardb DescribeDBClusterAccessWhitelist \
   --DBClusterId "{{user.db_cluster_id}}"
-```markdown
+```
 
 ### A.3 执行 SQL 文件
 
@@ -141,7 +141,7 @@ mysql -h "$POLAR_HOST" -P "$POLAR_PORT" -u "$POLAR_USER" -p"$POLAR_PASS" "$POLAR
 
 # 方式 3：不指定库名（脚本内自行 USE / CREATE DATABASE）
 mysql -h "$POLAR_HOST" -P "$POLAR_PORT" -u "$POLAR_USER" -p"$POLAR_PASS" < "$SQL_FILE"
-```text
+```
 
 #### 通过 Cluster Endpoint 执行（读写分离）
 
@@ -152,7 +152,7 @@ export POLAR_CLUSTER_HOST="pc-xxxx-cluster.mysql.polardb.rds.aliyuncs.com"
 # 查询类操作会自动路由到只读节点
 mysql -h "$POLAR_CLUSTER_HOST" -P "$POLAR_PORT" -u "$POLAR_USER" -p"$POLAR_PASS" "$POLAR_DB" \
   -e "SELECT COUNT(*) FROM large_table WHERE created_at > '2024-01-01'"
-```text
+```
 
 #### 通过 Custom Endpoint 执行（指定只读节点）
 
@@ -163,7 +163,7 @@ export POLAR_CUSTOM_HOST="pc-xxxx-custom-reader.mysql.polardb.rds.aliyuncs.com"
 # 适合大数据分析、报表查询等重负载只读任务
 mysql -h "$POLAR_CUSTOM_HOST" -P "$POLAR_PORT" -u "$POLAR_USER" -p"$POLAR_PASS" \
   -e "SELECT /*+ PARALLEL(4) */ * FROM orders WHERE order_date BETWEEN '2024-01-01' AND '2024-12-31'"
-```markdown
+```
 
 **安全提示：** 生产环境优先 `-p` 交互输入或从环境变量读取密码，避免在 shell 历史里明文
 `--password=xxx`。Agent 不得将用户密码写入日志或提交到版本库。
@@ -182,7 +182,7 @@ mysql -h "$POLAR_CLUSTER_HOST" -P "$POLAR_PORT" -u "$POLAR_USER" -p"$POLAR_PASS"
 # DDL 操作（通过 Primary Endpoint）
 mysql -h "$POLAR_HOST" -P "$POLAR_PORT" -u "$POLAR_USER" -p"$POLAR_PASS" "$POLAR_DB" \
   -e "CREATE TABLE IF NOT EXISTS orders (id INT PRIMARY KEY, amount DECIMAL(10,2))"
-```markdown
+```
 
 ### A.5 常见失败与处理
 
@@ -249,7 +249,7 @@ SQL 安全检查流程
     ├─ 不显示敏感数据（密码字段、个人信息）
     ├─ 显示执行状态和影响行数
     └─ 错误信息不包含完整 SQL 内容
-```markdown
+```
 
 ### 用户确认模板
 
@@ -269,7 +269,7 @@ SQL 类型：DROP TABLE
 [3] 查看完整 SQL 内容
 
 输入选项：
-```markdown
+```
 
 ---
 
@@ -302,7 +302,7 @@ ENDPOINT_INFO=$(aliyun polardb DescribeDBClusterEndpoints \
 # 3. 执行 SQL
 mysql -h "$POLAR_HOST" -P "$POLAR_PORT" -u "$POLAR_USER" -p"$POLAR_PASS" \
   -e "{{user.sql_statement}}" "{{user.db_name}}"
-```markdown
+```
 
 ### Post-execution Validation
 
@@ -357,7 +357,7 @@ if [ $? -eq 0 ]; then
 else
   echo "❌ SQL 文件执行失败，请检查错误信息"
 fi
-```markdown
+```
 
 ### 安全扫描脚本
 
@@ -386,7 +386,7 @@ scan_sql_file() {
   
   return $dangerous
 }
-```markdown
+```
 
 > **⚠️ 简化版局限性说明：**
 >
@@ -436,7 +436,7 @@ PolarDB 慢查询相关操作：
 
 ### PolarDB CLI 获取慢查询统计
 
-```bash
+```
 # 查询指定时间段的慢 SQL 记录
 aliyun polardb DescribeSlowLogRecords \
   --DBClusterId "{{user.db_cluster_id}}" \
@@ -524,7 +524,7 @@ aliyun polardb DescribeSlowLogRecords \
 
 **用户提示词：**
 
-```text
+```
 在 PolarDB 集群 pc-bp123456 里执行 schema.sql 文件，数据库是 mydb，账号是 admin
 ```markdown
 
@@ -548,7 +548,7 @@ aliyun polardb DescribeSlowLogRecords \
 
 **用户提示词：**
 
-```text
+```
 查询 PolarDB 集群 pc-bp123456 的 orders 表，统计2024年订单总数
 ```markdown
 
@@ -561,7 +561,7 @@ aliyun polardb DescribeSlowLogRecords \
 
 **执行 SQL：**
 
-```sql
+```
 SELECT COUNT(*) AS total_orders 
 FROM orders 
 WHERE YEAR(order_date) = 2024;
@@ -573,7 +573,7 @@ WHERE YEAR(order_date) = 2024;
 
 **用户提示词：**
 
-```text
+```
 在 PolarDB 集群 pc-bp123456 的 users 表插入一条记录：id=100, name='张三'
 ```markdown
 
@@ -586,7 +586,7 @@ WHERE YEAR(order_date) = 2024;
 
 **执行 SQL：**
 
-```sql
+```
 INSERT INTO users (id, name) VALUES (100, '张三');
 ```markdown
 
@@ -596,7 +596,7 @@ INSERT INTO users (id, name) VALUES (100, '张三');
 
 **用户提示词：**
 
-```text
+```
 删除 PolarDB 集群 pc-bp123456 里 test_db 数据库的 logs_backup 表
 ```markdown
 
@@ -609,7 +609,7 @@ INSERT INTO users (id, name) VALUES (100, '张三');
 
 **Agent 回复模板：**
 
-```text
+```
 ⚠️ 危险 SQL 检测
 
 即将执行高危操作：
@@ -633,7 +633,7 @@ SQL 类型：DROP TABLE
 
 **用户提示词：**
 
-```text
+```
 分析 PolarDB 集群 pc-bp123456 最近7天的慢查询情况
 ```markdown
 
@@ -646,7 +646,7 @@ SQL 类型：DROP TABLE
 
 **执行命令：**
 
-```bash
+```
 # 步骤1：获取慢查询统计概览
 aliyun polardb DescribeSlowLogs \
   --DBClusterId pc-bp123456 \
@@ -690,7 +690,7 @@ aliyun polardb DescribeSlowLogRecords \
 
 **用户提示词：**
 
-```text
+```
 在 PolarDB 集群 pc-bp123456 执行一个大数据分析查询，统计2024年各月销售金额，
 数据量很大，请使用只读节点避免影响主库性能
 ```markdown
@@ -705,7 +705,7 @@ aliyun polardb DescribeSlowLogRecords \
 
 **执行 SQL：**
 
-```sql
+```
 SELECT /*+ PARALLEL(4) */
   MONTH(sale_date) AS month,
   SUM(amount) AS total_sales
@@ -721,7 +721,7 @@ ORDER BY month;
 
 **用户提示词：**
 
-```text
+```
 获取 PolarDB 集群 pc-bp123456 的连接地址，我要用 mysql 客户端连接
 ```markdown
 
@@ -733,7 +733,7 @@ ORDER BY month;
 
 **执行命令：**
 
-```bash
+```
 aliyun polardb DescribeDBClusterEndpoints \
   --DBClusterId pc-bp123456
 ```markdown
@@ -751,7 +751,7 @@ aliyun polardb DescribeDBClusterEndpoints \
 
 **用户提示词：**
 
-```text
+```
 向 PolarDB 集群 pc-bp123456 的 products 表导入 products.sql 文件，
 文件包含5000条 INSERT 语句
 ```markdown
@@ -766,13 +766,12 @@ aliyun polardb DescribeDBClusterEndpoints \
 
 **安全检查：**
 
-```markdown
+```
 检测到批量写入操作（5000条 INSERT）
 请确认：
 - 文件来源可信？
 - 目标表 products 已存在？
 - 是否需要事务包裹（失败时回滚）？
-```markdown
 
 ---
 

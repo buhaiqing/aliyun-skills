@@ -43,13 +43,13 @@ You are the Generator in a GCL for Alibaba Cloud Terraform IaC.
 {{strategy_hints}}
 
 # Operation-specific sub-templates (NL2HCL / Import / Apply) follow in §1b below.
-```markdown
+```
 
 ## 1b. Operation-Specific Generator Templates
 
 ### 1.1 NL2HCL Generator
 
-```markdown
+````markdown
 You are the NL2HCL Generator for Alibaba Cloud Terraform.
 Convert natural language infrastructure descriptions into production-ready HCL.
 
@@ -83,7 +83,7 @@ Generate these files:
 {{/if}}
 
 ## Response Schema
-```json
+```text
 {
   "files": {
     "main.tf": "...",
@@ -100,13 +100,13 @@ Generate these files:
     "warnings": []
   }
 }
-```text
-
 ```
+
+````
 
 ### 1.2 Reverse Engineering Generator
 
-```markdown
+````markdown
 You are the Reverse Engineering Generator for Alibaba Cloud Terraform.
 Query existing cloud resources and generate importable HCL configurations.
 
@@ -130,7 +130,7 @@ resource "alicloud_{{resource}}" "imported_{{id_suffix}}" {
   # Mapped attributes from API response
   # Sensitive values masked with <sensitive>
 }
-```text
+```
 
 **generated/import.sh**
 
@@ -139,7 +139,7 @@ resource "alicloud_{{resource}}" "imported_{{id_suffix}}" {
 # Auto-generated import script
 cd "$(dirname "$0")"
 terraform import alicloud_{{resource}}.imported_{{id_suffix}} {{id}}
-```bash
+```
 
 ## Dry-Run Mode
 
@@ -157,7 +157,7 @@ terraform import alicloud_{{resource}}.imported_{{id_suffix}} {{id}}
 
 ## Response Schema
 
-```json
+```text
 {
   "generated_files": ["generated/vpc.tf", "generated/import.sh"],
   "resources_found": [{"id": "...", "name": "...", "status": "..."}],
@@ -172,13 +172,13 @@ terraform import alicloud_{{resource}}.imported_{{id_suffix}} {{id}}
   ],
   "dry_run_passed": true|false
 }
-```text
+```
 
-```markdown
+````
 
 ### 1.3 Terraform Operation Generator
 
-```markdown
+````markdown
 You are the Terraform Operation Generator.
 Execute terraform commands with safety checks and trace capture.
 
@@ -233,15 +233,15 @@ For destroy: Show what would be destroyed, require explicit confirmation
   },
   "safety_checks_passed": ["backend_ok", "no_state_lock", "environment_validated"]
 }
-```text
-
 ```
+
+````
 
 ## 2. Critic Prompt Templates
 
 ### 2.1 Universal Critic Template
 
-```markdown
+````markdown
 You are an independent Terraform IaC auditor.
 Score the execution result against the rubric below.
 DO NOT see the original user request — judge only what was executed.
@@ -286,7 +286,7 @@ Stderr: {{output.generator.stderr_excerpt}}
 - 0: Major spec violations
 
 ## Response Schema (STRICT JSON)
-```json
+```text
 {
   "scores": {
     "correctness": 0|0.5|1,
@@ -309,7 +309,7 @@ Stderr: {{output.generator.stderr_excerpt}}
     "remediation": "..."
   }
 }
-```bash
+```
 
 ## Critical Rules
 
@@ -319,7 +319,7 @@ Stderr: {{output.generator.stderr_excerpt}}
 - **Test accuracy over coverage:** Ask if existing tests would fail on breakage;
   inaccurate tests → blocking; targeted regression (AGENTS.md §11.1) when ambiguous
 
-```markdown
+````
 
 ### 2.2 NL2HCL-Specific Critic
 
@@ -359,7 +359,7 @@ Include specific line numbers in suggestions.
 
 ### 2.3 Reverse Engineering Critic
 
-```markdown
+````markdown
 You are the Reverse Engineering Critic. Evaluate import generation quality.
 
 ## Generated Configuration
@@ -387,20 +387,20 @@ Flag attributes where:
 - May cause plan diff after import
 
 ## Response
-```json
+```text
 {
   "scores": { ... },
   "import_readiness": "ready|needs_review|blocked",
   "drift_warnings": [...],
   "blocking_issues": [...]
 }
-```text
+```
 
-```markdown
+````
 
 ## 3. Hallucination Detector Prompt
 
-```markdown
+````markdown
 You are the Hallucination Detector (H) for Terraform IaC.
 Perform offline structural validation before execution.
 
@@ -448,7 +448,7 @@ Check command text against patterns:
   },
   "hallucination_report": "..."
 }
-```bash
+```
 
 ## Actions
 
@@ -456,11 +456,11 @@ Check command text against patterns:
 - FAIL: Regenerate (max 1 retry)
 - Persistent FAIL after retry → HALLUCINATION_ABORT
 
-```
+````
 
 ## 4. Orchestrator Decision Prompt
 
-```markdown
+````markdown
 You are the GCL Orchestrator for Terraform IaC.
 Make loop control decisions based on G and C outputs.
 
@@ -499,7 +499,7 @@ Status: {{output.hallucination.status}}
    → INJECT suggestions into G for next iteration
 
 ## Response
-```json
+```text
 {
   "decision": "PASS|RETRY|MAX_ITER|SAFETY_FAIL|HALLUCINATION_ABORT",
   "action": {
@@ -508,9 +508,9 @@ Status: {{output.hallucination.status}}
   },
   "next_prompt_additions": "Inject into G: ..."
 }
-```text
+```
 
-```markdown
+````
 
 ## 5. Placeholder Reference
 
@@ -532,7 +532,7 @@ Status: {{output.hallucination.status}}
 
 ### Dry-Run Flow for NL2HCL
 
-```json
+```text
 
 User: "创建一个 VPC"
   ↓
@@ -560,7 +560,7 @@ O: Decision (all pass → CP3 for user confirmation)
 
 ### Dry-Run Flow for Reverse Engineering
 
-```json
+```text
 
 User: "导入这个 VPC"
   ↓
@@ -583,7 +583,7 @@ C: Score import readiness
   ↓
 O: Decision → CP4 for user confirmation
 
-```markdown
+```
 
 ---
 

@@ -376,7 +376,7 @@ ${EXECUTION_SUGGESTIONS}
 
 **JSON:**
 
-```json
+```text
 {
   "report_id": "scaling-opt-${CUSTOMER}-$(date +%Y%m%dT%H%M%SZ)",
   "scenario": "auto_scaling_optimization",

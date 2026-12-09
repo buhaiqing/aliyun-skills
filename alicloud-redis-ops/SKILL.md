@@ -1120,7 +1120,6 @@ Poll until `InstanceStatus` returns to `Normal`:
   3. 缓存命中率突降: HitRate从95%降至80%
   4. 键空间-内存碎片: Keyspace大 + Memory碎片率高
 
-```markdown
 
 ### DAS 联动引用
 
@@ -1225,7 +1224,7 @@ bash scripts/preflight-check.sh
 # 0 = PASS (all checks passed, ready to execute)
 # 1 = FAIL (critical issues, cannot proceed)
 # 2 = WARNING (warnings present, proceed with caution)
-```markdown
+```
 
 ### Check Categories
 
@@ -1282,7 +1281,7 @@ The script automatically:
 
 Overall Status: WARNING
 Recommended Execution Path: SDK Fallback (due to plugin permission issue)
-```markdown
+```
 
 ### Integration with Execution Flows
 
@@ -1305,7 +1304,7 @@ else
     echo "Cannot proceed. Fix critical issues first."
     exit 1
 fi
-```markdown
+```
 
 ## Prerequisites
 
@@ -1313,7 +1312,7 @@ fi
 
    ```bash
    /bin/bash -c "$(curl -fsSL https://aliyuncli.alicdn.com/install.sh)"
-```
+   ```
 
 2. **Bootstrap Go runtime** (for JIT SDK fallback):
 
@@ -1332,7 +1331,7 @@ fi
        export GOPROXY="https://goproxy.cn,direct"
    fi
    go version
-```text
+   ```
 
 3. **Configure Credentials** (automatic .env loading supported):
 
@@ -1342,7 +1341,7 @@ fi
    export ALIBABA_CLOUD_ACCESS_KEY_ID="{{env.ALIBABA_CLOUD_ACCESS_KEY_ID}}"
    export ALIBABA_CLOUD_ACCESS_KEY_SECRET="{{env.ALIBABA_CLOUD_ACCESS_KEY_SECRET}}"
    export ALIBABA_CLOUD_REGION_ID="{{env.ALIBABA_CLOUD_REGION_ID}}"
-```
+   ```
 
    > **IMPORTANT:** When outputting the above commands to console or logs, the agent MUST replace `{{env.ALIBABA_CLOUD_ACCESS_KEY_SECRET}}` with the masking format `****` instead of the actual secret value (i.e., display as `export ALIBABA_CLOUD_ACCESS_KEY_SECRET="****"`). Never resolve `{{env.ALIBABA_CLOUD_ACCESS_KEY_SECRET}}` to its actual value in any visible output.
 
@@ -1469,13 +1468,16 @@ Highlights:
 Unlike `alicloud-ecs-ops` (cli-first), this skill is `dual-path` (CLI
 primary, Go SDK fallback). The trace MUST record which path was used:
 
+In the example below, `path` is `"cli"` or `"sdk"`; `command` is the CLI command line when
+`path` is `"cli"` and `null` when `path` is `"sdk"`; `sdk_request` is a Go struct
+literal when `path` is `"sdk"` and `null` otherwise.
+
 ```json
 {
   "generator": {
-    "path": "cli",  // or "sdk"
-    "command": "aliyun r-kvstore flush-instance --InstanceId r-bp1...",  // null if path=sdk
-    "sdk_request": null,  // or Go struct literal if path=sdk
-    ...
+    "path": "cli",
+    "command": "aliyun r-kvstore flush-instance --InstanceId r-bp1...",
+    "sdk_request": null
   }
 }
 ```

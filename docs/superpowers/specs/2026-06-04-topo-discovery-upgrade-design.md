@@ -95,7 +95,7 @@ aliyun-topo-discovery export-hcl \
   [--include-types vpc,vswitch,slb,ecs,rds] \
   [--exclude-types ack,nat] \
   [--dry-run]
-```markdown
+```
 
 #### 3.2.2 资源类型覆盖(Top-18)
 
@@ -122,7 +122,7 @@ aliyun-topo-discovery export-hcl \
 
 #### 3.2.3 输出文件结构
 
-```json
+```text
 {output-dir}/
 ├── provider.tf           # Provider 锁版本
 ├── variables.tf          # 变量定义(region, name prefix, tags)
@@ -136,7 +136,7 @@ aliyun-topo-discovery export-hcl \
 
 #### 3.2.4 manifest.json Schema
 
-```json
+```text
 {
   "schema_version": "1.0",
   "generator": "alicloud-topo-discovery",
@@ -155,7 +155,7 @@ aliyun-topo-discovery export-hcl \
   "import_ids_stable": true,
   "execution_time_ms": 12345
 }
-```markdown
+```
 
 #### 3.2.5 敏感字段处理(必须)
 
@@ -209,11 +209,11 @@ aliyun-topo-discovery baseline \
 
 # CI/CD 调度(默认今天)
 aliyun-topo-discovery baseline --backend git
-```markdown
+```
 
 #### 3.3.2 输出结构
 
-```json
+```text
 {output-dir}/{YYYY-MM-DD}/
 ├── {完整 export-hcl 输出}
 ├── manifest.json(同 §3.2.4)
@@ -253,7 +253,7 @@ aliyun-topo-discovery baseline --backend git
 
 #### 3.4.2 工作流
 
-```json
+```text
 1. 用户配置 `~/.aliyun/config.json`:
    {
      "role_arn": "arn:acs:ram::1234:role/TopologyReader",
@@ -270,7 +270,7 @@ aliyun-topo-discovery baseline --backend git
 3. 目标账号要求:
    - 角色需有 `AliyunReadOnlyAccess` 策略
    - 信任策略包含源账号的 `sub` 或 `roles`
-```markdown
+```
 
 #### 3.4.3 安全约束
 
@@ -334,7 +334,7 @@ aliyun-topo-discovery baseline-diff \
 ...
 ## 🟢 Low Risk Changes
 ...
-```markdown
+```
 
 #### 风险评级规则
 
@@ -378,11 +378,11 @@ az_mapping:
 tags:
   Environment: dr
   ManagedBy: topo-discovery
-```markdown
+```
 
 #### 输出
 
-```json
+```text
 {output-dir}/
 ├── main.tf(变量化,可移植)
 ├── variables.tf
@@ -481,7 +481,7 @@ alicloud-topo-discovery/
         ├── standard-3tier/
         ├── web-stack/
         └── data-stack/
-```markdown
+```
 
 ---
 

@@ -19,7 +19,7 @@ aliyun plugin list | grep waf
 
 # Expected output:
 # waf-openapi   Web Application Firewall
-```bash
+```
 
 ## Go Runtime Bootstrap
 
@@ -56,7 +56,7 @@ go version
 mkdir -p /tmp/aliyun-sdk-workspace
 cd /tmp/aliyun-sdk-workspace
 go mod init sdk-script
-```bash
+```
 
 ### 2. Get dependencies
 
@@ -81,7 +81,7 @@ Agent dynamically creates operation-specific .go file.
 
 ```bash
 go run ./main.go
-```markdown
+```
 
 ## SDK Package Reference
 
@@ -106,7 +106,7 @@ Shell env (highest) > `.env` file > aliyun config.json > defaults (lowest)
 ALIBABA_CLOUD_ACCESS_KEY_ID=your_access_key_id
 ALIBABA_CLOUD_ACCESS_KEY_SECRET=your_access_key_secret
 ALIBABA_CLOUD_REGION_ID=cn-hangzhou
-```markdown
+```
 
 - **Security**: `.env` MUST be in `.gitignore` — never commit credentials
 
@@ -191,7 +191,7 @@ func main() {
     
     fmt.Println(tea.ToString(response.Body))
 }
-```markdown
+```
 
 > Use `os.Getenv("KEY")` for all credentials. Never hardcode secrets in scripts.
 

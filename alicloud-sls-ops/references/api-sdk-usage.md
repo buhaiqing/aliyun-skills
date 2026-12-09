@@ -80,14 +80,14 @@ and the Go SDK fallback pattern.
 
 **CreateProject:**
 
-```json
+```text
 POST /
 {
   "project": "my-project",
   "description": "Log Service project",
   "region": "cn-hangzhou"
 }
-```text
+```
 
 **Response:**
 
@@ -108,7 +108,7 @@ POST /
 
 **CreateLogStore:**
 
-```json
+```text
 POST /logstores
 {
   "logstore": "my-logstore",
@@ -120,7 +120,7 @@ POST /logstores
   "maxSplitShard": 64,
   "preserve": false
 }
-```text
+```
 
 **GetLogStore Response:**
 
@@ -142,7 +142,7 @@ POST /logstores
 
 **CreateIndex:**
 
-```json
+```text
 POST /logstores/{logstore}/index
 {
   "fullTextIndex": {
@@ -165,7 +165,7 @@ POST /logstores/{logstore}/index
     }
   }
 }
-```markdown
+```
 
 ### Log Query Operations
 
@@ -191,13 +191,13 @@ GET /logstores/{logstore}/logs?from=1625140800&to=1625227200&query=level:ERROR&l
     }
   ]
 }
-```markdown
+```
 
 ### Alert Operations
 
 **CreateAlert:**
 
-```json
+```text
 POST /alerts
 {
   "alertName": "error-alert",
@@ -232,7 +232,7 @@ POST /alerts
 
 **CreateDashboard:**
 
-```json
+```text
 POST /dashboards
 {
   "dashboardName": "my-dashboard",
@@ -253,7 +253,7 @@ POST /dashboards
     }
   ]
 }
-```markdown
+```
 
 ## Go SDK Fallback
 
@@ -290,7 +290,7 @@ func NewSLSClient(region string) (*sls.Client, error) {
 
     return cli, nil
 }
-```markdown
+```
 
 ### Example Operations
 
@@ -323,7 +323,7 @@ func GetLogs(cli *sls.Client, logstore, query string, from, to int64) (*sls.GetL
 
     return cli.GetLogs(req)
 }
-```markdown
+```
 
 ## Authentication & Permissions
 
