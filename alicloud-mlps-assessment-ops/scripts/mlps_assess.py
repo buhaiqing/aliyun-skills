@@ -105,6 +105,18 @@ def _evidence_values(evidence):
     return [record for record in evidence if isinstance(record, dict)]
 
 
+def _semantic_lift_allowed(record):
+    """Whether ``record`` may lift the mapping cap (spec §7.4, INV-13).
+
+    A semantic-equivalence claim is only usable when it is both justified and
+    approved: ``semantic_equivalence_justified is True`` **and** a non-empty
+    ``approved_by`` on the same record. Justification alone never lifts a cap.
+    """
+    if record.get("semantic_equivalence_justified") is not True:
+        return False
+    return bool(str(record.get("approved_by") or "").strip())
+
+
 def _claims(evidence_list):
     for record in evidence_list:
         for claim in record.get("claims") or []:
@@ -134,6 +146,19 @@ def _has_unknown_sub_item(evidence_list):
         ):
             return True
     return False
+
+
+def _invalid_sub_item(evidence_list):
+    """First non-boolean, non-null sub-item ``(key, type)``, else ``None``."""
+    for record in evidence_list:
+        sub_items = record.get("sub_items")
+        if not isinstance(sub_items, dict):
+            continue
+        for key in sorted(sub_items):
+            value = sub_items[key]
+            if value is not None and not isinstance(value, bool):
+                return str(key), type(value).__name__
+    return None
 
 
 def _literal(text):
@@ -188,7 +213,10 @@ def _evaluate_spec(spec, evidence_list):
                 values.extend(sub_items.values())
         if not values or any(value is None for value in values):
             return None, matched
-        return all(bool(value) for value in values), matched
+        # Non-boolean sub-items are uncomputable, never coerced by truthiness.
+        if any(not isinstance(value, bool) for value in values):
+            return None, matched
+        return all(values), matched
 
     parsed = _PREDICATE_RE.match(predicate)
     if not parsed:
@@ -289,8 +317,13 @@ def _remediation(control, verdict):
     }
 
 
-def judge_control(control, evidence, rules):
-    """Judge one control from its evidence (spec §7.4), deterministically."""
+def judge_control(control, evidence, rules, now_utc=None):
+    """Judge one control from its evidence (spec §7.4), deterministically.
+
+    ``now_utc`` is the injection seam for ``judged_at``; ``None`` uses the
+    module constant ``NOW_UTC`` (tests monkeypatch it).
+    """
+    now_utc = NOW_UTC if now_utc is None else now_utc
     specs = [spec for spec in (control.get("evidence_spec") or []) if isinstance(spec, dict)]
     evidence_list = _evidence_values(evidence)
     evidence_ids = sorted(
@@ -316,7 +349,7 @@ def judge_control(control, evidence, rules):
         "confidence": "interpretive",
         "sub_items": [],
         "judged_by": _first_judged_by(specs, rules, family),
-        "judged_at": NOW_UTC,
+        "judged_at": now_utc,
     }
 
     # 1. Valid NA short-circuits everything else.
@@ -345,6 +378,13 @@ def judge_control(control, evidence, rules):
     # 4. A null sub-item is unknown, never partial/fail.
     if _has_unknown_sub_item(evidence_list):
         result["gap"] = "存在未验证的分项（null），需补充证据后复判"
+        result["remediation"] = _remediation(control, "unknown")
+        return result
+
+    # 4b. Non-boolean sub-items are uncomputable; never coerce truthiness.
+    invalid = _invalid_sub_item(evidence_list)
+    if invalid is not None:
+        result["gap"] = "分项 %s 取值类型非法（%s），需布尔值证据后复判" % invalid
         result["remediation"] = _remediation(control, "unknown")
         return result
 
@@ -388,10 +428,7 @@ def judge_control(control, evidence, rules):
     evidence_types = {
         record.get("type") for record in matched_evidence if record.get("type")
     }
-    semantic = any(
-        bool(record.get("semantic_equivalence_justified"))
-        for record in matched_evidence
-    )
+    semantic = any(_semantic_lift_allowed(record) for record in matched_evidence)
     verdict = cap_verdict(raw, mapping_strength, evidence_types, semantic_justified=semantic)
 
     result["verdict"] = verdict
@@ -442,8 +479,11 @@ def _load_evidence(bundle_dir):
     return records
 
 
-def judge_bundle(bundle_dir):
-    """Judge every control in ``bundle_dir`` (sorted by control id)."""
+def judge_bundle(bundle_dir, now_utc=None):
+    """Judge every control in ``bundle_dir`` (sorted by control id).
+
+    ``now_utc`` is forwarded to ``judge_control``; see its docstring.
+    """
     bundle_dir = Path(bundle_dir)
     baseline_path = bundle_dir / "baseline.json"
     if not baseline_path.is_file():
@@ -466,6 +506,7 @@ def judge_bundle(bundle_dir):
                 control,
                 evidence_by_control.get(control.get("control_id"), {}),
                 rules,
+                now_utc=now_utc,
             )
         )
     return results

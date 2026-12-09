@@ -7,7 +7,9 @@ REG_MIN = SKILL / "tests" / "fixtures" / "registry-min"
 
 from build_registry import build_index
 from validate_registry import validate_index
-from mlps_assess import cap_verdict, judge_control
+import mlps_assess
+from mlps_assess import cap_verdict, judge_bundle, judge_control
+from mlps_fixtures import make_bundle
 
 def test_build_index_is_deterministic():
     a = build_index(REG_MIN)
@@ -149,3 +151,54 @@ def test_conflicting_evidence_is_unknown():
           "EV-2": {"evidence_id": "EV-2", "type": "api_response", "claims": [{"path": "$.x", "op": "eq", "value": False}]}}
     r = judge_control(control, ev, {})
     assert r["verdict"] == "unknown" and "证据冲突" in r["gap"]
+
+
+def test_semantic_lift_requires_approver():
+    control = {"control_id": "GB/T 22239-2019:8.1.3.2.a", "evidence_spec": [
+        {"kind": "config_rule", "predicate": "$.ok == true", "mapping_strength": "partial"}]}
+    ev = {"EV-1": {"evidence_id": "EV-1", "type": "config_rule",
+                   "semantic_equivalence_justified": True,
+                   "claims": [{"path": "$.ok", "op": "eq", "value": True}]}}
+    assert judge_control(control, ev, {})["verdict"] == "partial"
+
+
+def test_semantic_lift_with_approver_can_pass():
+    control = {"control_id": "GB/T 22239-2019:8.1.3.2.a", "evidence_spec": [
+        {"kind": "config_rule", "predicate": "$.ok == true", "mapping_strength": "partial"}]}
+    ev = {"EV-1": {"evidence_id": "EV-1", "type": "config_rule",
+                   "semantic_equivalence_justified": True,
+                   "approved_by": "customer-security-lead",
+                   "claims": [{"path": "$.ok", "op": "eq", "value": True}]}}
+    assert judge_control(control, ev, {})["verdict"] == "pass"
+
+
+def test_non_boolean_sub_item_is_unknown():
+    control = {"control_id": "GB/T 22239-2019:8.1.4.3.b", "evidence_spec": [
+        {"kind": "api_response", "predicate": "sub_items.all_satisfied", "mapping_strength": "full"}]}
+    ev = {"EV-1": {"evidence_id": "EV-1", "type": "api_response",
+                   "claims": [{"path": "$.a", "op": "eq", "value": 1}],
+                   "sub_items": {"a": True, "b": 1}}}
+    result = judge_control(control, ev, {})
+    assert result["verdict"] == "unknown"
+    assert "b" in result["gap"] and "int" in result["gap"]
+
+
+def test_judged_at_accepts_explicit_clock():
+    result = judge_control(
+        {"control_id": "GB/T 22239-2019:8.1.3.2.a", "evidence_spec": []},
+        {}, {}, now_utc="2020-01-01T00:00:00Z")
+    assert result["judged_at"] == "2020-01-01T00:00:00Z"
+
+
+def test_judged_at_defaults_to_module_constant():
+    first = judge_control({"control_id": "GB/T 22239-2019:8.1.3.2.a", "evidence_spec": []}, {}, {})
+    second = judge_control({"control_id": "GB/T 22239-2019:8.1.3.2.a", "evidence_spec": []}, {}, {})
+    assert first["judged_at"] == mlps_assess.NOW_UTC
+    assert second["judged_at"] == first["judged_at"]
+
+
+def test_judge_bundle_threads_explicit_clock(tmp_path):
+    bundle = make_bundle(tmp_path)
+    results = judge_bundle(bundle, now_utc="2020-01-01T00:00:00Z")
+    assert results
+    assert all(item["judged_at"] == "2020-01-01T00:00:00Z" for item in results)
