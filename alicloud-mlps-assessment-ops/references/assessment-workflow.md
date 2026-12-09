@@ -179,7 +179,7 @@ python3 scripts/mlps_assess.py validate --bundle "$SESSION" # exit 0 才可继�
 | `INV-09` | 用纯结论文件支撑 pass | 换可复算证据 |
 | `INV-11` | partial/fail 缺 gap/action/owner | 补齐；owner 必须与基线一致 |
 | `INV-12` | 改历史行 | 追加新行 + `supersedes` |
-| `INV-13` | config_rule partial 被抬到 pass | 降回 `partial`，或补 `semantic_equivalence_justified` + `approved_by` |
+| `INV-13` | registry spec 为 partial，config_rule 证据被抬到 pass（含自报 full） | 降回 `partial`，或补 `semantic_equivalence_justified` + `approved_by` |
 | `INV-14` | 文档 span 无法解析 | 重抽取并给 verbatim excerpt + offsets + 哈希 |
 | `INV-15` | 缺必需分项 | 补齐分项证据或降 `unknown` |
 | `EV_MISMATCH` | 证据挂错条款 | 用正确 kind 重新取证，禁止放宽 spec |

@@ -161,6 +161,13 @@ def make_bundle(
         extra["supersedes"] = "2026-01-01T00:00:00Z"
         _jsonl(bundle / "controls.jsonl", results + [extra])
     elif mutate == "config_rule_pass_without_justification":
+        # Partial registry mapping is the authoritative cap; a collector cannot
+        # lift it without a justified and approved semantic-equivalence claim.
+        baseline = json.loads((bundle / "baseline.json").read_text())
+        for control in baseline["controls"]:
+            for spec in control.get("evidence_spec") or []:
+                spec["mapping_strength"] = "partial"
+        (bundle / "baseline.json").write_text(json.dumps(baseline, ensure_ascii=False))
         record.update(type="config_rule", mapping_strength="partial")
         _jsonl(bundle / "evidence" / "index.jsonl", [record])
         results[0].update(verdict="pass", coverage="evidenced", evidence_ids=[EVIDENCE_ID])

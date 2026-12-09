@@ -85,7 +85,7 @@
 规则：
 
 - `freshness.stale = (now - collected_at) > ttl_hours`；采集时即写死，重算不覆盖。
-- **过期证据只能降级为 interpretive**：过期机器证据若被用于 `confidence=deterministic`，触发 INV-05。
+- **过期证据只能降级为 interpretive**：机器证据若 `collected_at` 缺失/不可解析、落在未来（容差 5 分钟）或超过 TTL，又用于 `confidence=deterministic`，触发 INV-05。确定性 CLI 校验加日期快照时用 `MLPS_NOW_UTC=<iso8601>` 固定时钟。
 - TTL 是设计参数，需 pilot 校准（SPEC §15）；调整必须同一 commit 改代码与本节。
 
 ## 4. 映射强度（mapping_strength）与判定封顶
@@ -112,7 +112,7 @@
 控制项级强度取**命中 spec 中最强者**（存在 `full` 即为 `full`），再与 `raw` 取 min。
 `config_rule` 缺省按 `partial` 处理——这是 INV-13 要守的防线：
 
-> `evidence.type=config_rule` 且 `mapping_strength=partial` ⇒ `verdict ≤ partial`；
+> `evidence.type=config_rule` 且 **registry spec** 的 `mapping_strength≠full` ⇒ `verdict ≤ partial`；要判 `pass` 必须由人工审批的 `semantic_equivalence_justified=true` + `approved_by` 抬升。collector 在证据记录里自报 `full` 不改变上限（spec 为准）。
 > 想升为 `pass` 必须同时给 `semantic_equivalence_justified=true` + `approved_by`。
 
 ## 5. Config 规则"合规" ≠ 条款"符合"

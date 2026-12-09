@@ -53,6 +53,9 @@ analysis.json      .gaps[].control_id / .remediation[].control_id
 ## 1. 确定性引擎（`scripts/mlps_assess.py`）
 
 ```bash
+# 日期快照固定的离线校验（fixtures / 历史 bundle）
+MLPS_NOW_UTC=2026-12-10T02:15:03Z python3 scripts/mlps_assess.py validate --bundle "$BUNDLE"
+
 python3 scripts/mlps_assess.py --help
 python3 scripts/mlps_assess.py <judge|score|validate|render|bundle> --help
 ```

@@ -14,6 +14,7 @@ Usage::
 
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
@@ -57,7 +58,8 @@ def _utcnow():
 
 
 # Single fixed timestamp per process; tests monkeypatch this module attribute.
-NOW_UTC = _utcnow()
+# MLPS_NOW_UTC pins it for deterministic CLI validation of dated fixtures.
+NOW_UTC = os.environ.get("MLPS_NOW_UTC") or _utcnow()
 
 _PREDICATE_RE = re.compile(
     r"^\s*(\$[A-Za-z0-9_.\[\]'\"-]*)\s*(==|!=|>=|<=|>|<)\s*(.+?)\s*$"
@@ -843,10 +845,14 @@ def validate_bundle(bundle_dir):
                     add("INV-05", control_id, "deterministic on %r evidence" % record.get("type"))
                 collected = _parse_utc(record.get("collected_at"))
                 ttl = TTL_HOURS.get(record.get("type"))
-                if collected and now and ttl is not None:
+                if collected is None:
+                    add("INV-05", control_id, "deterministic evidence without a parseable collected_at")
+                elif now and ttl is not None:
                     from datetime import timedelta
 
-                    if now - collected > timedelta(hours=ttl):
+                    if collected - now > timedelta(minutes=5):
+                        add("INV-05", control_id, "evidence collected_at is in the future")
+                    elif now - collected > timedelta(hours=ttl):
                         add("INV-05", control_id, "stale %s evidence" % record.get("type"))
 
         # INV-11
@@ -867,13 +873,24 @@ def validate_bundle(bundle_dir):
         # INV-13 / INV-14 / INV-15
         records = [evidence[i] for i in evidence_ids if i in evidence]
         if verdict == "pass":
+            # The registry spec strength is authoritative; a collector cannot
+            # self-declare "full" to bypass a partial mapping (spec §7.4, R5).
+            spec_full = any(
+                isinstance(spec, dict)
+                and spec.get("mapping_strength") == "full"
+                for spec in (control or {}).get("evidence_spec") or []
+            )
             for record in records:
-                if record.get("type") == "config_rule" and record.get("mapping_strength") == "partial":
-                    if not (
-                        record.get("semantic_equivalence_justified") is True
-                        and str(record.get("approved_by") or "").strip()
-                    ):
-                        add("INV-13", control_id, "config_rule partial mapping lifted without approval")
+                if record.get("type") != "config_rule":
+                    continue
+                if spec_full:
+                    continue
+                if not _semantic_lift_allowed(record):
+                    add(
+                        "INV-13",
+                        control_id,
+                        "config_rule partial mapping supports pass without justification/approval",
+                    )
             for record in records:
                 if record.get("type") in DOCUMENT_EVIDENCE_TYPES:
                     span = record.get("span_ref")
@@ -925,7 +942,9 @@ def validate_bundle(bundle_dir):
     _official, counts, _coverage, _unknown = _score_slice(values)
     if counts["pass"] > counts["effective"]:
         add("INV-04", "score", "pass count exceeds the effective denominator")
-    if persisted_score is not None:
+    if persisted_score is None:
+        add("INV-10", "score.json", "missing: the bundle cannot be recomputed or shared")
+    else:
         theirs = persisted_score.get("counts") or {}
         recomputed = score(values)
         for key in ("official_style_score", "technical_scope_score", "evidence_coverage_ratio"):

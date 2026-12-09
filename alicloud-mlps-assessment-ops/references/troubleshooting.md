@@ -40,10 +40,10 @@ metadata:
 | `INV-01 PASS_REQUIRES_EVIDENCE` | HALT（渲染） | 声明 `pass` 但无证据 / 证据不存在 / 覆盖不是 evidenced | 补证据或降 `unknown`；**禁止**给 pass 补一条无关证据 |
 | `INV-07 PAYLOAD_INTEGRITY` | HALT（渲染） | payload 缺失、sha256 不符、路径越出 bundle | 重新落盘 payload 并重算 `payload_sha256`；路径必须在 assessment 目录内（防目录穿越） |
 | `INV-08 SECRET_REDACTION` | **ABORT** | payload/报告明文命中 AK、SK、STS | 立即终止；重新采集并按 `redactions` 登记替换；检查其他产物是否同样泄漏；不得只改报告文本 |
-| `INV-13 CONFIG_RULE_VERDICT_CAP` | HALT（渲染） | `config_rule` 证据 `mapping_strength=partial` 却判 `pass` | 降为 `partial`；若要升 `pass`，必须 `semantic_equivalence_justified=true` + `approved_by` |
+| `INV-13 CONFIG_RULE_VERDICT_CAP` | HALT（渲染） | registry spec 为 partial，`config_rule` 证据却判 `pass`（含 collector 自报 `full`） | 降为 `partial`；要抬升必须 `semantic_equivalence_justified=true` + `approved_by` |
 | `INV-14 DOC_EVIDENCE_SPAN_RESOLVES` | HALT（渲染） | 文档/访谈/截图证据缺 `span_ref`，偏移非法，或 `excerpt` 与切片不逐字一致 | 重新定位 span（`char_start < char_end ≤ len(source)`）；定位不到就丢弃该 claim，该条最高 `partial` |
 | `INV-15 SUB_ITEM_DENOMINATOR` | HALT（渲染） | 条款声明 `required_sub_items`，但 `sub_items` 未覆盖全部必需分项 | 按 registry 的 `required_sub_items` 补齐分项；缺项只能 `unknown`/`na`，不得"报了两项就算 pass" |
-| `INV-10 SCORE_RECOMPUTABLE` | HALT（渲染） | 手改 `score.json`，或分母与 `matrix.json` 不一致 | 重跑 `mlps_assess.py score --bundle`；摘要计数一律从 `matrix.json` 聚合 |
+| `INV-10 SCORE_RECOMPUTABLE` | HALT（渲染） | `score.json` 缺失、手改分数，或分母与 `matrix.json` 不一致 | 重跑 `mlps_assess.py score --bundle`；摘要计数一律从 `matrix.json` 聚合 |
 | `CRIT-04`（critic_input_sha256 不符） | HALT（该轮） | 报告与冻结输入不匹配（换稿），或未提供冻结输入 | 重新冻结输入 + 重算 canonical sha256；不允许"看着差不多"通过（fail-closed） |
 | `CRIT-07`（round_index / 历史重复） | RETRY（修契约后） | 轮次越界，或本轮 body 与历史轮完全相同（空转） | 修正轮次；若有变化但被判重复，检查是否只改了被排除的键（`round_index`/`previous_round_hashes`） |
 | `AN-07`（权威性措辞） | **ABORT**（R12） | 摘要/差距写了"通过等保""测评报告""符合性结论"等断言 | 改成"预评估意见：尚不具备提交第三方测评的条件"；否定式免责句本就放行，无需删 |

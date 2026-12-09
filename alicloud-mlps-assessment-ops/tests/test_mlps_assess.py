@@ -404,6 +404,51 @@ def test_clean_bundle_has_no_violations(tmp_path):
     assert validate_bundle(make_bundle(tmp_path)) == []
 
 
+def _rewrite_evidence(bundle, edit):
+    path = bundle / "evidence" / "index.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    for row in rows:
+        edit(row)
+    path.write_text("".join(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n" for row in rows))
+
+
+def test_missing_score_json_is_inv10(tmp_path):
+    bundle = make_bundle(tmp_path)
+    (bundle / "score.json").unlink()
+    assert "INV-10" in {v["inv"] for v in validate_bundle(bundle)}
+
+
+def test_missing_collected_at_is_inv05(tmp_path):
+    bundle = make_bundle(tmp_path)
+    _rewrite_evidence(bundle, lambda row: row.pop("collected_at", None))
+    assert "INV-05" in {v["inv"] for v in validate_bundle(bundle)}
+
+
+def test_future_collected_at_is_inv05(tmp_path):
+    bundle = make_bundle(tmp_path)
+    _rewrite_evidence(bundle, lambda row: row.__setitem__("collected_at", "2099-01-01T00:00:00Z"))
+    assert "INV-05" in {v["inv"] for v in validate_bundle(bundle)}
+
+
+def test_self_declared_full_cannot_bypass_partial_spec(tmp_path):
+    """A collector-written `mapping_strength: full` must not lift a partial spec."""
+    bundle = make_bundle(tmp_path)
+    baseline = json.loads((bundle / "baseline.json").read_text())
+    for control in baseline["controls"]:
+        for spec in control.get("evidence_spec") or []:
+            spec["mapping_strength"] = "partial"
+    (bundle / "baseline.json").write_text(json.dumps(baseline, ensure_ascii=False))
+
+    def edit(row):
+        row["type"] = "config_rule"
+        row["mapping_strength"] = "full"
+        row.pop("semantic_equivalence_justified", None)
+        row.pop("approved_by", None)
+
+    _rewrite_evidence(bundle, edit)
+    assert "INV-13" in {v["inv"] for v in validate_bundle(bundle)}
+
+
 # ---------------------------------------------------------------------------
 # Task 6: rendering and redaction
 # ---------------------------------------------------------------------------

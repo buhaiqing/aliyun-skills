@@ -296,15 +296,15 @@ INV-01 PASS_REQUIRES_EVIDENCE       pass ⇒ coverage=evidenced ∧ evidence_ids
 INV-02 NA_REQUIRES_JUSTIFICATION    na ⇒ reason_code∈四类 ∧ text 非空 ∧ approved_by 非空 ∧ (owner=alibaba-cloud ⇒ platform_attestation=attested ∧ platform_evidence_ref 非空)
 INV-03 NO_EVIDENCE_NO_VERDICT       unevidenced ⇒ verdict∈{unknown,na}；pass/partial/fail ⇒ 有证据
 INV-04 UNKNOWN_IS_NOT_PASS          分母=非 na；分子=pass；unknown 计分母不计分子
-INV-05 DETERMINISTIC_NEEDS_MACHINE  deterministic ⇒ 证据全为 api_response/config_rule/scan_report ∧ 未过期 ∧ judged_by=rule:*
+INV-05 DETERMINISTIC_NEEDS_MACHINE  deterministic ⇒ 证据全为 api_response/config_rule/scan_report ∧ collected_at 可解析且不在未来(容差 5min) ∧ 未过期 ∧ judged_by=rule:*
 INV-06 EVIDENCE_NOT_ORPHAN          evidence.control_ids ⊆ baseline
 INV-07 PAYLOAD_INTEGRITY           sha256(payload) 一致 ∧ 路径在 assessment 目录内
 INV-08 SECRET_REDACTION            命中必须全部登记在 redactions；payload 明文命中=0（收集即脱敏）
 INV-09 SUMMARY_IS_NOT_EVIDENCE     纯结论文件不得作为 pass 依据
-INV-10 SCORE_RECOMPUTABLE          重算 == score.json（1e-6）∧ 分母一致 ∧ 摘要计数由 matrix.json 全量聚合
+INV-10 SCORE_RECOMPUTABLE          score.json 必须存在 ∧ 重算 == score.json（1e-6）∧ 分母一致 ∧ 摘要计数由 matrix.json 全量聚合
 INV-11 OWNER_AND_REMEDIATION        partial/fail ⇒ gap、action、owner 齐全且符合责任矩阵
 INV-12 APPEND_ONLY_WITH_SUPERSEDE   修订必须指向同 control 更早记录
-INV-13 CONFIG_RULE_VERDICT_CAP      evidence.type=config_rule 且 mapping_strength=partial ⇒ verdict≤partial；升为 pass 必须有 semantic_equivalence_justified=true + approved_by
+INV-13 CONFIG_RULE_VERDICT_CAP      registry spec 的 mapping_strength≠full ⇒ config_rule 证据判 pass 必须带 semantic_equivalence_justified=true + approved_by；collector 自报 full 不改变该上限
 INV-14 DOC_EVIDENCE_SPAN_RESOLVES  verdict=pass 且依据含 document/interview/screenshot ⇒ 该证据 span_ref 齐全 ∧ source 文件存在 ∧ char_start<char_end≤len(source) ∧ sha256(source[char_start:char_end])=excerpt_sha256 ∧ excerpt 逐字等于切片
 INV-15 SUB_ITEM_DENOMINATOR        control 声明 required_sub_items ⇒ verdict∈{pass,partial,fail} 时 sub_items 覆盖全部必需分项；缺任一项只允许 unknown/na
 ```
