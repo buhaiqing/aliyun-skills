@@ -202,3 +202,15 @@ def test_judge_bundle_threads_explicit_clock(tmp_path):
     results = judge_bundle(bundle, now_utc="2020-01-01T00:00:00Z")
     assert results
     assert all(item["judged_at"] == "2020-01-01T00:00:00Z" for item in results)
+
+
+def test_judge_bundle_is_idempotent_and_covers_every_control(tmp_path):
+    """Re-judging the same bundle yields identical bytes and the exact control set."""
+    bundle = make_bundle(tmp_path)
+    first = judge_bundle(bundle)
+    second = judge_bundle(bundle)
+    assert [r["control_id"] for r in first] == [r["control_id"] for r in second]
+    assert json.dumps(first, sort_keys=True) == json.dumps(second, sort_keys=True)
+    baseline = json.loads((bundle / "baseline.json").read_text(encoding="utf-8"))
+    expected = sorted(c["control_id"] for c in baseline["controls"])
+    assert [r["control_id"] for r in first] == expected
