@@ -17,18 +17,18 @@ compatibility: >-
   endpoints.
 metadata:
   author: alicloud
-  version: "1.2.0"
-  last_updated: "2026-06-07"
+  version: "1.3.0"
+  last_updated: "2026-12-09"
   runtime: Harness AI Agent, Claude Code, Cursor, or compatible Agent runtimes
   go_version_minimum: "1.21"
   go_version_jit: "1.24+"
   api_profile: "Actiontrail 2020-07-06 / https://help.aliyun.com/zh/actiontrail/developer-reference/api-actiontrail-2020-07-06-overview"
   cli_applicability: dual-path
   cli_support_evidence: >-
-    Confirmed via `aliyun help actiontrail` — ActionTrail is fully supported by
-    the official aliyun CLI. All core operations (CreateTrail, DeleteTrail,
-    StartLogging, StopLogging, UpdateTrail, GetTrailStatus, DescribeTrails,
-    LookupEvents) have matching CLI commands.
+    Verified on `aliyun` 3.3.23: `aliyun actiontrail --help` lists 46 of the 48
+    OpenAPI operations; only DescribeUserTrailCount and
+    DescribeTrailDeliveryMetricData are SDK-only (see
+    references/cli-usage.md#cli-coverage-gaps).
   environment:
     - ALIBABA_CLOUD_ACCESS_KEY_ID
     - ALIBABA_CLOUD_ACCESS_KEY_SECRET
@@ -51,7 +51,7 @@ as primary path, **JIT Go SDK** as fallback), response validation, and failure r
 
 | Area | Rule | Reference |
 | --- | --- | --- |
-| CLI path | **MANDATORY**: Prefer `./scripts/actiontrail-harness-wrapper.sh` for all ActionTrail CLI operations; legacy `./scripts/actiontrail-harness-wrapper.sh` shim supported. Fallback to native `aliyun actiontrail` only when wrapper missing.  `actiontrail-skillopt-wrapper.sh` is a legacy delegate that forwards to the harness wrapper — prefer the harness wrapper directly. | [CLI](references/cli-usage.md), [SkillOpt](references/skillopt-integration.md) |
+| CLI path | **MANDATORY**: Prefer `./scripts/actiontrail-harness-wrapper.sh` for all ActionTrail CLI operations; the legacy `./scripts/actiontrail-skillopt-wrapper.sh` is a delegate that forwards to the harness wrapper. Fallback to native `aliyun actiontrail` only when the wrapper is missing. | [CLI](references/cli-usage.md), [SkillOpt](references/skillopt-integration.md) |
 
 ### CLI applicability (repository policy)
 
@@ -126,9 +126,11 @@ exposes. If the CLI covers **only part** of the API, add a **coverage gap** tabl
 | `{{user.event_type}}` | Event type filter | Ask once; reuse |
 | `{{user.service_name}}` | Cloud service name filter | Ask once; reuse |
 | `{{user.event_name}}` | Event name filter | Ask once; reuse |
-| `{{user.data_event_selector_json}}` | JSON string for PutDataEventSelector EventSelector param | Ask once; reuse |
+| `{{user.oss_key_prefix}}` | OSS key prefix for trail delivery (letter start, 6-32) | Ask once; reuse |
+| `{{user.event_selectors_json}}` | JSON array string for PutDataEventSelector `--EventSelectors` | Ask once; reuse |
 | `{{output.trail_name}}` | From last API or CLI JSON response | Parse per OpenAPI or verified CLI path |
 | `{{output.trail_status}}` | Trail logging status (Enable/Disable) | Parse per OpenAPI or verified CLI path |
+| `{{output.next_token}}` | Pagination cursor from `$.NextToken` / `$.Data.NextToken` | Parse per OpenAPI or verified CLI path |
 | `{{output.request_id}}` | API request ID for tracking | Parse per OpenAPI or verified CLI path |
 
 > **`{{env.*}}` MUST NOT** be collected from the user. **`{{user.*}}`** MUST be collected
@@ -142,29 +144,32 @@ exposes. If the CLI covers **only part** of the API, add a **coverage gap** tabl
 - **Errors:** Map SDK/HTTP errors to `code` / `status` / message fields per spec.
 - **Timestamps:** ISO 8601 with timezone when the API returns strings (e.g.
   `2026-04-28T10:00:00+08:00`).
-- **Pagination:** LookupEvents uses `NextToken` for pagination. MaxResults range: 0-50.
+- **Pagination:** `LookupEvents` / `LookupInsightEvents` use `NextToken`; `MaxResults` range 1-50. `ListDataEventSelectors` nests the cursor at `$.Data.NextToken`.
 
 ### Example Response Field Table
 
 | Operation | JSON Path | Type | Description |
 |-----------|-----------|------|-------------|
-| CreateTrail | `$.TrailName` | string | Created trail name |
-| DescribeTrails | `$.TrailList[].TrailName` | array | Trail names |
+| CreateTrail | `$.Name` | string | Created trail name |
+| DescribeTrails | `$.TrailList[].Name` | array | Trail names |
+| DescribeTrails | `$.TrailList[].Status` | string | `Enable` / `Disable` / `Fresh` |
 | GetTrailStatus | `$.IsLogging` | boolean | Whether logging is enabled |
-| LookupEvents | `$.Events[]` | array | Event records |
+| GetTrailStatus | `$.LatestDeliveryError` | string | Last delivery failure reason (empty = healthy) |
+| LookupEvents | `$.Events[]` | array | Event records (free-form maps) |
 | LookupEvents | `$.NextToken` | string | Pagination token |
-| GetAccessKeyLastUsedEvents | `$.Events[]` | array | AK event records |
-| GetAccessKeyLastUsedIps | `$.Ips[]` | array | IP addresses used by AK |
+| GetAccessKeyLastUsedInfo | `$.AccessKeyId` | string | Audited AccessKey |
+| GetAccessKeyLastUsedEvents | `$.Events[]` | array | AK event records (`EventName`, `Source`, `UsedTimestamp`) |
+| GetAccessKeyLastUsedIps | `$.Ips[]` | array | IP records (`Ip`, `Source`, `UsedTimestamp`) |
 | GetAccessKeyLastUsedProducts | `$.Products[]` | array | Products accessed by AK |
 | GetAccessKeyLastUsedResources | `$.Resources[]` | array | Resources accessed by AK |
-| ListDataEventSelectors | `$.DataEventSelectors[]` | array | Data event selector list |
+| ListDataEventSelectors | `$.Data.DataEventSelectorInfos[]` | array | Selector list (filter on `TrailName`) |
 | PutDataEventSelector | `$.RequestId` | string | Confirmation of selector configuration |
 
 ### Expected State Transitions
 
 | Operation | Initial State | Target State | Poll Interval | Max Wait |
 |-----------|---------------|--------------|---------------|----------|
-| CreateTrail | — | created (disabled) | 5s | 60s |
+| CreateTrail | — | created (`Fresh`, logging off) | 5s | 60s |
 | StartLogging | disabled | enabled | 5s | 60s |
 | StopLogging | enabled | disabled | 5s | 60s |
 | DeleteTrail | any | deleted | 5s | 60s |
@@ -220,12 +225,12 @@ aliyun actiontrail DescribeTrails
 | EnableInsight | Enable insight analysis | Low | Low |
 | DisableInsight | Disable insight analysis | Low | Low |
 | LookupInsightEvents | Query insight events | Medium | None |
-| ListDataEventSelectors | List data event selectors for a trail | Low | None |
-| GetDataEventSelector | Get details of a data event selector | Low | None |
+| ListDataEventSelectors | List all data event selectors (filter by `TrailName` client-side) | Low | None |
+| GetDataEventSelector | Get data event selector config for a trail | Low | None |
 | PutDataEventSelector | Configure data event selectors (OSS data-plane events) | Medium | Low |
 | DeleteDataEventSelector | Remove a data event selector | Low | Low |
 | CreateDeliveryHistoryJob | Backfill historical events | Medium | Low |
-| CreateComplianceTrail | Create a compliance-grade trail (all regions, all events) | Medium | Low |
+| CreateComplianceTrail | Documented best-practice recipe (not an API): CreateTrail + StartLogging | Medium | Low |
 
 > **EXECUTION MANDATORY RULE**: 所有 CLI 执行步骤 **必须** 通过 wrapper `./scripts/actiontrail-harness-wrapper.sh` 运行。
 > 以下所有代码块中的 `aliyun actiontrail ...` 命令在执行时应替换为 `./scripts/actiontrail-harness-wrapper.sh <subcommand> ...`。
@@ -264,23 +269,31 @@ aliyun actiontrail CreateTrail \
   --IsOrganizationTrail false
 ```
 
-**Note:** By default, the created trail is in **disabled** state. You must call
-`StartLogging` to enable it.
+**Note:** By default, the created trail is in **`Fresh`** state (logging off). You must call
+`StartLogging` to enable delivery.
 
 #### SDK Execution (JIT Go Fallback)
 
-**JIT Go SDK fallback:** 参见 [API & SDK Usage](references/api-sdk-usage.md)
-
-```bash
-go run main.go {{user.trail_name}} {{user.oss_bucket_name}}
+```go
+resp, err := client.CreateTrail(&actiontrail.CreateTrailRequest{
+    Name:          dara.String("{{user.trail_name}}"),
+    OssBucketName: dara.String("{{user.oss_bucket_name}}"),
+    EventRW:       dara.String("All"),
+})
+// Enable delivery afterwards
+_, err = client.StartLogging(&actiontrail.StartLoggingRequest{
+    Name: dara.String("{{user.trail_name}}"),
+})
 ```
+
+See [API & SDK Usage](references/api-sdk-usage.md) for the full client setup.
 
 #### Validation (Create Trail)
 
 | Check | Method | Expected |
 |-------|--------|----------|
 | Trail created | `aliyun actiontrail DescribeTrails` | Trail appears in list |
-| Trail name matches | `$.TrailList[0].TrailName` | Matches `{{user.trail_name}}` |
+| Trail name matches | `$.TrailList[0].Name` | Matches `{{user.trail_name}}` |
 | Delivery target set | `$.TrailList[0].OssBucketName` | Matches `{{user.oss_bucket_name}}` |
 
 #### Recovery (Create Trail)
@@ -288,8 +301,9 @@ go run main.go {{user.trail_name}} {{user.oss_bucket_name}}
 | Error | Pattern | Action |
 |-------|---------|--------|
 | Trail name exists | `TrailAlreadyExistsException` | HALT; suggest different name |
-| Invalid parameter | `InvalidParameter` | HALT; check parameter values |
-| Network error | `RequestError` | Retry with exponential backoff (3 attempts) |
+| Invalid delivery config | `InvalidDeliveryConfigurationException` | HALT; set at least one of `OssBucketName` / `SlsProjectArn` / `MaxComputeProjectArn` |
+| Invalid name / prefix | `InvalidTrailNameException` / `InvalidPrefixException` | HALT; 6-36 chars, lowercase letter start |
+| Throttling / network | `Throttling` / `RequestError` | Retry with exponential backoff (3 attempts) |
 
 ### Operation: Describe Trails
 
@@ -306,7 +320,7 @@ go run main.go {{user.trail_name}} {{user.oss_bucket_name}}
 aliyun actiontrail DescribeTrails
 
 # List trails with name filter
-aliyun actiontrail DescribeTrails --NameList '["{{user.trail_name}}"]'
+aliyun actiontrail DescribeTrails --NameList {{user.trail_name}}
 
 # Include organization trails
 aliyun actiontrail DescribeTrails --IncludeOrganizationTrail true
@@ -325,7 +339,7 @@ aliyun actiontrail DescribeTrails --IncludeOrganizationTrail true
 
 | Error | Pattern | Action |
 |-------|---------|--------|
-| Network error | `RequestError` | Retry with backoff |
+| Throttling / network | `Throttling` / `RequestError` | Retry with backoff |
 
 ### Operation: Get Trail Status
 
@@ -445,7 +459,7 @@ aliyun actiontrail UpdateTrail \
 | Error | Pattern | Action |
 |-------|---------|--------|
 | Trail not found | `TrailNotFoundException` | HALT |
-| Invalid parameter | `InvalidParameter` | HALT; check parameter values |
+| Invalid delivery config / prefix | `InvalidDeliveryConfigurationException` / `InvalidPrefixException` | HALT; check delivery target and key prefix |
 
 ### Operation: Delete Trail
 
@@ -477,7 +491,7 @@ aliyun actiontrail DeleteTrail --Name {{user.trail_name}}
 | Error | Pattern | Action |
 |-------|---------|--------|
 | Trail not found | `TrailNotFoundException` | Already deleted; inform user |
-| Dependency error | `DependencyViolation` | HALT; check if trail has active dependencies |
+| — | *(none)* — `DeleteTrail` documents only `TrailNotFoundException` | Not-found means already deleted; treat as success |
 
 ### Operation: Lookup Events
 
@@ -490,31 +504,38 @@ aliyun actiontrail DeleteTrail --Name {{user.trail_name}}
 #### CLI Execution (Lookup Events)
 
 ```bash
-# Basic event lookup (last 7 days by default)
+# Basic event lookup (no filter = last 7 days, backward order)
 aliyun actiontrail LookupEvents
 
-# Lookup with filters
+# Lookup within a time range
 aliyun actiontrail LookupEvents \
   --StartTime {{user.start_time}} \
   --EndTime {{user.end_time}} \
-  --EventType ApiCall \
-  --ServiceName Ecs \
   --MaxResults 50
 
-# Lookup by specific event name
+# Filter by service + event name (max 2 LookupAttribute items per call)
 aliyun actiontrail LookupEvents \
-  --EventName DeleteInstances \
-  --ServiceName Ecs
+  --LookupAttribute.1.Key ServiceName --LookupAttribute.1.Value {{user.service_name}} \
+  --LookupAttribute.2.Key EventName --LookupAttribute.2.Value {{user.event_name}}
 
-# Lookup by AccessKey ID
+# Filter by event type (e.g. ConsoleSignin)
 aliyun actiontrail LookupEvents \
-  --EventAccessKeyId {{user.access_key_id}}
+  --LookupAttribute.1.Key EventType --LookupAttribute.1.Value {{user.event_type}}
 
-# Paginated lookup
+# Filter by AccessKey ID
+aliyun actiontrail LookupEvents \
+  --LookupAttribute.1.Key EventAccessKeyId --LookupAttribute.1.Value {{user.access_key_id}}
+
+# Paginated lookup (repeat every request param + NextToken)
 aliyun actiontrail LookupEvents \
   --MaxResults 50 \
   --NextToken {{output.next_token}}
 ```
+
+**LookupAttribute keys:** `ServiceName`, `EventName`, `User`, `EventId`,
+`ResourceType`, `ResourceName`, `EventRW`, `EventAccessKeyId`, `SensitiveAction`,
+`SourceIpAddress`, `EventType`, `RoleName`. Full key-pair matrix:
+[CLI Usage](references/cli-usage.md).
 
 **JIT Go SDK fallback:** 参见 [API & SDK Usage](references/api-sdk-usage.md)
 
@@ -529,9 +550,9 @@ aliyun actiontrail LookupEvents \
 
 | Error | Pattern | Action |
 |-------|---------|--------|
-| Throttling | `Throttling` | Retry with exponential backoff (max 3 attempts) |
-| Invalid time range | `InvalidParameter` | HALT; ensure time range ≤ 30 days and within 90 days |
-| Network error | `RequestError` | Retry with backoff |
+| Throttling | `Throttling` / `Throttling.User` | Retry with exponential backoff (max 3 attempts); limit is 10 calls/s |
+| Invalid time range | `InvalidParameterCombination` / `InvalidParameterStartTime` / `InvalidParameterEndTime` | HALT; EndTime must be later than StartTime (ISO 8601 UTC) |
+| Network error | `RequestError` / `ConnectionTimeout` | Retry with backoff |
 
 ### Operation: Get AccessKey Last Used Info
 
@@ -544,7 +565,7 @@ aliyun actiontrail LookupEvents \
 #### CLI Execution (Get AccessKey Last Used Info)
 
 ```bash
-aliyun actiontrail GetAccessKeyLastUsedInfo --AccessKeyId {{user.access_key_id}}
+aliyun actiontrail GetAccessKeyLastUsedInfo --AccessKey {{user.access_key_id}}
 ```
 
 **JIT Go SDK fallback:** 参见 [API & SDK Usage](references/api-sdk-usage.md)
@@ -559,8 +580,8 @@ aliyun actiontrail GetAccessKeyLastUsedInfo --AccessKeyId {{user.access_key_id}}
 
 | Error | Pattern | Action |
 |-------|---------|--------|
-| AccessKey not found | `AccessKeyNotFoundException` | HALT; verify AccessKey ID |
-| Throttling | `Throttling` | Retry with backoff |
+| AccessKey not found | `InvalidQueryParameter` | HALT; verify `--AccessKey`, and `--ServiceName` for Events/Ips/Resources |
+| Throttling | `Throttling` | Retry with backoff (limit 50 calls/s for these APIs) |
 
 ### Operation: Get AccessKey Last Used Events
 
@@ -575,7 +596,7 @@ Queries the specific events invoked by an AccessKey, providing detailed audit co
 #### CLI Execution (Get AccessKey Last Used Events)
 
 ```bash
-aliyun actiontrail GetAccessKeyLastUsedEvents --AccessKeyId {{user.access_key_id}}
+aliyun actiontrail GetAccessKeyLastUsedEvents --AccessKey {{user.access_key_id}} --ServiceName {{user.service_name}}
 ```
 
 **JIT Go SDK fallback:** 参见 [API & SDK Usage](references/api-sdk-usage.md)
@@ -590,8 +611,8 @@ aliyun actiontrail GetAccessKeyLastUsedEvents --AccessKeyId {{user.access_key_id
 
 | Error | Pattern | Action |
 |-------|---------|--------|
-| AccessKey not found | `AccessKeyNotFoundException` | HALT; verify AccessKey ID |
-| Throttling | `Throttling` | Retry with backoff |
+| AccessKey not found | `InvalidQueryParameter` | HALT; verify `--AccessKey`, and `--ServiceName` for Events/Ips/Resources |
+| Throttling | `Throttling` | Retry with backoff (limit 50 calls/s for these APIs) |
 
 ### Operation: Get AccessKey Last Used IPs
 
@@ -606,7 +627,7 @@ Queries the source IP addresses from which an AccessKey has made API calls, enab
 #### CLI Execution (Get AccessKey Last Used IPs)
 
 ```bash
-aliyun actiontrail GetAccessKeyLastUsedIps --AccessKeyId {{user.access_key_id}}
+aliyun actiontrail GetAccessKeyLastUsedIps --AccessKey {{user.access_key_id}} --ServiceName {{user.service_name}}
 ```
 
 **JIT Go SDK fallback:** 参见 [API & SDK Usage](references/api-sdk-usage.md)
@@ -621,8 +642,8 @@ aliyun actiontrail GetAccessKeyLastUsedIps --AccessKeyId {{user.access_key_id}}
 
 | Error | Pattern | Action |
 |-------|---------|--------|
-| AccessKey not found | `AccessKeyNotFoundException` | HALT; verify AccessKey ID |
-| Throttling | `Throttling` | Retry with backoff |
+| AccessKey not found | `InvalidQueryParameter` | HALT; verify `--AccessKey`, and `--ServiceName` for Events/Ips/Resources |
+| Throttling | `Throttling` | Retry with backoff (limit 50 calls/s for these APIs) |
 
 ### Operation: Get AccessKey Last Used Products
 
@@ -637,7 +658,7 @@ Queries the Alibaba Cloud products (services) that an AccessKey has accessed, pr
 #### CLI Execution (Get AccessKey Last Used Products)
 
 ```bash
-aliyun actiontrail GetAccessKeyLastUsedProducts --AccessKeyId {{user.access_key_id}}
+aliyun actiontrail GetAccessKeyLastUsedProducts --AccessKey {{user.access_key_id}}
 ```
 
 **JIT Go SDK fallback:** 参见 [API & SDK Usage](references/api-sdk-usage.md)
@@ -652,8 +673,8 @@ aliyun actiontrail GetAccessKeyLastUsedProducts --AccessKeyId {{user.access_key_
 
 | Error | Pattern | Action |
 |-------|---------|--------|
-| AccessKey not found | `AccessKeyNotFoundException` | HALT; verify AccessKey ID |
-| Throttling | `Throttling` | Retry with backoff |
+| AccessKey not found | `InvalidQueryParameter` | HALT; verify `--AccessKey`, and `--ServiceName` for Events/Ips/Resources |
+| Throttling | `Throttling` | Retry with backoff (limit 50 calls/s for these APIs) |
 
 ### Operation: Get AccessKey Last Used Resources
 
@@ -668,7 +689,7 @@ Queries the specific resources that an AccessKey has accessed, providing the mos
 #### CLI Execution (Get AccessKey Last Used Resources)
 
 ```bash
-aliyun actiontrail GetAccessKeyLastUsedResources --AccessKeyId {{user.access_key_id}}
+aliyun actiontrail GetAccessKeyLastUsedResources --AccessKey {{user.access_key_id}} --ServiceName {{user.service_name}}
 ```
 
 **JIT Go SDK fallback:** 参见 [API & SDK Usage](references/api-sdk-usage.md)
@@ -683,8 +704,8 @@ aliyun actiontrail GetAccessKeyLastUsedResources --AccessKeyId {{user.access_key
 
 | Error | Pattern | Action |
 |-------|---------|--------|
-| AccessKey not found | `AccessKeyNotFoundException` | HALT; verify AccessKey ID |
-| Throttling | `Throttling` | Retry with backoff |
+| AccessKey not found | `InvalidQueryParameter` | HALT; verify `--AccessKey`, and `--ServiceName` for Events/Ips/Resources |
+| Throttling | `Throttling` | Retry with backoff (limit 50 calls/s for these APIs) |
 
 ### Operation: Enable Insight
 
@@ -737,7 +758,7 @@ aliyun actiontrail EnableInsight --InsightType TrailConcealmentInsight
 
 | Check | Method | Expected |
 |-------|--------|----------|
-| Insight enabled | `aliyun actiontrail GetInsightTypes` | InsightType appears in list |
+| Insight enabled | `aliyun actiontrail GetInsightTypes` | `InsightTypes.<type>` == `Enable` |
 
 #### Recovery (Enable Insight)
 
@@ -757,12 +778,13 @@ aliyun actiontrail EnableInsight --InsightType TrailConcealmentInsight
 #### CLI Execution (Lookup Insight Events)
 
 ```bash
-# Query all insight events for a specific type
-aliyun actiontrail LookupInsightEvents --InsightType IpInsight
-
-# Query with time range
+# Query insight events of one type (LookupAttribute, not --InsightType)
 aliyun actiontrail LookupInsightEvents \
-  --InsightType ApiCallRateInsight \
+  --LookupAttribute.1.Key InsightType --LookupAttribute.1.Value IpInsight
+
+# Query with time range (span <= 30 days, within 90 days)
+aliyun actiontrail LookupInsightEvents \
+  --LookupAttribute.1.Key InsightType --LookupAttribute.1.Value ApiCallRateInsight \
   --StartTime "2026-05-01T00:00:00Z" \
   --EndTime "2026-05-15T23:59:59Z" \
   --MaxResults 50
@@ -774,7 +796,7 @@ aliyun actiontrail LookupInsightEvents \
 
 | Check | Method | Expected |
 |-------|--------|----------|
-| Events received | `$.InsightEvents` | Array of insight event records |
+| Events received | `$.Events` | Array of insight event records |
 
 #### Recovery (Lookup Insight Events)
 
@@ -790,7 +812,7 @@ aliyun actiontrail LookupInsightEvents \
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | Credentials | Env vars set | Non-empty | HALT |
-| Insight enabled | `aliyun actiontrail GetInsightTypes` | InsightType in list | HALT; insight already disabled |
+| Insight enabled | `aliyun actiontrail GetInsightTypes` | `InsightTypes.<type>` == `Enable` |
 
 #### CLI Execution (Disable Insight)
 
@@ -804,7 +826,7 @@ aliyun actiontrail DisableInsight --InsightType IpInsight
 
 | Check | Method | Expected |
 |-------|--------|----------|
-| Insight disabled | `aliyun actiontrail GetInsightTypes` | InsightType no longer in list |
+| Insight disabled | `aliyun actiontrail GetInsightTypes` | `InsightTypes.<type>` no longer `Enable` |
 
 #### Recovery (Disable Insight)
 
@@ -827,11 +849,18 @@ aliyun actiontrail DisableInsight --InsightType IpInsight
 aliyun actiontrail GetInsightTypes
 ```
 
+#### CLI Response Shape (Get Insight Types)
+
+`InsightTypes` is a **map** from type to state, not an array:
+
+```json
+{ "InsightTypes": { "IpInsight": "Enable", "AkInsight": "Disable" }, "RequestId": "..." }
+```
+
 #### SDK Execution (JIT Go Fallback)
 
 ```go
-request := &actiontrail.GetInsightTypesRequest{}
-response, err := client.GetInsightTypes(request)
+response, err := client.GetInsightTypes()
 ```
 
 #### Validation (Get Insight Types)
@@ -839,29 +868,32 @@ response, err := client.GetInsightTypes(request)
 | Check | Method | Expected |
 |-------|--------|----------|
 | Response received | `$.RequestId` | Non-empty |
-| Insight types list | `$.InsightTypes` | Array of enabled insight type strings |
+| Insight types map | `$.InsightTypes` | Object mapping each insight type to `Enable`/`Disable` |
 
 #### Recovery (Get Insight Types)
 
 | Error | Pattern | Action |
 |-------|---------|--------|
-| Network error | `RequestError` | Retry with backoff |
+| Network error | `RequestError` / `ConnectionTimeout` | Retry with backoff |
 
 ### Operation: List Data Event Selectors
 
-Lists all data event selectors configured for a trail. Data event selectors control which **data-plane** events (e.g., OSS object read/write) are collected by ActionTrail.
+Lists all data event selectors configured for the account. Data event selectors control which **data-plane** events (e.g., OSS object read/write) are collected by ActionTrail. `ListDataEventSelectors` takes **no** trail filter — filter the returned `TrailName` client-side.
 
 #### Pre-flight Checks (List Data Event Selectors)
 
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | Credentials | Env vars set | Non-empty | HALT |
-| Trail exists | `aliyun actiontrail DescribeTrails` | Trail in list | HALT; trail not found |
+| Trail exists | `aliyun actiontrail DescribeTrails --NameList {{user.trail_name}}` | Trail in list | HALT; trail not found |
 
 #### CLI Execution (List Data Event Selectors)
 
 ```bash
-aliyun actiontrail ListDataEventSelectors --TrailName {{user.trail_name}}
+# List every selector in the account, then filter by trail
+aliyun actiontrail ListDataEventSelectors --MaxResults 20
+aliyun actiontrail ListDataEventSelectors --MaxResults 20 \
+  | jq --arg t {{user.trail_name}} '.Data.DataEventSelectorInfos[]? | select(.TrailName == $t)'
 ```
 
 **JIT Go SDK fallback:** 参见 [API & SDK Usage](references/api-sdk-usage.md)
@@ -870,14 +902,14 @@ aliyun actiontrail ListDataEventSelectors --TrailName {{user.trail_name}}
 
 | Check | Method | Expected |
 |-------|--------|----------|
-| Selectors received | `$.DataEventSelectors` | Array of selector objects (may be empty) |
+| Selectors received | `$.Data.DataEventSelectorInfos[]` | Array of selector objects (may be empty) |
 
 #### Recovery (List Data Event Selectors)
 
 | Error | Pattern | Action |
 |-------|---------|--------|
 | Trail not found | `TrailNotFoundException` | HALT; verify trail name |
-| Network error | `RequestError` | Retry with backoff |
+| Network error | `RequestError` / `ConnectionTimeout` | Retry with backoff |
 
 ### Operation: Get Data Event Selector
 
@@ -902,7 +934,7 @@ aliyun actiontrail GetDataEventSelector --TrailName {{user.trail_name}}
 
 | Check | Method | Expected |
 |-------|--------|----------|
-| Selector details received | `$.DataEventSelector` | Selector configuration object |
+| Selector details received | `$.DataEventSelectors` / `$.TrailArn` | Selector JSON array string plus the trail ARN |
 
 #### Recovery (Get Data Event Selector)
 
@@ -923,38 +955,42 @@ Configures or updates a data event selector for a trail. This operation enables 
 |-------|--------|----------|------------|
 | Credentials | Env vars set | Non-empty | HALT |
 | Trail exists | `aliyun actiontrail DescribeTrails` | Trail in list | HALT; trail not found |
-| EventSelector JSON | Validate JSON structure | Valid JSON | HALT; fix JSON syntax |
+| EventSelectors JSON | Validate structure | JSON **array** of objects | HALT; fix JSON syntax |
 
 #### CLI Execution (Put Data Event Selector)
 
 ```bash
-# Example: Enable OSS data event collection for all buckets
+# Enable OSS data-plane events for all buckets of the trail
 aliyun actiontrail PutDataEventSelector \
   --TrailName {{user.trail_name}} \
-  --EventSelector '{"ServiceName":"oss","EventType":"All","ReadWriteType":"All"}'
+  --EventSelectors '[{"ServiceName":"Oss","ReadWriteType":"All"}]'
 
-# Example: Enable OSS data event collection for specific bucket
+# Enable OSS data-plane events for specific object actions
 aliyun actiontrail PutDataEventSelector \
   --TrailName {{user.trail_name}} \
-  --EventSelector '{"ServiceName":"oss","EventType":"All","ReadWriteType":"Read","ResourceName":"my-sensitive-bucket"}'
+  --EventSelectors '[{"ServiceName":"Oss","ReadWriteType":"All","EventName":{"Equals":["GetObject","PutObject","DeleteObject"]}}]'
 
-# Example: Enable OSS data event collection with region filter
+# Restrict a non-all-region trail to specific regions
 aliyun actiontrail PutDataEventSelector \
   --TrailName {{user.trail_name}} \
-  --EventSelector '{"ServiceName":"oss","EventType":"All","ReadWriteType":"Write","Region":"cn-hangzhou"}'
+  --EventSelectors '[{"ServiceName":"Oss","ReadWriteType":"Write"}]' \
+  --IsTrailAllRegion false \
+  --TrailRegionIds cn-hangzhou,cn-shanghai
 ```
 
-**EventSelector JSON structure:**
+**EventSelectors JSON structure** (an array, max 20 elements):
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `ServiceName` | string | Yes | Data service name (e.g., `oss`, `rds`, `ecs`) |
-| `EventType` | string | Yes | Event type: `All`, `Read`, `Write` |
-| `ReadWriteType` | string | No | Read/write type: `Read`, `Write`, `All` |
-| `ResourceName` | string | No | Specific resource name to monitor |
-| `Region` | string | No | Specific region for data event collection |
+| Field | Type | Description |
+|-------|------|-------------|
+| `ServiceName` | string | Capitalized product name: `Oss`, `Rds`, `Ecs` |
+| `ReadWriteType` | string | `Read`, `Write`, `All` |
+| `EventName` | object | `{"Equals":[...]}` or `{"NotEquals":[...]}` |
+| `ResourceArn` | object | `{"Equals":[...arn]}` or `{"NotEquals":[...arn]}` |
 
-> **Note:** OSS is the most common data service for data event selectors. Service availability varies by region.
+> There is no `EventType`, `ResourceName`, or `Region` field in `EventSelectors`.
+> Region scope comes from the request params `--IsTrailAllRegion` / `--TrailRegionIds`.
+> OSS is the most common data service; availability varies by region — check
+> `aliyun actiontrail ListDataEventServices`.
 
 **JIT Go SDK fallback:** 参见 [API & SDK Usage](references/api-sdk-usage.md)
 
@@ -962,15 +998,15 @@ aliyun actiontrail PutDataEventSelector \
 
 | Check | Method | Expected |
 |-------|--------|----------|
-| Selector configured | `aliyun actiontrail ListDataEventSelectors --TrailName {{user.trail_name}}` | New or updated selector appears in list |
+| Selector configured | `aliyun actiontrail GetDataEventSelector --TrailName {{user.trail_name}}` | Updated selector JSON returned |
 
 #### Recovery (Put Data Event Selector)
 
 | Error | Pattern | Action |
 |-------|---------|--------|
 | Trail not found | `TrailNotFoundException` | HALT; verify trail name |
-| Invalid JSON | `InvalidParameter` | HALT; fix EventSelector JSON syntax |
-| Unsupported service | `InvalidParameter` | HALT; verify ServiceName is supported for data events |
+| Invalid JSON | `InvalidQueryParameter` | HALT; fix the EventSelectors JSON array syntax |
+| Unsupported service | `InvalidQueryParameter` | HALT; verify ServiceName via ListDataEventServices |
 
 ### Operation: Delete Data Event Selector
 
@@ -998,7 +1034,7 @@ aliyun actiontrail DeleteDataEventSelector --TrailName {{user.trail_name}}
 
 | Check | Method | Expected |
 |-------|--------|----------|
-| Selector removed | `aliyun actiontrail ListDataEventSelectors --TrailName {{user.trail_name}}` | Selector no longer in list |
+| Selector removed | `aliyun actiontrail GetDataEventSelector --TrailName {{user.trail_name}}` | Empty `EventSelectors` (config cleared) |
 
 #### Recovery (Delete Data Event Selector)
 
@@ -1052,19 +1088,17 @@ aliyun actiontrail GetTrailStatus --Name {{user.trail_name}}
 
 ```go
 // Step 1: Create compliance trail
-createReq := &actiontrail.CreateTrailRequest{
-    Name:          tea.String("{{user.trail_name}}"),
-    OssBucketName: tea.String("{{user.oss_bucket_name}}"),
-    EventRW:       tea.String("All"),
-    TrailRegion:   tea.String("All"),
-}
-createResp, err := client.CreateTrail(createReq)
+createResp, err := client.CreateTrail(&actiontrail.CreateTrailRequest{
+    Name:          dara.String("{{user.trail_name}}"),
+    OssBucketName: dara.String("{{user.oss_bucket_name}}"),
+    EventRW:       dara.String("All"),
+    TrailRegion:   dara.String("All"),
+})
 
 // Step 2: Enable logging
-startReq := &actiontrail.StartLoggingRequest{
-    Name: tea.String("{{user.trail_name}}"),
-}
-client.StartLogging(startReq)
+_, err = client.StartLogging(&actiontrail.StartLoggingRequest{
+    Name: dara.String("{{user.trail_name}}"),
+})
 ```
 
 #### Validation (Create Compliance Trail (Best Practice))
@@ -1080,7 +1114,7 @@ client.StartLogging(startReq)
 | Error | Pattern | Action |
 |-------|---------|--------|
 | Trail exists | `TrailAlreadyExistsException` | HALT; use different name or update existing trail |
-| Quota exceeded | `QuotaExceeded` | HALT; max 5 trails per region, delete unused ones first |
+| Quota exceeded | `MaximumNumberOfTrailsExceededException` | HALT; max 5 trails per region, delete unused ones first |
 
 > **Failure Recovery Reference:** See [failure-recovery.md](references/failure-recovery.md)
 > (19 error codes + HALT/Retry matrix).
@@ -1120,7 +1154,7 @@ Destructive trail operations SHOULD run through GCL before returning results.
 - [Integration](references/integration.md) — JIT Go SDK integration
 - [Advanced Query SDK Runbook](references/advanced-query-sdk.md) — Executable Go client for Advanced Query templates/history, lifecycle events, data event services, governance metrics
 - [Monitoring](references/monitoring.md) — Monitoring and observability
-- [Prompts](references/prompt-examples.md) — AIOps prompt templates
+- [Prompts](references/prompt-examples.md) — 14 categories of copy-paste prompt templates (event lookup, AK audit, Insight triage, trail lifecycle, delivery, data events, org trail, compliance, troubleshooting, reporting, SQL, cross-skill, cost, automation) + capability-boundary table
 
 ## See Also — Meta-Skill Rules
 

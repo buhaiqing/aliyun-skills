@@ -6,7 +6,7 @@ This skill's operations are evaluated against Alibaba Cloud's [Well-Architected 
 
 | Area | Guidance |
 |------|----------|
-| **IAM** | Require: `actiontrail:LookupEvents`, `DescribeTrails` (read). `CreateTrail` (config). Scope to `acs:actiontrail:*:*:*` |
+| **IAM** | Require: `actiontrail:LookupEvents`, `GetTrailStatus`, `DescribeTrails` (read). `CreateTrail`/`StartLogging` (config). Scope to `acs:actiontrail:*:*:trail/*` and `acs:actiontrail:*:*:event/*` |
 | **Audit Trail** | ActionTrail IS the audit layer. Inspect for unauthorized API calls, privilege escalation, trail deletion |
 | **Credential Security** | Trail delivery buckets must have SSE-KMS encryption. Restrictive OSS/SLS policies |
 | **Trail Protection** | TrailConcealmentInsight detects attempts to disable/delete trails — attacker covering tracks |
@@ -25,10 +25,10 @@ Event storage: free for 90 days. OSS delivery for long-term (use lifecycle rules
 
 ## 效率 (Efficiency)
 
-- **Filters:** Filter `LookupEvents` by `ServiceName`, `EventName`, `EventAccessKeyId`
+- **Filters:** Filter `LookupEvents` with `LookupAttribute` keys `ServiceName`, `EventName`, `EventAccessKeyId` (max 2 per call)
 - **Insight Events:** Automated anomaly detection eliminates manual review
 - **CI/CD:** Export to SLS for automated compliance scanning
 
 ## 性能 (Performance)
 
-`LookupEvents`: ≤ 30 days per query, within 90 days. 50 results per page. `LookupInsightEvents`: 24h delay after enabling.
+`LookupEvents`: retention 90 days, default window last 7 days, 50 results per page, 10 calls/s. `LookupInsightEvents`: span <= 30 days, start within 90 days, 24h generation delay after enabling.

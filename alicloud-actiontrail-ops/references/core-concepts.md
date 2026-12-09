@@ -22,9 +22,9 @@ events. Each trail specifies:
 
 **Limits:**
 
-- Maximum 5 trails per region per account
-- Trails are created in **disabled** state by default
-- Must call `StartLogging` to enable event delivery
+- Maximum 5 trails per region per account (`MaximumNumberOfTrailsExceededException`)
+- Trails are created in `Fresh` (logging disabled) state; call `StartLogging` to deliver
+- Only one organization trail per account
 
 ### Event (事件)
 
@@ -55,7 +55,8 @@ contains:
 
 ### Event Retention
 
-- **Default**: 90 days of event history available in the console and via LookupEvents API
+- **Default**: events of the last **90 days** are queryable via `LookupEvents` (no CLI/API
+  parameter changes that window; older events require trail delivery)
 - **Extended**: Create a trail to deliver events to OSS, SLS, or MaxCompute for
   long-term storage and analysis
 
@@ -143,13 +144,17 @@ User Actions (Console/API/SDK/CLI)
 
 | Resource | Limit |
 |----------|-------|
-| Trails per region | 5 |
-| Trail name length | 6-36 characters |
-| LookupEvents rate | 2 calls/second |
-| LookupEvents MaxResults | 0-50 per call |
+| Trails per region | 5 (`MaximumNumberOfTrailsExceededException`) |
+| Organization trails per account | 1 |
+| Trail name | 6-36 chars, lowercase letter start, `[a-z0-9_-]` |
+| `LookupEvents` rate | 10 calls/s (`Throttling`) |
+| `LookupEvents` `MaxResults` | 1-50 per call |
+| `LookupEvents` time window | default last 7 days when no `StartTime`/`EndTime`; retention 90 days |
+| `LookupInsightEvents` window | span <= 30 days, start within 90 days |
+| `LookupInsightEvents` rate | 10 calls/s (`Throttling`) |
+| `DescribeTrails` / `GetTrailStatus` / `DescribeRegions` rate | 100 calls/s |
+| Data event selector `EventSelectors` array | max 20 elements per `PutDataEventSelector` call |
 | Event retention (default) | 90 days |
-| LookupEvents time range | Max 30 days span, within 90 days |
-| Data event selectors per trail | 10 |
 | Insight types per account | 7 (IpInsight, ApiCallRateInsight, ApiErrorRateInsight, AkInsight, PolicyChangeInsight, PasswordChangeInsight, TrailConcealmentInsight) |
 | Insight event generation delay | ~24 hours after enabling |
 | Insight event retention | 90 days |

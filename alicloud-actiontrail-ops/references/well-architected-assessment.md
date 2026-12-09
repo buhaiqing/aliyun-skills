@@ -9,16 +9,17 @@ This document evaluates the ActionTrail skill's operations against Alibaba Cloud
 
 | Requirement | Guidance |
 |-------------|----------|
-| **RAM Policy** | Use scoped permissions: `acs:actiontrail:*:*:trail/event/*`. Avoid wildcard `*` actions. |
+| **RAM Policy** | Use scoped permissions: `acs:actiontrail:*:*:trail/*` for trail management, `acs:actiontrail:*:*:event/*` for event lookup. Avoid wildcard `*` actions. |
 | **Least Privilege** | Create dedicated RAM users/roles with minimum required permissions. Never use `AdministratorAccess`. |
 | **STS Tokens** | Use `AssumeRole` for temporary access with 1-hour expiry for automation. |
-| **AccessKey Rotation** | Rotate AccessKeys every 90 days. Use `DisableAccessKey` to revoke compromised keys. |
+| **AccessKey Rotation** | Rotate AccessKeys every 90 days. `DisableAccessKey` is **not** a RAM API — use `aliyun ram UpdateAccessKey --Status Inactive` to revoke a compromised key. |
 
 ### Network Security
 
 - Immutable Logs
 - KMS Encryption
 - Integrity Validation
+- Use the VPC endpoint `actiontrail-vpc.[region_id].aliyuncs.com` for in-VPC access
 
 ### Data Protection
 
@@ -31,8 +32,8 @@ This document evaluates the ActionTrail skill's operations against Alibaba Cloud
 ### Failure-Oriented Design
 
 - All operations follow Pre-flight → Execute → Validate → Recover pattern
-- Document idempotent behavior for retry scenarios
-- Identify failure domains and blast radius
+- Self-repair applies to read-only operations only; mutating operations never retry silently
+- `TrailNotFoundException` is the only documented `DeleteTrail` error — deletion is idempotent from the agent's perspective
 
 ### Backup & Recovery
 
@@ -44,30 +45,31 @@ This document evaluates the ActionTrail skill's operations against Alibaba Cloud
 
 | Metric | Target | Measurement |
 |--------|--------|-------------|
-| RTO | < 4 hours | Time to restore service |
-| RPO | < 1 hour | Data loss window |
+| RTO | < 4 hours | Time to restore audit delivery |
+| RPO | < 1 hour | Data loss window (from OSS/SLS delivery) |
 
 ## 成本 (Cost)
 
 ### Billing Model Selection
 
-| Billing Type | Best Use Case | Savings |
-|-------------|---------------|---------|
-| Free | Use Case | Savings |
-| Pay-As-You-Go (OSS/SLS Storage) | Use Case | Savings |
+| Billing Type | Best Use Case | Notes |
+|-------------|---------------|-------|
+| Free | Event recording + 90-day retention + Insight | No charge for the audit store itself |
+| Pay-As-You-Go (OSS/SLS/MaxCompute storage) | Long-term retention | Charged by the destination service |
+| Data replenishment | Backfill up to 90 days | Charged by processed event volume |
 
 ### Cost Optimization
 
-- Monitor resource utilization and right-size
-- Use Reserved Instances for predictable workloads
-- Enable auto-decommission for temporary resources
+- Cap OSS retention with lifecycle rules; tier cold audit data
+- Keep trails at `EventRW: Write` where read events are not required for compliance
+- Use one all-region trail instead of per-region trails
 
 ## 效率 (Efficiency)
 
 ### Automation
 
-- Use batch APIs for operations on ≥ 3 resources
-- Document concurrency limits
+- Batch reads via `LookupEvents` with `LookupAttribute` filters (max 2 per call)
+- Respect flow control: 10 calls/s for `LookupEvents` / `LookupInsightEvents`
 - Integrate with CI/CD pipelines
 
 ### Operational Integration
@@ -84,13 +86,13 @@ This document evaluates the ActionTrail skill's operations against Alibaba Cloud
 |--------|-----------|---------------------|
 | EventCount | acs_alicloud_actiontrail | Threshold |
 | StorageSize | acs_alicloud_actiontrail | Threshold |
-| QueryLatency | acs_alicloud_actiontrail | Threshold |
+| QueryLatency | acs_alicloud_actiontrail | Threshold; keep `LookupEvents` windows narrow |
 
-### Scaling Patterns
+### Query Cost Controls
 
-- Horizontal scaling: add/remove instances
-- Vertical scaling: modify instance specifications
-- Auto-scaling: configure thresholds based on metrics
+- `LookupEvents`: default window is the last 7 days; `MaxResults` max 50; paginate with `NextToken`
+- `LookupInsightEvents`: span <= 30 days, start within 90 days
+- Older events: query the OSS/SLS delivery target instead of the ActionTrail API
 
 ---
 

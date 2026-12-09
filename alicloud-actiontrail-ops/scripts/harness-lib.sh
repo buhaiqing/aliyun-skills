@@ -46,6 +46,50 @@ source "${_SKILLOPT_SHARED_ROOT}/scripts/skillopt-core-lib.sh"
 SKILLOPT_LOG_FILE="${ALIBABA_CLOUD_LOG_DIR:-${_SKILLOPT_LOGS_DIR:-$_SKILLOPT_RUNTIME_ROOT}}/actiontrail-skillopt-$(date +%Y%m%d).log"
 SKILLOPT_RUNTIME_DATA="${_SKILLOPT_METRICS_DATA_DIR:-$_SKILLOPT_RUNTIME_ROOT}/actiontrail-skillopt-runtime.json"
 # --- End shared core ---
+# --- Product overlay: read-only predicate + error-code extraction ---
+# Shared core classifies only Describe*/List*/Get*/Query*/Search*/Check* as
+# read-only. ActionTrail's primary read APIs are Lookup* (LookupEvents,
+# LookupInsightEvents), so the shared predicate would disable repair for them.
+skillopt_is_readonly_action() {
+    case "$1" in
+        Describe*|List*|Get*|Lookup*|Query*|ExecuteQuery|Search*|Check*)
+            return 0 ;;
+        *)
+            return 1 ;;
+    esac
+}
+
+# Shared core matches "Error code: X"; the aliyun CLI prints "ErrorCode: X"
+# (verified on 3.3.23: `ERROR: SDK.ServerError\nErrorCode: TrailNotFoundException`).
+# Without this overlay repair never triggers for real CLI failures.
+skillopt_extract_error_code() {
+    local output="$1"
+    local code
+    code="$(printf '%s' "$output" | jq -r '.Code // empty' 2>/dev/null || true)"
+    if [[ -z "$code" ]]; then
+        code="$(printf '%s' "$output" | sed -n 's/.*ErrorCode: *\([A-Za-z0-9_.]*\).*/\1/p' | head -1)"
+    fi
+    if [[ -z "$code" ]]; then
+        code="$(printf '%s' "$output" | sed -n 's/.*Error code: *\([A-Za-z0-9_.]*\).*/\1/p' | head -1)"
+    fi
+    printf '%s' "$code"
+}
+
+# ISO-8601 UTC helpers (GNU date first, BSD date fallback).
+_at_iso_to_epoch() {
+    local v="$1"
+    date -u -d "$v" +%s 2>/dev/null || date -u -j -f "%Y-%m-%dT%H:%M:%SZ" "$v" +%s 2>/dev/null || true
+}
+
+# StartTime keeping a <days>-day window that ends at EndTime (or now).
+_at_window_start() {
+    local days="$1" end_val="${2:-}" end_epoch=""
+    [[ -n "$end_val" ]] && end_epoch="$(_at_iso_to_epoch "$end_val")"
+    [[ -n "$end_epoch" ]] || end_epoch="$(date -u +%s)"
+    local start_epoch=$((end_epoch - days * 86400))
+    date -u -d "@$start_epoch" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || \
+        date -u -r "$start_epoch" +%Y-%m-%dT%H:%M:%SZ
+}
 
 skillopt_repair_error() {
     local error_code="$1"; shift
@@ -68,20 +112,15 @@ skillopt_repair_error() {
 
     case "$error_code" in
         Throttling.User|Throttling)
-            skillopt_log "repair[Throttling]: exponential backoff + raise Period"
-            local attempt=0
-            local new_params=("${params[@]}")
-
-            local has_period=false
-            for p in "${new_params[@]}"; do
-                [[ "$p" == "--Period" ]] && has_period=true
-            done
-            $has_period || new_params+=("--Period" "300")
-
+            # ActionTrail flow control is per-second; no extra API parameter is
+            # valid here (--Period only exists on the SDK-only
+            # DescribeTrailDeliveryMetricData and is rejected by the CLI).
+            skillopt_log "repair[Throttling]: exponential backoff (no flag injection)"
+            local attempt=0 sleep_s
             for sleep_s in "${SKILLOPT_BACKOFF[@]}"; do
                 skillopt_log "repair[Throttling]: wait ${sleep_s}s (attempt $((attempt+1)))"
                 sleep "$sleep_s"
-                if skillopt_run_aliyun "$product" "$action" "${new_params[@]}"; then
+                if skillopt_run_aliyun "$product" "$action" "${params[@]}"; then
                     skillopt_log "repair[Throttling]: succeeded after ${sleep_s}s"
                     repair_failed=0
                     break
@@ -90,125 +129,61 @@ skillopt_repair_error() {
             done
             ;;
 
-        InvalidParameter|InvalidJSON|MissingParameter|MissingParameter.RegionId|InvalidParameter.RegionId|MissingRegionId|DataRetentionExceeded|InvalidTimeRange|TimeRangeExceeded|InvalidParameter.StartTime|InvalidParameter.TimeRange)
-            skillopt_log "repair[InvalidParam]: check RegionId, TimeRange, or JSON params"
-            local new_params=()
-            local skip_next=false
-            local modified=false
+        AnalysisTimeRangeExceeded|InvalidTimeRangeException|InvalidParameterDateOutOfRange|InvalidParameterStartTimeOutOfDate|InvalidParameterStartTimeExceedsCurrent|InvalidParameterStartTime|InvalidParameterEndTime|LookupEventsParameterError|InvalidParameterCombination|InvalidLookupAttributesException|InvalidQueryParameter|InvalidParameterValue|InvalidParameter|InvalidJSON)
+            skillopt_log "repair[InvalidParam]: adjust time window or JSON params"
 
-            # 1. RegionId missing check
-            local has_region=false
-            for p in "${params[@]}"; do
-                [[ "$p" == "--RegionId" ]] && has_region=true
+            local window_days=7
+            case "$error_code" in
+                AnalysisTimeRangeExceeded)               window_days=7 ;;
+                InvalidParameterDateOutOfRange)          window_days=30 ;;
+                InvalidParameterStartTimeOutOfDate)      window_days=90 ;;
+                InvalidParameterStartTimeExceedsCurrent) window_days=1 ;;
+                InvalidTimeRangeException|InvalidParameterStartTime|InvalidParameterEndTime) window_days=30 ;;
+                LookupEventsParameterError)              window_days=7 ;;
+            esac
+
+            local end_val="" has_start=false i
+            for ((i=0; i<${#params[@]}; i++)); do
+                case "${params[$i]}" in
+                    --StartTime) has_start=true ;;
+                    --EndTime)   [[ $((i+1)) -lt ${#params[@]} ]] && end_val="${params[$((i+1))]}" ;;
+                esac
             done
 
-            # 2. TimeRange/DataRetention check
-            local is_retention_error=false
-            if [[ "$error_code" == "DataRetentionExceeded" || "$error_code" == "InvalidTimeRange" || "$error_code" == "TimeRangeExceeded" || "$error_code" == "InvalidParameter.StartTime" || "$error_code" == "InvalidParameter.TimeRange" ]]; then
-                is_retention_error=true
-            elif [[ "$SKILLOPT_LAST_OUTPUT" == *"retention"* || "$SKILLOPT_LAST_OUTPUT" == *"31 days"* || "$SKILLOPT_LAST_OUTPUT" == *"30 days"* || "$SKILLOPT_LAST_OUTPUT" == *"exceed"* ]]; then
-                for p in "${params[@]}"; do
-                    [[ "$p" == "--StartTime" ]] && is_retention_error=true
-                done
-            fi
-
-            local is_region_error=false
-            if [[ "$error_code" == "MissingParameter.RegionId" || "$error_code" == "InvalidParameter.RegionId" || "$error_code" == "MissingRegionId" ]]; then
-                is_region_error=true
-            elif [[ "$error_code" == "MissingParameter" ]] && ! $has_region; then
-                is_region_error=true
-            fi
-
-            if $is_region_error; then
-                skillopt_log "repair[RegionId]: RegionId is missing, attempting auto-completion"
-                local region="${ALIBABA_CLOUD_REGION_ID:-}"
-                if [[ -z "$region" ]]; then
-                    if _SKILLOPT_INTERNAL_REPAIR=1 skillopt_run_aliyun actiontrail DescribeRegions --output cols=RegionId rows=Regions.Region 2>/dev/null; then
-                        region="$(printf '%s' "$SKILLOPT_LAST_OUTPUT" | head -n 1 | tr -d ' \r\n')"
-                    else
-                        region=""
-                    fi
-                fi
-                if [[ -z "$region" ]]; then
-                    region="cn-hangzhou"
-                fi
-                skillopt_log "repair[RegionId]: using region $region"
-                new_params=("${params[@]}" "--RegionId" "$region")
-                modified=true
-            elif $is_retention_error; then
-                skillopt_log "repair[TimeRange]: Data retention exceeded, shrinking StartTime to 14 days ago"
-                skillopt_get_14_days_ago() {
-                    local format_type="$1"
-                    local now_s
-                    now_s="$(date +%s)"
-                    local fourteen_days_ago_s=$((now_s - 14 * 86400))
-                    if [[ "$format_type" == "ms" ]]; then
-                        echo "$((fourteen_days_ago_s * 1000))"
-                    elif [[ "$format_type" == "s" ]]; then
-                        echo "$fourteen_days_ago_s"
-                    else
-                        if command -v python3 &>/dev/null; then
-                            python3 -c "import datetime; print((datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=14)).strftime('%Y-%m-%dT%H:%M:%SZ'))"
-                        else
-                            date -u -d '14 days ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-14d +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo "2026-06-02T00:00:00Z"
-                        fi
-                    fi
-                }
-
+            local new_params=() skip_next=false modified=false
+            if $has_start; then
+                local new_start
+                new_start="$(_at_window_start "$window_days" "$end_val")"
                 for ((i=0; i<${#params[@]}; i++)); do
                     local arg="${params[$i]}"
-                    if $skip_next; then
-                        skip_next=false
-                        continue
-                    fi
+                    if $skip_next; then skip_next=false; continue; fi
                     if [[ "$arg" == "--StartTime" && $((i+1)) -lt ${#params[@]} ]]; then
-                        local val="${params[$((i+1))]}"
-                        local new_val=""
-                        if [[ "$val" =~ ^[0-9]+$ ]]; then
-                            if [[ ${#val} -ge 12 ]]; then
-                                new_val="$(skillopt_get_14_days_ago "ms")"
-                            else
-                                new_val="$(skillopt_get_14_days_ago "s")"
-                            fi
-                        else
-                            new_val="$(skillopt_get_14_days_ago "string")"
-                        fi
-                        new_params+=("--StartTime" "$new_val")
+                        new_params+=("--StartTime" "$new_start")
                         skip_next=true
                         modified=true
-                        skillopt_log "repair[TimeRange]: adjusted StartTime from $val to $new_val"
+                        skillopt_log "repair[TimeRange]: StartTime ${params[$((i+1))]} → $new_start (${window_days}d window)"
                     else
                         new_params+=("$arg")
                     fi
                 done
             else
-                # Fallback to JSON parameter validation
-                local jp=()
+                # ActionTrail JSON-valued parameters; re-serialize to catch quoting damage.
+                local jp=(EventSelectors InsightSelectors)
                 for ((i=0; i<${#params[@]}; i++)); do
                     local arg="${params[$i]}"
-                    if $skip_next; then
-                        skip_next=false
-                        continue
-                    fi
-                    
-                    local is_json_param=false
+                    if $skip_next; then skip_next=false; continue; fi
+                    local is_json_param=false p
                     for p in "${jp[@]}"; do
                         if [[ "$arg" == "--$p" ]]; then
                             is_json_param=true
                             break
                         fi
                     done
-
                     if $is_json_param && [[ $((i+1)) -lt ${#params[@]} ]]; then
-                        local raw_val="${params[$((i+1))]}"
-                        local fixed_val
-                        fixed_val="$(printf '%s' "$raw_val" | jq -c '.' 2>/dev/null || echo "$raw_val")"
-                        if [[ "$raw_val" != "$fixed_val" ]]; then
-                            new_params+=("$arg" "$fixed_val")
-                            modified=true
-                        else
-                            new_params+=("$arg" "$raw_val")
-                        fi
+                        local raw_val="${params[$((i+1))]}" fixed_val
+                        fixed_val="$(printf '%s' "$raw_val" | jq -c '.' 2>/dev/null || printf '%s' "$raw_val")"
+                        [[ "$raw_val" != "$fixed_val" ]] && modified=true
+                        new_params+=("$arg" "$fixed_val")
                         skip_next=true
                     else
                         new_params+=("$arg")
@@ -223,66 +198,39 @@ skillopt_repair_error() {
                     repair_failed=0
                 fi
             else
-                skillopt_log "repair[InvalidParam]: no modifications applied"
+                skillopt_log "repair[InvalidParam]: no modification applicable"
             fi
             ;;
 
-        TrailNotFound|ResourceNotFound)
-            skillopt_log "repair[ResourceNotFound]: verify resource existence"
-            local instance_id=""
+        TrailNotFoundException|TrailNotFound)
+            # ActionTrail has no ResourceNotFound; the only not-found code is
+            # TrailNotFoundException. Verify the trail before a single retry.
+            skillopt_log "repair[TrailNotFound]: verify trail exists before retry"
+            local trail=""
             for ((i=0; i<${#params[@]}; i++)); do
-                if [[ "${params[$i]}" == "--Dimensions" && $((i+1)) -lt ${#params[@]} ]]; then
-                    instance_id="$(printf '%s' "${params[$((i+1))]}" | jq -r '.[0].instanceId // empty' 2>/dev/null)"
-                    break
-                fi
-            done
-            local region="${ALIBABA_CLOUD_REGION_ID:-}"
-            for ((i=0; i<${#params[@]}; i++)); do
-                [[ "${params[$i]}" == "--RegionId" ]] && region="${params[$((i+1))]}" && break
+                case "${params[$i]}" in
+                    --Name|--NameList)
+                        [[ $((i+1)) -lt ${#params[@]} ]] && trail="${params[$((i+1))]}"
+                        ;;
+                esac
             done
 
-            if [[ -n "$instance_id" && -n "$region" ]]; then
-                skillopt_log "repair[ResourceNotFound]: checking $instance_id in $region"
-                local check_cmd=""
-                if [[ "$instance_id" =~ ^i- ]]; then
-                    check_cmd="aliyun ecs DescribeInstances --RegionId $region --InstanceIds [\"$instance_id\"]"
-                elif [[ "$instance_id" =~ ^rm- ]]; then
-                    check_cmd="aliyun rds DescribeDBInstances --RegionId $region --DBInstanceId $instance_id"
-                elif [[ "$instance_id" =~ ^r- ]]; then
-                    check_cmd="aliyun r-kvstore DescribeInstances --RegionId $region --InstanceIds $instance_id"
-                elif [[ "$instance_id" =~ ^lb- ]]; then
-                    check_cmd="aliyun slb DescribeLoadBalancers --RegionId $region --LoadBalancerId $instance_id"
-                elif [[ "$instance_id" =~ ^dds- ]]; then
-                    check_cmd="aliyun dds DescribeDBInstances --RegionId $region --DBInstanceId $instance_id"
-                elif [[ "$instance_id" =~ ^pc- ]]; then
-                    check_cmd="aliyun polardb DescribeDBClusters --RegionId $region --DBClusterId $instance_id"
-                elif [[ "$instance_id" =~ ^eip- ]]; then
-                    check_cmd="aliyun vpc DescribeEipAddresses --RegionId $region --AllocationId $instance_id"
-                elif [[ "$instance_id" =~ ^vpc- ]]; then
-                    check_cmd="aliyun vpc DescribeVpcs --RegionId $region --VpcId $instance_id"
+            if [[ -n "$trail" ]]; then
+                skillopt_log "repair[TrailNotFound]: probe DescribeTrails --NameList $trail"
+                local probe_seen=false
+                if skillopt_run_aliyun "$product" DescribeTrails --NameList "$trail" 2>/dev/null; then
+                    [[ "$SKILLOPT_LAST_OUTPUT" == *"$trail"* ]] && probe_seen=true
                 fi
-
-                local exists=false
-                if [[ -n "$check_cmd" ]]; then
-                    skillopt_log "repair[ResourceNotFound]: executing probe: $check_cmd"
-                    if eval "$check_cmd" >/dev/null 2>&1; then
-                        exists=true
-                    fi
-                else
-                    # Fallback for generic/unrecognized instance prefixes: assume true and retry
-                    exists=true
-                fi
-
-                if $exists; then
-                    skillopt_log "repair[ResourceNotFound]: resource exists, retrying"
+                if $probe_seen; then
+                    skillopt_log "repair[TrailNotFound]: trail visible, retrying once"
                     if skillopt_run_aliyun "$product" "$action" "${params[@]}"; then
                         repair_failed=0
                     fi
                 else
-                    skillopt_log "repair[ResourceNotFound]: resource $instance_id not found in $region"
+                    skillopt_log "repair[TrailNotFound]: '$trail' not visible to this account/region"
                 fi
             else
-                skillopt_log "repair[ResourceNotFound]: cannot extract instanceId/region, skipping"
+                skillopt_log "repair[TrailNotFound]: no --Name/--NameList to verify"
             fi
             ;;
 
@@ -291,21 +239,34 @@ skillopt_repair_error() {
             skillopt_log "HINT: Ensure AK has policy: {\"Action\":[\"actiontrail:*\"],\"Effect\":\"Allow\",\"Resource\":\"*\"}"
             ;;
 
-        ConnectionTimeout|ConnectTimeout)
-            skillopt_log "repair[Timeout]: retrying with increased timeout"
-            local new_params=("${params[@]}")
-            local has_timeout=false
-            for p in "${new_params[@]}"; do
-                [[ "$p" == "--Timeout" ]] && has_timeout=true
-            done
-            $has_timeout || new_params+=("--Timeout" "30")
-            if skillopt_run_aliyun "$product" "$action" "${new_params[@]}"; then
+        NeedServiceLinkedRole)
+            skillopt_log "repair[ServiceLinkedRole]: ActionTrail service-linked role missing"
+            skillopt_log "HINT: Enable ActionTrail once in the console for this account, then retry"
+            ;;
+
+        NeedOssRamAuthorize|NeedSlsRamAuthorize|InsufficientBucketPolicyException|InsufficientSlsPolicyException)
+            skillopt_log "repair[DeliveryAuthorize]: delivery target lacks the service role permission"
+            skillopt_log "HINT: Grant the ActionTrail service role write access to the OSS bucket / SLS project, then retry"
+            ;;
+
+        ConnectionTimeout|ConnectTimeout|InternalError|InternalFailure|InternalServerError|ServiceUnavailable)
+            # No valid CLI timeout flag exists (--Timeout is rejected with exit 2).
+            skillopt_log "repair[Transient]: retrying once without flag injection"
+            if skillopt_run_aliyun "$product" "$action" "${params[@]}"; then
                 repair_failed=0
             fi
             ;;
 
-        QuotaExceeded)
-            skillopt_log "Quota exceeded for ActionTrail"
+        MaximumNumberOfTrailsExceededException|MaximumNumberOfDeliveryHistoryJobsExceededException|MaximumNumberOfOrganizationTrailExceeded|QuotaExceeded)
+            skillopt_log "repair[Quota]: $error_code — delete an unused trail/job first; no automatic retry"
+            ;;
+
+        TrailAlreadyExistsException)
+            skillopt_log "repair[TrailExists]: trail already exists; use UpdateTrail instead of CreateTrail"
+            ;;
+
+        InvalidAction|InvalidAcceptLanguage|IncompleteSignature)
+            skillopt_log "repair[Request]: $error_code — check API name, AcceptLanguage, and signature/clock skew"
             ;;
 
         *)
@@ -350,14 +311,8 @@ skillopt_optimize_params() {
     fi
 
     if awk "BEGIN { exit !($query_count > 1000) }" 2>/dev/null; then
-        local has_period=false
-        for p in "${SKILLOPT_PARAMS[@]+"${SKILLOPT_PARAMS[@]}"}"; do
-            [[ "$p" == "--Period" ]] && has_period=true
-        done
-        if ! $has_period; then
-            SKILLOPT_PARAMS+=("--Period" "300")
-            skillopt_log "optimize: high query_count=${query_count} → added --Period 300"
-        fi
+        # Never inject flags: ActionTrail's CLI rejects unknown parameters (exit 2).
+        skillopt_log "optimize: high query_count=${query_count} → narrow the time window at the call site"
     fi
 }
 

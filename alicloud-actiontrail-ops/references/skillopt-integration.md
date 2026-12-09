@@ -6,26 +6,55 @@ legacy `skillopt-lib.sh` symlink) sources
 
 ## Self-Repair Capabilities
 
-1. **Throttling** (`Throttling.User`) — exponential backoff & reduced frequency
-2. **Invalid Parameters** (`InvalidParameter`) — fixes JSON syntax
-3. **Resource Not Found** (`ServiceNotExist`) — verifies resource existence
-4. **Permission Errors** (`Forbidden`/`NoPermission`) — suggests RAM policy
-5. **Connection Failures** (`ConnectionTimeout`) — retries with increased timeout
-6. **Quota Exceeded** (`QuotaExceeded`) — notifies user of limits
+Repair is applied **only to read-only operations** (`skillopt_is_readonly_action`
+→ `Describe*`/`List*`/`Get*`/`Query*`/`Search*`/`Check*` **and** ActionTrail's
+`Lookup*`). Mutating operations (`CreateTrail`, `StartLogging`, `StopLogging`,
+`UpdateTrail`, `DeleteTrail`, `EnableInsight`, `PutDataEventSelector`, …) are never
+silently retried.
+
+| # | Error family | Action |
+|---|--------------|--------|
+| 1 | `Throttling` / `Throttling.User` | Exponential backoff (`SKILLOPT_BACKOFF`), then retry unchanged |
+| 2 | `AnalysisTimeRangeExceeded` (7d), `InvalidParameterDateOutOfRange` (30d), `InvalidParameterStartTimeOutOfDate` (90d), `InvalidTimeRangeException`, `InvalidParameterStartTime`, `InvalidParameterEndTime`, `LookupEventsParameterError` | Re-anchors `--StartTime` to `--EndTime` − window (never to "now"), keeping the requested end of range |
+| 3 | `InvalidParameterValue` / `InvalidParameterCombination` / `InvalidQueryParameter` / `InvalidLookupAttributesException` | Re-serializes `--EventSelectors` / `--InsightSelectors` JSON |
+| 4 | `TrailNotFoundException` (ActionTrail's only not-found code) | Probes `DescribeTrails --NameList <trail>`; retries once only if the trail is visible |
+| 5 | `Forbidden` / `NoPermission` | Prints the required ActionTrail RAM policy hint |
+| 6 | `NeedServiceLinkedRole` / `Need*RamAuthorize` / `Insufficient*PolicyException` | Prints the delivery-permission hint (console enable / service-role grant) |
+| 7 | `ConnectionTimeout` / `ConnectTimeout` / `InternalError` / `ServiceUnavailable` | Retries once, unchanged |
+| 8 | `MaximumNumberOfTrailsExceededException` / `MaximumNumberOfDeliveryHistoryJobsExceededException` / `MaximumNumberOfOrganizationTrailExceeded` | Reports the quota; no retry |
+
+> **Repair never injects flags.** `--Period`, `--Timeout`, and `--RegionId` are not
+> ActionTrail CLI parameters (`aliyun` 3.3.23 rejects the first two with exit 2), so
+> every retry reuses the original parameter list or edits existing values only.
+>
+> **Error-code extraction** is a product overlay: the shared core matches
+> `Error code: X`, while the CLI prints `ErrorCode: X` — without the overlay repair
+> would never fire. CLI-side `'--X' is not a valid parameter or flag` (exit 2) has no
+> error code and is never repaired; it means the command disagrees with
+> `aliyun actiontrail <Api> --help`.
 
 ## Usage
 
-### Direct Command
+### Wrapper Script (canonical)
 
 ```bash
-aliyun actiontrail DescribeInstances --skillopt-enable --RegionId cn-hangzhou
+cd alicloud-actiontrail-ops
+./scripts/actiontrail-harness-wrapper.sh DescribeTrails
+./scripts/actiontrail-harness-wrapper.sh LookupEvents \
+  --LookupAttribute.1.Key ServiceName --LookupAttribute.1.Value Ecs --MaxResults 10
 ```
 
-### Wrapper Script
+`--skillopt-*` / `--harness-*` flags are consumed by the wrapper and **never** passed
+to the native CLI (the native CLI rejects them: `'--skillopt-enable' is not a valid
+parameter or flag`). With the wrapper loaded, enabling is via env
+(`SKILLOPT_ENABLED=true`) — the wrapper strips the flags regardless.
+
+### Direct Command
+
+Only when the wrapper is missing:
 
 ```bash
-cd $(pwd)/alicloud-actiontrail-ops
-./scripts/actiontrail-harness-wrapper.sh DescribeInstances --RegionId cn-hangzhou
+aliyun actiontrail DescribeTrails
 ```
 
 ## Langfuse Tracing
@@ -69,4 +98,3 @@ ls -lt .runtime/traces/alicloud-actiontrail-ops/ | head -3
 - [Runtime Harness integration guide](../../docs/harness-integration-guide.md)
 - [Runtime Harness glossary](../../docs/runtime-harness-glossary.md)
 - See also [Microsoft SkillOpt](https://github.com/microsoft/SkillOpt) — offline skill-document training, orthogonal to Runtime Harness
-

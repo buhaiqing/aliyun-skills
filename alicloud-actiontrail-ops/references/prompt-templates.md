@@ -3,7 +3,7 @@ name: alicloud-actiontrail-ops-prompt-templates
 description: >-
   GCL prompt templates for `alicloud-actiontrail-ops`. Generator executes
   ActionTrail CLI ops or cross-check workflows; Critic scores against
-  `rubric.md`. Required by `AGENTS.md` §12.7.
+  `rubric.md`. Required by `AGENTS.md` §12 and [`docs/gcl-spec.md`](../../docs/gcl-spec.md) §7.
 license: MIT
 metadata:
   skill: alicloud-actiontrail-ops
@@ -28,7 +28,7 @@ metadata:
 Placeholders: `{{env.*}}` / `{{user.*}}` / `{{output.*}}` only.
 
 > **Critic MUST NOT see `{{user.request}}`** — prevents rubber-stamping
-> (`AGENTS.md` §12.9).
+> (gcl-spec.md §9 — "Critic sees the user request" is a banned anti-pattern).
 
 ---
 
@@ -95,7 +95,7 @@ Capture a full execution trace.
 # Hard rules
 - NEVER print `{{env.ALIBABA_CLOUD_ACCESS_KEY_SECRET}}` in commands, logs, or trace JSON.
 - `DeleteTrail` / `DeleteDataEventSelector` / `StopLogging` REQUIRE explicit user confirmation in `preflight.user_confirmation`.
-- `LookupEvents` time filters MUST use cross-platform ISO 8601 UTC (AGENTS.md §14.6).
+- `LookupEvents` time filters MUST use cross-platform ISO 8601 UTC (`AGENTS.md` §14.3 dual-branch `date` pattern).
 - Cross-check mode: read-only only — no trail create/delete/update in the same run.
 - Resolve `{{env.*}}` from environment; HALT if missing. Ask `{{user.*}}` once and reuse.
 
@@ -163,7 +163,7 @@ For cross-check runs, verify read-only behavior and cross-check fidelity dimensi
 # Test & regression assessment (MANDATORY — accuracy over coverage)
 - Ask: if this change broke behavior, would existing tests FAIL?
 - Reject stale/wrong/shallow tests → blocking=true; list fixes in suggestions.
-- Name smallest accurate regression suite when required (AGENTS.md §11.1).
+- Name smallest accurate regression suite when required (`AGENTS.md` §11.1).
 - BANNED: coverage theater, PASS on green suites that do not assert changed behavior.
 
 # Output (strict JSON, no commentary)
@@ -195,7 +195,7 @@ For cross-check runs, verify read-only behavior and cross-check fidelity dimensi
 
 ## GCL Critic — Test & Regression Assessment (MANDATORY)
 
-> **Accuracy over coverage** ([`AGENTS.md` §12.2](../../AGENTS.md#122-critic-test--regression-assessment-mandatory)).
+> **Accuracy over coverage** ([`AGENTS.md` §11.1](../../AGENTS.md#11-post-update-self-review-mandatory)).
 > Canonical block: [`docs/gcl-critic-test-assessment-block.md`](../../docs/gcl-critic-test-assessment-block.md).
 
 Set `blocking=true` when `tests_accurate=false` or required regression lacks green-run evidence.

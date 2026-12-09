@@ -1,17 +1,32 @@
 # ActionTrail Configuration Examples
 
+> Conceptual configuration sketches — field names follow the ActionTrail OpenAPI
+> (2020-07-06) request parameters. They are **not** directly runnable; translate each
+> block into the `aliyun actiontrail <Api>` commands shown in
+> [cli-usage.md](../references/cli-usage.md).
+
 ## Example 1: Single-Account Trail with OSS Delivery
 
 ```yaml
 trail:
-  name: my-audit-trail
+  name: my-audit-trail          # CreateTrail --Name
   delivery:
     type: oss
-    oss_bucket_name: my-company-audit-logs
-    oss_key_prefix: actiontrail
-  event_rw: All  # Read, Write, or All
-  trail_region: All  # All regions or specific region ID
-  is_organization_trail: false
+    oss_bucket_name: my-company-audit-logs   # --OssBucketName
+    oss_key_prefix: actiontrail              # --OssKeyPrefix (letter start, 6-32)
+  event_rw: All                 # --EventRW: Read | Write | All
+  trail_region: All             # --TrailRegion: All | region list
+  is_organization_trail: false  # --IsOrganizationTrail
+```
+
+```bash
+aliyun actiontrail CreateTrail \
+  --Name my-audit-trail \
+  --OssBucketName my-company-audit-logs \
+  --OssKeyPrefix actiontrail \
+  --EventRW All \
+  --TrailRegion All
+aliyun actiontrail StartLogging --Name my-audit-trail
 ```
 
 ## Example 2: Single-Account Trail with SLS Delivery
@@ -23,9 +38,18 @@ trail:
     type: sls
     sls_project_arn: "acs:log:cn-hangzhou:1234567890:project/my-audit-project"
     sls_write_role_arn: "acs:ram::1234567890:role/aliyunactiontraildefaultrole"
-  event_rw: Write  # Only capture write events
+  event_rw: Write   # only capture write events
   trail_region: cn-hangzhou
   is_organization_trail: false
+```
+
+```bash
+aliyun actiontrail CreateTrail \
+  --Name my-sls-audit-trail \
+  --SlsProjectArn "acs:log:cn-hangzhou:1234567890:project/my-audit-project" \
+  --SlsWriteRoleArn "acs:ram::1234567890:role/aliyunactiontraildefaultrole" \
+  --EventRW Write \
+  --TrailRegion cn-hangzhou
 ```
 
 ## Example 3: Multi-Account Organization Trail
@@ -39,54 +63,56 @@ trail:
     oss_key_prefix: org-actiontrail
   event_rw: All
   trail_region: All
-  is_organization_trail: true
+  is_organization_trail: true   # account must be eligible; 1 org trail per account
 ```
 
 ## Example 4: Trail with Data Event Selectors
 
+`EventSelectors` is a **JSON array** (max 20 elements) with `ServiceName`,
+`ReadWriteType`, `EventName{Equals|NotEquals}`, `ResourceArn{Equals|NotEquals}` —
+there is no `logging_level` or `EventType` field.
+
 ```yaml
-trail:
-  name: data-audit-trail
-  delivery:
-    type: oss
-    oss_bucket_name: data-audit-logs
-  event_rw: All
-  trail_region: All
-  data_event_selectors:
-    - name: oss-data-events
-      services:
-        - service_name: Oss
-          event_name_patterns:
-            - "GetObject"
-            - "PutObject"
-            - "DeleteObject"
-          logging_level: ReadWrite
+trail: data-audit-trail
+event_selectors:
+  - ServiceName: Oss
+    ReadWriteType: All
+    EventName:
+      Equals: [GetObject, PutObject, DeleteObject]
+```
+
+```bash
+aliyun actiontrail PutDataEventSelector \
+  --TrailName data-audit-trail \
+  --EventSelectors '[{"ServiceName":"Oss","ReadWriteType":"All","EventName":{"Equals":["GetObject","PutObject","DeleteObject"]}}]'
 ```
 
 ## Example 5: Trail with Insight Enabled
 
+Valid `InsightType` values are exactly the seven below; `ApiCallErrorRateInsight` and
+`ServiceLastAccessInsight` do **not** exist.
+
 ```yaml
-trail:
-  name: insight-audit-trail
-  delivery:
-    type: sls
-    sls_project_arn: "acs:log:cn-hangzhou:1234567890:project/audit-project"
-  event_rw: All
-  trail_region: All
-  insight:
-    enabled: true
-    insight_types:
-      - ApiCallRateInsight
-      - ApiCallErrorRateInsight
-      - ServiceLastAccessInsight
+trail: insight-audit-trail
+insight:
+  enabled: true
+  insight_types:
+    - ApiCallRateInsight
+    - ApiErrorRateInsight
+    - IpInsight
+```
+
+```bash
+aliyun actiontrail EnableInsight --InsightType ApiCallRateInsight
+aliyun actiontrail EnableInsight --InsightType ApiErrorRateInsight
+aliyun actiontrail EnableInsight --InsightType IpInsight
 ```
 
 ## Example 6: Complete Audit Setup
 
 ```yaml
-# Complete audit configuration for compliance
 actiontrail_setup:
-  global_events_storage_region: cn-hangzhou
+  global_events_storage_region: cn-hangzhou   # UpdateGlobalEventsStorageRegion --StorageRegion
 
   trails:
     - name: compliance-trail-oss
@@ -109,9 +135,22 @@ actiontrail_setup:
     enabled: true
     insight_types:
       - ApiCallRateInsight
-      - ApiCallErrorRateInsight
-
-  access_key_audit:
-    enabled: true
-    schedule: weekly
+      - ApiErrorRateInsight
 ```
+
+```bash
+aliyun actiontrail UpdateGlobalEventsStorageRegion --StorageRegion cn-hangzhou
+aliyun actiontrail CreateTrail --Name compliance-trail-oss \
+  --OssBucketName compliance-audit-logs --OssKeyPrefix actiontrail/compliance \
+  --EventRW All --TrailRegion All
+aliyun actiontrail StartLogging --Name compliance-trail-oss
+aliyun actiontrail CreateTrail --Name compliance-trail-sls \
+  --SlsProjectArn "acs:log:cn-hangzhou:1234567890:project/compliance-audit" \
+  --EventRW Write --TrailRegion All
+aliyun actiontrail StartLogging --Name compliance-trail-sls
+```
+
+> AccessKey auditing is **not** a configuration switch. Use
+> `aliyun actiontrail GetAccessKeyLastUsedInfo --AccessKey <ak>` on demand, or
+> `LookupEvents --LookupAttribute.1.Key EventAccessKeyId`. Schedule it externally
+> (e.g. a CMS/CI job) rather than configuring it on the trail.

@@ -2,37 +2,51 @@
 
 ## Error Code Reference
 
-| Error Code | Description | Common Causes | Resolution |
-|------------|-------------|---------------|------------|
-| `TrailNotFoundException` | Trail not found | Trail name incorrect, trail deleted | Use `DescribeTrails` to list all trails and verify the name |
-| `TrailAlreadyExistsException` | Trail name already exists | Duplicate trail name in the same account | Use a different trail name |
-| `InvalidParameter` | Invalid parameter | Parameter value out of range or wrong format | Check parameter constraints in API docs |
-| `InvalidParameterValue` | Invalid parameter value | Parameter value not in allowed set | Verify against allowed enum values |
-| `Throttling` | Request throttled | Exceeded API rate limit (2 calls/sec for LookupEvents) | Implement exponential backoff; reduce request frequency |
-| `AccessDenied` | Access denied | Insufficient RAM permissions | Grant `actiontrail:*` or specific action permissions |
-| `InvalidAccessKeyId` | Invalid AccessKey ID | Wrong or deleted AccessKey | Verify AccessKey ID in RAM console |
-| `SignatureDoesNotMatch` | Signature mismatch | Wrong secret key or clock skew | Check credential configuration and system time |
-| `MissingParameter` | Missing required parameter | Required field not provided | Add the required parameter |
-| `QuotaExceeded` | Quota exceeded | More than 5 trails per region | Delete unused trails or use a different region |
-| `DependencyViolation` | Dependency violation | Trail has active dependencies | Check if trail has active data event selectors or delivery jobs |
-| `AccessKeyNotFoundException` | AccessKey not found | AccessKey ID does not exist | Verify the AccessKey ID |
-| `InvalidEventType` | Invalid event type | Wrong event type value | Use: ApiCall, ConsoleOperation, AliyunServiceEvent, PasswordReset, ConsoleSignin, ConsoleSignout |
-| `TimeRangeExceeded` | Time range exceeded | LookupEvents span > 30 days or outside 90-day window | Adjust time range (max 30 days, within 90 days) |
-| `ServiceUnavailable` | Service unavailable | Temporary service issue | Retry with backoff; check service health |
-| `InsightTypeNotAvailable` | Insight type not available | Invalid type or not yet enabled | Use valid types: IpInsight, ApiCallRateInsight, ApiErrorRateInsight, AkInsight, PolicyChangeInsight, PasswordChangeInsight, TrailConcealmentInsight |
-| `InternalError` | Internal error | Server-side error | Retry; if persists, contact support |
+Product codes below are the ones the 2020-07-06 OpenAPI actually documents. Codes that
+older drafts invented (`InvalidEventType`, `TimeRangeExceeded`, `QuotaExceeded`,
+`DependencyViolation`, `AccessKeyNotFoundException`) do not exist — do not match on them.
+
+| Error Code | Trigger | Common Causes | Resolution |
+|------------|---------|---------------|------------|
+| `TrailNotFoundException` | DeleteTrail / StartLogging / StopLogging / GetTrailStatus / UpdateTrail / `*DataEventSelector` | Trail name wrong or trail deleted | `aliyun actiontrail DescribeTrails` and verify `$.TrailList[].Name` |
+| `TrailAlreadyExistsException` | CreateTrail | Duplicate name in the account | Different name, or `UpdateTrail` the existing one |
+| `InvalidTrailNameException` | CreateTrail / UpdateTrail | Name violates 6–36 chars, lowercase-letter start, `[a-z0-9_-]` | Rename |
+| `InvalidDeliveryConfigurationException` | CreateTrail / UpdateTrail | None of OSS / SLS / MaxCompute specified | Set one delivery target |
+| `InvalidPrefixException` | CreateTrail / UpdateTrail | `OssKeyPrefix` illegal | Letter start, 6–32 chars |
+| `RepeatOssBucket` | CreateTrail / UpdateTrail | Bucket already bound to another trail | Change trail or bucket |
+| `SlsProjectDoesNotExistException` | CreateTrail / UpdateTrail | Wrong `SlsProjectArn` | Verify ARN |
+| `BucketDoesNotExistException` | CreateTrail / UpdateTrail | Bucket missing or wrong region | Create the bucket |
+| `InsufficientBucketPolicyException` / `InsufficientSlsPolicyException` | CreateTrail / UpdateTrail | Service-linked role lacks access | Fix bucket / SLS project policy |
+| `MaximumNumberOfTrailsExceededException` | CreateTrail | **5 trails per region** reached | Delete unused trails |
+| `MaximumNumberOfOrganizationTrailExceeded` | CreateTrail | Second organization trail | One organization trail per account |
+| `NotAllowCreateOrganizationTrail` | CreateTrail | Account not eligible | Open a ticket |
+| `InvalidParameterCombination` | LookupEvents / LookupInsightEvents | `EndTime` earlier than `StartTime` | Swap bounds |
+| `InvalidParameterStartTime` / `InvalidParameterEndTime` | LookupEvents / LookupInsightEvents | Not ISO 8601 UTC (`YYYY-MM-DDThh:mm:ssZ`) | Reformat |
+| `InvalidParameterDateOutOfRange` | LookupInsightEvents | Query span > **30 days** | Shrink the window |
+| `InvalidParameterStartTimeOutOfDate` | LookupInsightEvents | Start time beyond **90 days** | Query within retention or use trail delivery |
+| `InvalidParameterStartTimeExceedsCurrent` | LookupInsightEvents | Start time in the future | Fix clock / arg |
+| `InvalidTimeRangeException` | GetInsightsEventsCount / LookupInsightEvents | Span > **30 days** or end ≤ start | Shrink / reorder |
+| `InvalidQueryParameter` | LookupEvents / LookupInsightEvents / `GetAccessKeyLastUsed*` | Bad flag name or value (e.g. `--EventName` instead of `--LookupAttribute`) | Follow `aliyun actiontrail <Api> --help` |
+| `InsightTypeNotAvailable` / `InsightTypeNotValid` | EnableInsight / DisableInsight | Unknown or misspelled type | Use one of the 7 valid types |
+| `InsightSelectorDoesNotExistException` | `Get`/`PutInsightSelectors` | Selector not configured for the trail | `PutInsightSelectors` first |
+| `IncompleteSignature` | Any | Wrong secret / signing mode / clock skew | Re-check credentials and system time |
+| `Forbidden` / `NoPermission` | Any | RAM policy missing | Attach ActionTrail read/manage policy |
+| `InvalidAccessKeyId.*` / `Forbidden.AccessKeyDisabled` | Any | AccessKey disabled or deleted | Rotate credentials (`aliyun ram UpdateAccessKey --Status Active`) |
+| `Throttling` / `Throttling.User` | Any | Rate limit hit | Backoff. `LookupEvents` and `LookupInsightEvents` allow **10 calls/s**; `DescribeTrails`, `GetTrailStatus`, `DescribeRegions` **100 calls/s** |
+| `ServiceUnavailable` / `RequestError` | Any | Transient infra / network | Retry with backoff |
+
+> CLI-side errors (`ERROR: '--X' is not a valid parameter or flag`, `exit 2`;
+> `required parameters not assigned`, `exit 3`) never reach the server. Fix the flag.
 
 ## Diagnostic Steps
 
 ### Step 1: Verify Credentials
 
 ```bash
-# Check if credentials are set
 test -n "$ALIBABA_CLOUD_ACCESS_KEY_ID" && echo "AK set" || echo "AK missing"
 test -n "$ALIBABA_CLOUD_ACCESS_KEY_SECRET" && echo "Secret set" || echo "Secret missing"
-test -n "$ALIBABA_CLOUD_REGION_ID" && echo "Region set" || echo "Region missing"
 
-# Test basic API access
+# Basic reachability probe (returns regions, not trails)
 aliyun actiontrail DescribeRegions
 ```
 
@@ -42,31 +56,32 @@ aliyun actiontrail DescribeRegions
 # List all trails
 aliyun actiontrail DescribeTrails
 
-# Check specific trail status
+# Check one trail's status
 aliyun actiontrail GetTrailStatus --Name {{user.trail_name}}
 ```
 
 ### Step 3: Verify Event Delivery
 
 ```bash
-# Check if logging is enabled
+# Delivery health: IsLogging, LatestDeliveryError, OSS/SLS store status
 aliyun actiontrail GetTrailStatus --Name {{user.trail_name}}
 
-# Look for recent events
+# Look for recent events (no filter = last 7 days)
 aliyun actiontrail LookupEvents --MaxResults 10
 ```
 
 ### Step 4: Check Quotas
 
+`DescribeUserTrailCount` is **SDK-only**; derive the count from the CLI:
+
 ```bash
-# Check trail count
-aliyun actiontrail DescribeUserTrailCount
+aliyun actiontrail DescribeTrails | jq '.TrailList | length'
 ```
 
 ### Step 5: Check Insight Configuration
 
 ```bash
-# List enabled insight types
+# Lists a map: {"IpInsight":"Enable", ...}
 aliyun actiontrail GetInsightTypes
 ```
 
@@ -74,7 +89,7 @@ aliyun actiontrail GetInsightTypes
 
 ### Issue: Trail Created but No Events Being Delivered
 
-**Cause:** Trails are created in disabled state by default.
+**Cause:** Trails are created in `Fresh` (disabled) state by default.
 
 **Fix:**
 
@@ -86,21 +101,29 @@ aliyun actiontrail StartLogging --Name {{user.trail_name}}
 
 **Possible causes:**
 
-1. Time range is outside the 90-day retention window
-2. Time range exceeds 30 days
-3. No matching events for the specified filters
-4. Event type filter is too restrictive
+1. Time range outside the 90-day retention window
+2. No matching events for the filters
+3. Filters too narrow (max **two** `LookupAttribute` items per call)
 
 **Fix:**
 
-- Verify time range is within the last 90 days
-- Ensure time range span ≤ 30 days
-- Broaden filter criteria
-- Remove filters one by one to identify the restrictive one
+```bash
+# Start from the default 7-day window, then narrow down
+aliyun actiontrail LookupEvents --MaxResults 50
 
-### Issue: Cannot Create Trail — QuotaExceeded
+# Add filters one at a time (max 2 at once)
+aliyun actiontrail LookupEvents \
+  --LookupAttribute.1.Key ServiceName --LookupAttribute.1.Value Ecs \
+  --MaxResults 50
+```
 
-**Cause:** Maximum 5 trails per region.
+Time caps: `LookupEvents` has no documented 30-day API cap, but older events
+(> 90 days) are not retained unless a trail delivers them to OSS/SLS.
+`LookupInsightEvents` **does** cap the span at 30 days and the start at 90 days.
+
+### Issue: Cannot Create Trail — Too Many Trails
+
+**Cause:** `MaximumNumberOfTrailsExceededException` — max 5 trails per region.
 
 **Fix:**
 
@@ -108,7 +131,7 @@ aliyun actiontrail StartLogging --Name {{user.trail_name}}
 # List existing trails
 aliyun actiontrail DescribeTrails
 
-# Delete unused trails
+# Delete unused trails (destructive — confirm with user first)
 aliyun actiontrail DeleteTrail --Name {{unused_trail_name}}
 ```
 
@@ -116,67 +139,81 @@ aliyun actiontrail DeleteTrail --Name {{unused_trail_name}}
 
 **Possible causes:**
 
-1. AccessKey ID is incorrect
-2. AccessKey has never been used
-3. AccessKey was used more than 90 days ago
-
-**Fix:**
-
-- Verify the AccessKey ID
-- Check if the AccessKey exists in RAM
-- Use LookupEvents with the AccessKey ID filter to find historical usage
-
-### Issue: Insight Events Not Appearing After Enabling
-
-**Cause:** Insight events take at least 24 hours to generate after enabling.
-
-**Fix:**
-
-- Wait at least 24 hours after enabling the InsightType
-- Verify the InsightType is enabled: `aliyun actiontrail GetInsightTypes`
-- Check if there are enough historical events for analysis (requires 7 days of data)
-
-### Issue: InsightTypeNotAvailable Error
-
-**Cause:** The specified InsightType is invalid or not yet available.
+1. AccessKey ID wrong (parameter is `--AccessKey`)
+2. `Events` / `Ips` / `Resources` called without `--ServiceName` (required)
+3. AccessKey never used, or last used > 90 days ago
 
 **Fix:**
 
 ```bash
-# List valid InsightType values
-# Valid types: IpInsight, ApiCallRateInsight, ApiErrorRateInsight,
-#              AkInsight, PolicyChangeInsight, PasswordChangeInsight,
-#              TrailConcealmentInsight
+aliyun actiontrail GetAccessKeyLastUsedInfo --AccessKey {{user.access_key_id}}
+aliyun actiontrail GetAccessKeyLastUsedEvents --AccessKey {{user.access_key_id}} --ServiceName Ecs --PageSize 50
 
-# Check which types are already enabled
-aliyun actiontrail GetInsightTypes
+# Historical usage that predates the last-used summary
+aliyun actiontrail LookupEvents \
+  --LookupAttribute.1.Key EventAccessKeyId --LookupAttribute.1.Value {{user.access_key_id}}
 ```
+
+### Issue: Insight Events Not Appearing After Enabling
+
+**Cause:** Insight events take at least 24 hours to generate after enabling, and the
+analysis needs ~7 days of historical management events.
+
+**Fix:**
+
+- Wait at least 24 hours after enabling the InsightType
+- Verify state: `aliyun actiontrail GetInsightTypes` → `{"<type>": "Enable"}`
+- Check enough history exists (7 days)
+
+### Issue: InsightTypeNotAvailable Error
+
+**Cause:** Invalid or misspelled InsightType.
+
+**Fix:** Use one of `IpInsight`, `ApiCallRateInsight`, `ApiErrorRateInsight`,
+`AkInsight`, `PolicyChangeInsight`, `PasswordChangeInsight`, `TrailConcealmentInsight`;
+check current state with `aliyun actiontrail GetInsightTypes`.
 
 ### Issue: Trail Deletion Fails
 
 **Possible causes:**
 
-1. Trail has active data event selectors
-2. Trail has active delivery history jobs
+1. Trail name wrong — the only documented `DeleteTrail` error is `TrailNotFoundException`
+2. A data event selector still references the trail
 
 **Fix:**
 
 ```bash
-# List data event selectors
-aliyun actiontrail ListDataEventSelectors --TrailName {{user.trail_name}}
+# List selectors (account-wide), then filter for this trail
+aliyun actiontrail ListDataEventSelectors --MaxResults 20 \
+  | jq --arg t {{user.trail_name}} '.Data.DataEventSelectorInfos[]? | select(.TrailName == $t)'
 
-# Delete data event selectors first if any
+# Clear the selector config for the trail (destructive — confirm with user)
 aliyun actiontrail DeleteDataEventSelector --TrailName {{user.trail_name}}
 
-# Then retry deletion
+# Retry deletion
 aliyun actiontrail DeleteTrail --Name {{user.trail_name}}
 ```
+
+### Issue: `--EventType` / `--ServiceName` / `--EventName` Rejected
+
+**Cause:** Those are not LookupEvents flags. CLI exits 2 with
+`'--EventType' is not a valid parameter or flag`.
+
+**Fix:** Use `--LookupAttribute.1.Key <key> --LookupAttribute.1.Value <value>`
+(see `references/cli-usage.md` for the valid key table).
+
+### Issue: `ListDataEventSelectors --TrailName` Rejected
+
+**Cause:** The operation takes no trail filter — only `--MaxResults` / `--NextToken`.
+
+**Fix:** Filter the response client-side on `TrailName` (see the jq above).
 
 ## Best Practices
 
 1. **Enable trails immediately** after creation with `StartLogging`
 2. **Use descriptive trail names** for easy identification
-3. **Monitor delivery metrics** with `DescribeTrailDeliveryMetricData`
+3. **Monitor delivery health** with `GetTrailStatus` (`LatestDeliveryError`,
+   `OssBucketStatus`, `SlsLogStoreStatus`) — `DescribeTrailDeliveryMetricData` is SDK-only
 4. **Set up SLS delivery** for real-time event analysis and alerting
 5. **Enable insight** for anomaly detection on API call patterns
 6. **Regularly audit AccessKeys** using the AccessKey audit APIs

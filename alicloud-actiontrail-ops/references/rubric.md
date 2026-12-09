@@ -90,7 +90,7 @@ event lookup, delivery config) and **GCL cross-check runs** that call
 
 **Mandatory trace fields:**
 
-- `iterations[].generator.command` — full CLI with filters (`--StartTime`, `--EventName`, etc.)
+- `iterations[].generator.command` — full CLI with filters (`--StartTime`, `--LookupAttribute.n.Key/.Value`, etc.)
 - `iterations[].generator.request_id` — from ActionTrail / OpenAPI response
 - Cross-check: path to input `gcl-trace-*.json` and finding list (`PHANTOM_PASS`, etc.)
 
