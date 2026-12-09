@@ -5,11 +5,22 @@ Product-local backlog for 配置审计 Cloud Config (CLI product `config`, API 2
 ## Initial delivery (T1–T6)
 
 - [x] Wrapper chain: `scripts/config-harness-wrapper.sh`, `scripts/config-skillopt-wrapper.sh`, `scripts/harness-lib.sh`
-- [x] `SKILL.md`: trigger/scope, Runtime Rules (`EXECUTION MANDATORY RULE`), execution flows, Safety Gate
+- [x] `SKILL.md`: trigger/scope, Runtime Rules (`EXECUTION MANDATORY RULE`), flow index, Safety Gate
+- [x] `references/execution-flows.md`: flows 0–6 (pre-flight → execute → validate → recover) + operating rules
 - [x] Core references: `core-concepts.md`, `api-sdk-usage.md`, `cli-usage.md`
 - [x] Ops references: `troubleshooting.md`, `integration.md`, `monitoring.md`, `well-architected-assessment.md`, `prompt-examples.md`
-- [x] Assets: `assets/eval_queries.json` (20 queries, 10 true / 10 false), `assets/example-config.yaml`
+- [x] Assets: `assets/eval_queries.json` (20 queries, 10 positive / 10 negative, canonical `{queries, negative_queries}` schema), `assets/example-config.yaml`
 - [x] GCL: `references/rubric.md` + `references/prompt-templates.md` (classification `required`, `max_iter=2`, `rubric_version 1.0.0`)
+
+## Review follow-ups (2026-12-09)
+
+- [x] Moved flows 0–6 out of `SKILL.md` into `references/execution-flows.md`; `SKILL.md` 972 → 622 lines.
+- [x] Corrected `StartConfigurationRecorder`: it takes only `--EnterpriseEdition` (default all-type scope, no scope list, no CLI off-switch); custom scope is the deprecated `PutConfigurationRecorder --ResourceTypes`. Legacy "Operation 5 (`StartConfigurationRecorder`)" cross-reference removed.
+- [x] `scripts/harness-lib.sh`: removed `--Period 300` / `--Timeout 30` injection (Config accepts neither), removed the CMS-style `--Dimensions` probe that called bare `aliyun ecs`, stopped silently shrinking `--StartTime` to 14 days, removed the dead JSON-parameter branch.
+- [x] `assets/eval_queries.json`: DDoS query moved back to negatives (no owner skill), WAF → `alicloud-waf-ops`, SLS alert → `alicloud-sls-ops`; counts 10/10.
+- [x] `references/integration.md`: wrapper chain now matches the scripts (`skillopt-paths.sh` + `skillopt-core-lib.sh` shim → `harness-core-lib.sh`).
+- [ ] Verify `GetAggregateComplianceSummary` / `GetAggregateConfigRuleComplianceSummary` against the 2020-09-07 reference.
+- [x] `--ResourceDeleted` default confirmed `1` (保有中) / `0` (已删除) against the official 2019-01-08 API reference ([ListDiscoveredResources](https://help.aliyun.com/zh/document_detail/2936649.html)).
 
 ## Follow-ups
 

@@ -49,11 +49,6 @@
       "query": "帮我启动一次合规规则的单次评估",
       "expected_skill": "alicloud-config-ops",
       "priority": "P1"
-    },
-    {
-      "query": "开启 DDoS 高防实例的清洗阈值",
-      "expected_skill": "alicloud-config-ops",
-      "priority": "P1"
     }
   ],
   "negative_queries": [
@@ -83,8 +78,8 @@
     },
     {
       "query": "配置 WAF 域名防护规则",
-      "expected_skill": "alicloud-dns-ops",
-      "rationale": "Owned by alicloud-dns-ops",
+      "expected_skill": "alicloud-waf-ops",
+      "rationale": "Owned by alicloud-waf-ops",
       "priority": "P1"
     },
     {
@@ -107,8 +102,14 @@
     },
     {
       "query": "配置 SLS 日志告警规则",
-      "expected_skill": "alicloud-cms-ops",
-      "rationale": "Owned by alicloud-cms-ops",
+      "expected_skill": "alicloud-sls-ops",
+      "rationale": "Owned by alicloud-sls-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "开启 DDoS 高防实例的清洗阈值",
+      "expected_skill": null,
+      "rationale": "DDoS protection (Anti-DDoS) settings are owned by the DDoS product; no skill in this repo covers them, and Cloud Config cannot change them",
       "priority": "P1"
     }
   ]

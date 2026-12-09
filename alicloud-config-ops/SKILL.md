@@ -68,6 +68,10 @@ Key product facts that shape every flow:
   `--EnterpriseEdition`; it enables collection with the **default all-type
   scope**. A custom scope requires the deprecated `PutConfigurationRecorder
   --ResourceTypes` (prefer 2020-09-07 `UpdateConfigurationRecorder`, SDK).
+- **The endpoint is site-level, not region-level.** 中国站 `config.cn-shanghai.aliyuncs.com`,
+  国际站 `config.ap-southeast-1.aliyuncs.com` ([集成概览](https://help.aliyun.com/zh/document_detail/2402069.html));
+  `RegionId` picks which region's resources you query, not the host. A wrong
+  host surfaces as `CanNotResolveEndpoint`.
 - **10-minute recording window.** A change that is reverted inside the same
   window may be invisible; do not claim per-mutation forensics.
 - **Configuration history is retained long-term (10 years per product docs).**
@@ -99,32 +103,24 @@ Key product facts that shape every flow:
 
 > Canonical spec: [`AGENTS.md` §0.5](../AGENTS.md#05-product-skill-mission).
 
-Each `alicloud-*-ops` skill is a **domain colleague** that delivers through
-**Harness Engineering** — not a self-contained memory or learning subsystem.
+This skill is a **domain colleague** delivered through **Harness Engineering**
+— not a memory or learning subsystem.
 
-| Pillar | Mission | This skill |
-|--------|---------|------------|
-| **Domain colleague** | Product expertise + assembled context to help humans work smarter — partner, not black box | Cloud Config runbook: pre-flight, `{{user.*}}` / `{{env.*}}` / `{{output.*}}`, delegation rules, read-only worked examples, `assets/eval_queries.json` |
-| **Harnessed delivery** | Complete tasks with explainable, observable outcomes | GCL rubric + prompt templates, wrapper-first CLI ([Runtime Rules](#runtime-rules-mandatory)), diagnostic logging, wrapper traces |
+| Pillar | This skill |
+|---|---|
+| **Domain colleague** | Cloud Config runbook: pre-flight, `{{user.*}}` / `{{env.*}}` / `{{output.*}}`, delegation rules, read-only worked examples, `assets/eval_queries.json` |
+| **Harnessed delivery** | GCL rubric + prompt templates, wrapper-first CLI ([Runtime Rules](#runtime-rules-mandatory)), diagnostic logging, wrapper traces |
 
-**Collaboration posture (bounded autonomy):**
+**Bounded autonomy:** ask once and reuse variables; state the audit window and
+scope explicitly; HALT when pre-flight fails, credentials are missing, or risk
+exceeds the rubric; every side-effect operation needs explicit confirmation in
+this session; never bypass the wrapper.
 
-| Role | Behavior |
-|------|----------|
-| **Colleague** | Ask once, reuse variables; state the audit window and scope explicitly; never print credentials |
-| **Partner** | Delegate cross-product work via Delegation Rules; share `SKILLOPT_SESSION_ID`; no duplicated peer-skill logic |
-| **Subordinate** | HALT when pre-flight fails, credentials are missing, or risk exceeds the rubric; every side-effect operation requires explicit user confirmation; never bypass the wrapper without confirmed absence |
-
-**How this skill improves over time** (two sources — do not conflate):
-
-| Source | Owner | This skill's duty |
-|--------|-------|-------------------|
-| **Artifact evolution** | Skill authors, generator, `AGENTS.md` §11 self-review | Improve runbooks, rubric, troubleshooting, eval queries |
-| **Runtime signals** | `gcl-runner-ops`, `skillopt-ops`, repo batch tooling | **Consume** platform feedback when provided; **do not** add memory / Reflexion / LLM-evolution sections here |
-
-**Non-goals** (platform-owned, `AGENTS.md` §16.8): Layer 1/2 memory indexing,
-Reflexion report generation, trace-retention policy, offline LLM runbook
-mining as skill-owned workflows.
+**Improvement sources (do not conflate):** artifact evolution (authors,
+generator, `AGENTS.md` §11 self-review) vs runtime signals (consumed from
+`gcl-runner-ops` / `skillopt-ops`). **Non-goals** (`AGENTS.md` §16.8): Layer 1/2
+memory indexing, Reflexion reports, trace-retention policy, offline runbook
+mining — platform-owned.
 
 ## Runtime Rules (MANDATORY)
 
@@ -294,74 +290,24 @@ Wrapper contract (arguments are passed through unchanged):
   2019-01-08 API reference. Confirm against a live `--output json` response
   before hard-coding a new path; do not guess beyond the documented ones.
 
-### Centralized JSON Paths
+### Response Contracts
 
-Declared once here; every flow and reference reuses these paths.
+Container names, per-field types, the complete JSONPath catalog, and the
+poll/wait table for state transitions live in **one** place:
+[api-sdk-usage.md](references/api-sdk-usage.md). Load it before parsing any
+response; do not re-derive paths from memory.
 
-```text
-# List/inventory
-$.RequestId                                          # every response
-$.DiscoveredResourceProfiles.TotalCount             # total discovered resources
-$.DiscoveredResourceProfiles.PageNumber             # pagination echo
-$.DiscoveredResourceProfiles.PageSize
-$.DiscoveredResourceProfiles.DiscoveredResourceProfileList[]  # resource entries
-  .AccountId .Region .ResourceId .ResourceName
-  .ResourceType .ResourceStatus .ResourceCreationTime
-  .ResourceDeleted .Tags
-$.ResourceTypes[]                                    # GetSupportedResourceTypes
+Three field semantics are load-bearing and repeated here because a wrong read
+changes the answer:
 
-# Single resource / timeline
-$.DiscoveredResourceDetail.ResourceId .ResourceType .Region  # single resource
-$.DiscoveredResourceDetail.Configuration .Tags .ResourceStatus .ResourceDeleted
-$.ResourceConfigurationTimeline.ConfigurationList[]  # config timeline entries
-  .CaptureTime .ConfigurationDiff .ResourceEventType
-$.ResourceConfigurationTimeline.NextToken            # continuation token
-$.ResourceConfigurationTimeline.TotalCount           # total changes in window
+- `ResourceDeleted`: `1` retained, `0` deleted.
+- `ConfigurationRecorderStatus`: `REGISTERED` recording / `REGISTRABLE` not yet
+  enabled / `BUILDING` initializing.
+- `Configuration` inside compliance-timeline entries is a JSON **string**;
+  parse it before reading per-rule `complianceType`.
 
-# Rules / compliance
-$.ConfigRules.TotalCount
-$.ConfigRules.ConfigRuleList[]                       # .ConfigRuleId .ConfigRuleState .RiskLevel
-$.ConfigRule                                         # rule detail object
-$.ComplianceSummary                                  # account compliance rollup
-$.GroupedResourceCounts.GroupedResourceCountList[]   # counts by group
-$.ComplianceResult.Compliances[]                     # DescribeCompliance counts
-$.ComplianceResult.TotalCount
-$.EvaluationResults.EvaluationResultList[]           # DescribeEvaluationResults entries
-$.EvaluationResults.TotalCount
-```
-
-### Response Field Table
-
-| Operation | JSON Path | Type | Description |
-|-----------|-----------|------|-------------|
-| `ListDiscoveredResources` | `$.DiscoveredResourceProfiles.DiscoveredResourceProfileList[]` | array | Resource entries |
-| `ListDiscoveredResources` | `$.DiscoveredResourceProfiles.TotalCount` | integer | Total matching resources |
-| `DescribeDiscoveredResource` | `$.DiscoveredResourceDetail.Configuration` | string | Captured configuration document |
-| `DescribeDiscoveredResource` | `$.DiscoveredResourceDetail.ResourceDeleted` | integer | `1` retained, `0` deleted |
-| `GetResourceConfigurationTimeline` | `$.ResourceConfigurationTimeline.ConfigurationList[]` | array | Configuration change entries |
-| `GetResourceConfigurationTimeline` | `$.ResourceConfigurationTimeline.NextToken` | string | Continuation token |
-| `DescribeConfigurationRecorder` | `$.ConfigurationRecorder.ConfigurationRecorderStatus` | string | Recorder status (e.g. `REGISTERED`) |
-| `DescribeConfigurationRecorder` | `$.ConfigurationRecorder.ResourceTypes[]` | array | Monitored resource types |
-| `GetSupportedResourceTypes` | `$.ResourceTypes[]` | array | Supported resource types |
-| `GetDiscoveredResourceCounts` | `$.GroupedResourceCounts.GroupedResourceCountList[]` | array | Counts per group |
-| `ListConfigRules` | `$.ConfigRules.ConfigRuleList[]` | array | Rule summaries |
-| `ListConfigRules` | `$.ConfigRules.TotalCount` | integer | Total rules |
-| `DescribeConfigRule` | `$.ConfigRule` | object | Rule detail |
-| `DescribeComplianceSummary` | `$.ComplianceSummary` | object | Compliant / non-compliant rollup |
-| `DescribeCompliance` | `$.ComplianceResult.Compliances[]` | array | Compliance counts per `ComplianceType` |
-| `DescribeCompliance` | `$.ComplianceResult.TotalCount` | integer | Total evaluated resources |
-| `DescribeEvaluationResults` | `$.EvaluationResults.EvaluationResultList[]` | array | Evaluation result entries |
-| `DescribeEvaluationResults` | `$.EvaluationResults.TotalCount` | integer | Total evaluation results |
-
-### Expected State Transitions
-
-| Operation | Initial State | Target State | Poll Interval | Max Wait |
-|-----------|---------------|--------------|---------------|----------|
-| `StartConfigRuleEvaluation` | `ACTIVE` | evaluation result present; state returns to `ACTIVE` | 5s | 300s |
-| `StopConfigRules` | `ACTIVE` | `INACTIVE` | 5s | 60s |
-| `ActiveConfigRules` (deprecated) | `INACTIVE` | `ACTIVE` | 5s | 60s |
-| `DeleteConfigRules` | any | `ConfigRuleNotExists` on describe | 5s | 60s |
-| `StartConfigurationRecorder` | recorder not configured, or existing scope | requested resource types reflected | 5s | 120s |
+Write operations report **per-item** outcomes (`OperateRuleItemList[]`);
+inspect each `Success` / `ErrorCode`, never just the exit code.
 
 ## Quick Start
 
@@ -503,28 +449,21 @@ in every failure report; credentials never are.
 | Error Code | Meaning | Retryable | Agent Action |
 |------------|---------|-----------|--------------|
 | `NoPermission` | RAM action denied | No | HALT; grant the minimal `config:*` action |
-| `MemberNotBelongToMaster` | Member does not belong to your organization | No | HALT; verify account-group/RD membership (2020-09-07) |
-| `AccountNotExisted` | Target account does not exist | No | HALT; verify account/member ID |
 | `ServiceUnavailable` | Temporary service outage | Yes (3) | Backoff 1s / 2s / 4s, then HALT |
 | `ConfigRuleNotExists` | Rule ID not found | No | Refresh `ListConfigRules`; HALT if absent |
-| `ConfigRuleExists` | Rule name conflict | No | Reuse the existing rule or choose a new name |
 | `ExceedMaxRuleCount` | Rule quota exceeded (200/account) | No | HALT; remove unused rules via Flow 6 or request quota |
 | `DeliveryChannelNotExists` | No delivery channel configured | No | HALT; configure SLS/OSS/MNS target first (deprecated write ops) |
-| `DeliveryChannelOssUnreachable` | OSS target unreachable | No | HALT; verify bucket, ARN, and role permissions |
-| `DeliveryChannelSlsUnreachable` | SLS target unreachable | No | HALT; verify project/logstore and permissions |
 | `DeliveryChannelMnsUnreachable` | MNS target unreachable | No | HALT; verify queue/topic and permissions |
 | `Invalid.DeliveryChannelTargetArn.Format` | Malformed target ARN | No | HALT; fix the ARN format |
 | `ProcessIsRunning` | An evaluation is already running | Yes (after completion) | Wait; never start a parallel evaluation |
-| `RDMemberNoPermission` | Member account lacks permission | No | HALT; fix member-account RAM |
 | `CloudConfigServiceRoleNotExisted` | Service-linked role missing | No | HALT; create the Cloud Config service role (console/SDK) |
 | `ConfigRuleStatusNotActive` | Rule is not active | No | Re-read state; enable with confirmation if appropriate |
-| `ConfigRuleStatusNotInActive` | Rule is not inactive | No | Re-read state; do not force the transition |
 | `Invalid.ConfigRuleIds.SizeExceed` | More than 20 rule IDs | No | Split the batch to ≤ 20 |
-| `DryRunOperation` | Request validated with `DryRun`; nothing executed. The 2019-01-08 CLI has no `--DryRun` flag | No | If an SDK call set `DryRun`, re-issue without it after confirmation; otherwise HALT and report `RequestId` |
 | `IdempotentParameterMismatch` | Same token, different parameters | No | Reuse the original parameters or a new token |
-| `IdempotentResultPending` | Idempotent result not ready | Yes | Poll; do not change parameters |
 | `IdempotentRequestInProgress` | Duplicate request in flight | Yes | Wait for the original request |
-| `CreateSLRFail` | Service-linked role creation failed | No | HALT; create the role manually, then retry |
+
+Full catalog (delivery-channel unreachables, member/account-group, SLR
+creation, idempotency): [troubleshooting.md](references/troubleshooting.md).
 
 ### HALT vs Retry
 
@@ -560,7 +499,8 @@ Skill-specific applications:
 
 - **Resource types are queried, never tabulated** (TE-1):
   `./scripts/config-harness-wrapper.sh GetSupportedResourceTypes | jq '[.ResourceTypes[] | (fromjson? // .)] | flatten | sort'`
-- **JSON paths are declared once** in [Centralized JSON Paths](#centralized-json-paths);
+- **JSON paths are declared once** in
+  [api-sdk-usage.md](references/api-sdk-usage.md#json-path-reference-centralized);
   flows and references reuse them (TE-4).
 - **Error rows stay compact** (TE-3): one code per row; full diagnostics live in
   [troubleshooting.md](references/troubleshooting.md).

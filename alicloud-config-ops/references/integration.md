@@ -19,7 +19,7 @@ Never mix them in one flow without stating which surface produced which value.
 |---|---|---|
 | `ALIBABA_CLOUD_ACCESS_KEY_ID` | Yes | AccessKey ID |
 | `ALIBABA_CLOUD_ACCESS_KEY_SECRET` | Yes | AccessKey secret — never log |
-| `ALIBABA_CLOUD_REGION_ID` | Recommended | Region for `config.{region}.aliyuncs.com`; also used by wrapper self-repair |
+| `ALIBABA_CLOUD_REGION_ID` | Recommended | `RegionId` request parameter and wrapper self-repair; the **endpoint** is site-level (see below), not derived from it |
 | `ALIBABA_CLOUD_SECURITY_TOKEN` | No | STS token when assuming a role |
 | `ALIYUN_SKILLS_ROOT` | No | Skills repo root; otherwise derived from git toplevel or the skill directory |
 | `ALIBABA_CLOUD_RUNTIME_DIR` | No | Flat runtime override (keeps traces/logs directly under this dir) |
@@ -67,28 +67,51 @@ committed `.env` (it is gitignored at repo root; verify before adding).
 
 ## Wrapper Chain
 
+The chain below is what `scripts/harness-lib.sh` actually sources (verified
+against the script, not inferred from the shared-core docs):
+
 ```text
-config-skillopt-wrapper.sh   (compat shim, exec)
+config-skillopt-wrapper.sh        (compat shim, exec → canonical)
         │
         ▼
-config-harness-wrapper.sh    (canonical entry; PRODUCT=config)
+config-harness-wrapper.sh         (canonical entry; PRODUCT=config)
         │  source
         ▼
-harness-lib.sh               (product layer: labels, RAM hints, error classification)
+harness-lib.sh                    (product layer: labels, repair policy)
         │  source
-        ▼
-alicloud-runtime-harness-ops/scripts/harness-core-lib.sh   (shared core)
-        │  skillopt_wrap → skillopt_run_aliyun
-        ▼
-aliyun config <Op> ...
+        ├── alicloud-skillopt-ops/scripts/skillopt-paths.sh
+        │       (runtime/log/metric dirs under ${SKILLS_ROOT}/.runtime)
+        └── alicloud-skillopt-ops/scripts/skillopt-core-lib.sh
+                (legacy shim → sources the canonical core below)
+                        │
+                        ▼
+        alicloud-runtime-harness-ops/scripts/harness-core-lib.sh
+                (shared core: tracing, retry, circuit breaker,
+                 SKILLOPT_HARNESS_LIB_VERSION)
+                        │
+                        ▼
+        skillopt_wrap → skillopt_run_aliyun → aliyun config <Op> ...
 ```
 
 | File | Role |
 |---|---|
 | `scripts/config-harness-wrapper.sh` | Canonical entry point; calls `skillopt_wrap config "$SUBCMD" "$@"` |
 | `scripts/config-skillopt-wrapper.sh` | Legacy shim; exits `2` if the canonical wrapper is missing, else `exec`s it |
-| `scripts/harness-lib.sh` | Product-local SkillOpt layer; sets `SKILLOPT_LOG_LABEL=CONFIG-SkillOpt`, `SKILLOPT_SKILL_TAG=alicloud-config-ops` |
-| `alicloud-runtime-harness-ops/scripts/harness-core-lib.sh` | Shared tracing/retry/circuit-breaker core (version `0.1.0`) |
+| `scripts/harness-lib.sh` | Product-local layer: sets `SKILLOPT_LOG_LABEL=CONFIG-SkillOpt`, `SKILLOPT_SKILL_TAG=alicloud-config-ops`, and owns the Config repair policy (read-only actions only; no invented flags) |
+| `alicloud-skillopt-ops/scripts/skillopt-core-lib.sh` | Legacy path shim that sources the canonical core; kept because `harness-lib.sh` sources it |
+| `alicloud-runtime-harness-ops/scripts/harness-core-lib.sh` | Canonical shared core (version `0.1.0`), including `invocation` trace emission |
+
+Repair policy consequences (Config-specific):
+
+- Only `Describe*` / `List*` / `Get*` actions are auto-repaired; mutating actions
+  never retry.
+- `Throttling` / `ServiceUnavailable` retry the **same** parameters with
+  backoff. No `--Period` or `--Timeout` flag is ever injected — Config has
+  neither.
+- A rejected time window is **never** silently shrunk (Config retains history
+  ~10 years; narrowing would answer a different question).
+- `ResourceNotFound` never probes other products; it tells the operator to
+  re-list the owning collection (`ListConfigRules` / `DescribeDeliveryChannels`).
 
 Invocation forms:
 
@@ -220,7 +243,9 @@ func main() {
         AccessKeyId:     tea.String(os.Getenv("ALIBABA_CLOUD_ACCESS_KEY_ID")),
         AccessKeySecret: tea.String(os.Getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET")),
         RegionId:        tea.String(region),
-        Endpoint:        tea.String("config." + region + ".aliyuncs.com"),
+        // Site-level endpoint (中国站 config.cn-shanghai.aliyuncs.com,
+        // 国际站 config.ap-southeast-1.aliyuncs.com), not config.<region>.
+        Endpoint:        tea.String("config.cn-shanghai.aliyuncs.com"),
     }
     client, err := config.NewClient(cfg)
     if err != nil {
@@ -237,9 +262,10 @@ func main() {
 }
 ```
 
-[INFERENCE] The `config.{region}.aliyuncs.com` pattern follows the documented example
-`config.ap-southeast-1.aliyuncs.com`; confirm the exact regional host for your region before
-pinning it in a long-lived script.
+Cloud Config's endpoint is **site-level**: 中国站 `config.cn-shanghai.aliyuncs.com`,
+国际站 `config.ap-southeast-1.aliyuncs.com`, with VPC variants `config-vpc.<site-region>`
+([集成概览](https://help.aliyun.com/zh/document_detail/2402069.html)). `RegionId` still
+selects which region's resources you query; it does not select the host.
 
 ## Cross-Skill Delegation
 

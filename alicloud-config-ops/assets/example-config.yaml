@@ -92,7 +92,8 @@ safety:
     - StartConfigRuleEvaluation               # triggers a new evaluation, rewrites compliance results
     - StopConfigRules                         # stops compliance monitoring for the rule
     - DeleteConfigRules                       # irreversible: rule + evaluation history removed
-    - StartConfigurationRecorder              # enables resource tracking
+    - StartConfigurationRecorder              # enables resource tracking (default all-type scope; only --EnterpriseEdition)
+    - PutConfigurationRecorder                # deprecated: replaces the custom resource-type scope
     - PutDeliveryChannel                      # changes where audit data is delivered
   double_confirmation:
     - DeleteConfigRules

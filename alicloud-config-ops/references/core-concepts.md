@@ -19,8 +19,8 @@ It is **not** an API-call audit log (that is ActionTrail) and **not** a host sec
 | Product | Config (配置审计) |
 | CLI API version | `2019-01-08` (25 operations, some deprecated) |
 | Current OpenAPI version | `2020-09-07` (account groups, compliance packs, remediation — SDK/OpenAPI only) |
-| Endpoint (intl. example) | `config.ap-southeast-1.aliyuncs.com` |
-| Endpoint pattern [INFERENCE] | `config.{regionId}.aliyuncs.com` |
+| Endpoint (中国站 / 国际站) | `config.cn-shanghai.aliyuncs.com` / `config.ap-southeast-1.aliyuncs.com` |
+| Endpoint is site-level, not region-level | follows the account's site, not the target region ([集成概览](https://help.aliyun.com/zh/document_detail/2402069.html)) |
 | RAM action prefix | `config:` |
 
 ## Product Model
@@ -162,7 +162,7 @@ Operational limits learned from the API surface:
 
 ```text
 RAM credentials (config:*)
-    └── Cloud Config API (config.{region}.aliyuncs.com)
+    └── Cloud Config API (config.cn-shanghai.aliyuncs.com  # 中国站; 国际站 = ap-southeast-1)
             ├── Inventory / timeline      ← cloud service resource query APIs
             ├── Rules                     ← Function Compute (custom rules)
             ├── Remediation               ← OOS templates / Function Compute

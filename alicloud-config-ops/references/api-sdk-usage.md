@@ -7,11 +7,11 @@
 | Property | Value |
 |---|---|
 | Product | Config (配置审计) |
-| CLI version | `2019-01-08` — 25 operations |
+| CLI version | `2019-01-08` — 25 operations (the API reference itself is labeled 不推荐; the CLI exposes no newer version, so this is the only callable surface) |
 | Current version | `2020-09-07` — not reachable from `aliyun config` |
 | Style | RPC |
-| Endpoint (official example) | `config.ap-southeast-1.aliyuncs.com` |
-| Endpoint pattern [INFERENCE] | `config.{regionId}.aliyuncs.com` |
+| Endpoint (中国站 / 国际站) | `config.cn-shanghai.aliyuncs.com` / `config.ap-southeast-1.aliyuncs.com` |
+| Endpoint is site-level, not region-level | follows the account's site, not the target region ([集成概览](https://help.aliyun.com/zh/document_detail/2402069.html)) |
 | API Explorer | <https://api.alibabacloud.com/api/Config/2019-01-08> |
 | RAM action prefix | `config:` (e.g. `config:ListDiscoveredResources`) |
 
@@ -331,6 +331,24 @@ it as a single element holding a JSON-array string:
 Handle both. [INFERENCE] The sample is likely a documentation rendering artifact; normalize with
 `jq '[.ResourceTypes[] | (fromjson? // .)] | flatten'` and verify against a live response.
 
+## Response Fields
+
+Two field semantics are load-bearing (full nested catalog: sections above):
+
+- `ResourceDeleted`: `1` retained, `0` deleted.
+- `ConfigurationRecorderStatus`: `REGISTERED` = recording; `REGISTRABLE` = not
+  yet enabled; `BUILDING` = initializing.
+
+## Expected State Transitions
+
+| Operation | Initial State | Target State | Poll Interval | Max Wait |
+|-----------|---------------|--------------|---------------|----------|
+| `StartConfigRuleEvaluation` | `ACTIVE` | evaluation result present; state returns to `ACTIVE` | 5s | 300s |
+| `StopConfigRules` | `ACTIVE` | `INACTIVE` | 5s | 60s |
+| `ActiveConfigRules` (deprecated) | `INACTIVE` | `ACTIVE` | 5s | 60s |
+| `DeleteConfigRules` | any | `ConfigRuleNotExists` on describe | 5s | 60s |
+| `StartConfigurationRecorder` | not configured (`REGISTRABLE`) | `ConfigurationRecorderStatus` = `REGISTERED` (default all-type scope) | 5s | 120s |
+
 ## Pagination
 
 Two distinct schemes — do not mix them.
@@ -374,7 +392,7 @@ write CLI command lines for these — use the Go SDK (see [integration.md](integ
 |---|---|
 | Account groups | `CreateAggregator`, `UpdateAggregator`, `DeleteAggregators`, `ListAggregators`, `GetAggregator` |
 | Resource (v2 / advanced) | `GetDiscoveredResource`, `ListResourceRelations`, `ListResourcesByAdvancedSearch`, `GenerateResourceInventory`, `GetDiscoveredResourceCountsGroupByRegion`, `ListSupportedProducts` |
-| Rules (v2) | `CreateConfigRule`, `UpdateConfigRule`, `GetConfigRule`, `DeactiveConfigRules`, `IgnoreEvaluationResults`, `RevertEvaluationResults`, `ListManagedRules`, `PutEvaluations` |
+| Rules (v2) | `CreateConfigRule`, `UpdateConfigRule`, `GetConfigRule`, `ActiveConfigRules`, `DeactiveConfigRules`, `IgnoreEvaluationResults`, `RevertEvaluationResults`, `ListManagedRules`, `PutEvaluations` |
 | Compliance packs | `CreateCompliancePack`, `UpdateCompliancePack`, `ListCompliancePacks`, `GetCompliancePack`, `DeleteCompliancePacks`, `GetConfigRuleComplianceByPack` |
 | Remediation | `CreateRemediation`, `UpdateRemediation`, `ListRemediations`, `StartRemediation`, `ListRemediationExecutions` |
 | Delivery channels (v2) | `CreateConfigDeliveryChannel`, `UpdateConfigDeliveryChannel`, `ListConfigDeliveryChannels`, `GetConfigDeliveryChannel` |
@@ -412,11 +430,14 @@ import (
     "github.com/alibabacloud-go/tea/tea"
 )
 
+// Site-level endpoint, NOT per-resolution-region: pick the account's site.
+siteEndpoint := "config.cn-shanghai.aliyuncs.com" // 国际站: config.ap-southeast-1.aliyuncs.com
+
 cfg := &openapi.Config{
     AccessKeyId:     tea.String(os.Getenv("ALIBABA_CLOUD_ACCESS_KEY_ID")),
     AccessKeySecret: tea.String(os.Getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET")),
     RegionId:        tea.String(os.Getenv("ALIBABA_CLOUD_REGION_ID")),
-    Endpoint:        tea.String("config." + os.Getenv("ALIBABA_CLOUD_REGION_ID") + ".aliyuncs.com"),
+    Endpoint:        tea.String(siteEndpoint),
 }
 client, err := config.NewClient(cfg)
 ```

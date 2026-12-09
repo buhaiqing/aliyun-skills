@@ -69,7 +69,7 @@ configuration timeline.
 | 11 | `DescribeConfigRule` | CLI 2019-01-08 | read |
 | 12 | `DescribeDeliveryChannels` (deprecated op, read-only use) | CLI 2019-01-08 | read |
 | 13 | `DescribeConfigurationRecorder` + `DescribeDeliveryChannels` (+ SLS freshness) | CLI 2019-01-08 | read |
-| 14 | `GetAggregateComplianceSummary` | SDK 2020-09-07 | read |
+| 14 | `GetAggregateComplianceSummary` (`[UNVERIFIED name]` — confirm against the 2020-09-07 reference before use; aggregate equivalents may be `GetAggregateConfigRuleComplianceSummary`) | SDK 2020-09-07 | read |
 | 15 | `ListAggregators` | SDK 2020-09-07 | read |
 
 ## Expected Agent Behavior

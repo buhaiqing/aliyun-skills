@@ -60,9 +60,10 @@ Run these in order; stop at the first failure. Every step is read-only.
    If the CLI reports `CanNotResolveEndpoint` / `unknown endpoint for
    config/<region>`, endpoint discovery (the Location service) could not run —
    usually a disabled or limited AK. Verify the AK is active, or pin the
-   endpoint explicitly: `--endpoint config.<region>.aliyuncs.com` (pattern used
-   by the SDK examples in `api-sdk-usage.md`; confirm against the product
-   endpoint list).
+   endpoint explicitly. Cloud Config's endpoint is **region-independent**: it is
+   fixed by the account's site (中国站 `config.cn-shanghai.aliyuncs.com`, 国际站
+   `config.ap-southeast-1.aliyuncs.com`), not by the target resource's region
+   ([官方集成概览](https://help.aliyun.com/zh/document_detail/2402069.html)).
 
 2. **Service enabled and recorder healthy.**
 
@@ -212,10 +213,18 @@ also destroys the service's ability to collect data.
 - The CLI resolves product endpoints through the Location service, which needs
   an active AccessKey. A disabled AK (`InvalidAccessKeyId.Inactive`) surfaces
   first as an endpoint error.
-- Pin the endpoint for the call:
-  `./scripts/config-harness-wrapper.sh <Op> --endpoint config.<region>.aliyuncs.com ...`
-  (endpoint pattern `config.{regionId}.aliyuncs.com`; verify the exact domain
-  in the product endpoint list before production use).
+- **Config's endpoint is region-independent** — it follows the account's
+  site, not the resource's region:
+
+| 账号站点 | 公网接入地址 | VPC 接入地址 |
+|---|---|---|
+| 中国站 | `config.cn-shanghai.aliyuncs.com` | `config-vpc.cn-shanghai.aliyuncs.com` |
+| 国际站 | `config.ap-southeast-1.aliyuncs.com` | `config-vpc.ap-southeast-1.aliyuncs.com` |
+
+  Source: [集成概览](https://help.aliyun.com/zh/document_detail/2402069.html).
+  `--endpoint config.<target-region>.aliyuncs.com` is **wrong** for regions
+  other than the site's home region; pin the site endpoint instead:
+  `./scripts/config-harness-wrapper.sh <Op> --endpoint config.cn-shanghai.aliyuncs.com ...`
 - The error is client-side, not a Config quota or permission decision.
 
 ### Empty resource inventory
