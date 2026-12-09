@@ -94,9 +94,9 @@ Required env vars: `ALIBABA_CLOUD_ACCESS_KEY_ID`,
 | Query time-series metric | `DescribeMetricList` | namespace/metric/time range valid | [CLI examples](references/cli-usage.md#examples), [SDK](references/api-sdk-usage.md#describemetriclist) |
 | Query latest/top values | `DescribeMetricLast` / `DescribeMetricTop` | dimensions valid | [CLI](references/cli-usage.md) |
 | List products/metrics | `DescribeProjectMeta` / `DescribeMetricMetaList` | paginate/filter | [Core concepts](references/core-concepts.md) |
-| Create/update alarm | `PutMetricAlarm` / `PutResourceMetricRule` | resource + contact group exist; confirm impact | [CLI](references/cli-usage.md#example-2-create-cpu-alarm-rule) |
-| List/export alarms | `DescribeMetricAlarmList` | paginate; save JSON before mutation | [CLI pagination](references/cli-usage.md#pagination) |
-| Delete/disable/silence alarm | `DeleteMetricAlarm`, blacklist APIs | explicit confirmation + rollback | [GCL](references/rubric.md), [CLI](references/cli-usage.md) |
+| Create/update alarm | `PutResourceMetricRule` | resource + contact group exist; confirm impact | [CLI](references/cli-usage.md#example-2-create-cpu-alarm-rule) |
+| List/export alarms | `DescribeMetricRuleList` | paginate; save JSON before mutation | [CLI pagination](references/cli-usage.md#pagination) |
+| Delete/disable/silence alarm | `DeleteMetricRules`, blacklist APIs | explicit confirmation + rollback | [GCL](references/rubric.md), [CLI](references/cli-usage.md) |
 | Monitor groups/contacts | group/contact APIs | delete requires confirmation | [CLI](references/cli-usage.md) |
 | Custom/event monitoring | `PutCustomMetric`, `PutEventRule` | JSON/event pattern valid | [CLI](references/cli-usage.md) |
 | AIOps inspection/storm RCA | multi-metric queries + correlation | verify resources via product skills | [AIOps](references/aiops-inspection.md), [Troubleshooting](references/troubleshooting.md) |
@@ -165,7 +165,7 @@ Load only when explicitly requested:
 | Pillar | Guidance |
 | --- | --- |
 | Security | Least privilege; `{{env.*}}`; mask secrets/contact details |
-| Stability | `EvaluationCount >= 3` for prod; use maintenance windows; verify rollback |
+| Stability | `Escalations.<Level>.Times >= 3` for prod; use maintenance windows; verify rollback |
 | Cost | Prefer `Period=300`; watch metric-query quota; reduce SMS noise |
 | Efficiency | Use templates/groups; query metadata dynamically; avoid duplicate alarms |
 | Performance | Use latest-value APIs for point-in-time checks; batch/paginate lists |
@@ -182,7 +182,7 @@ Core: [Concepts](references/core-concepts.md), [CLI](references/cli-usage.md),
 
 ## Quality Gate (GCL)
 
-Recommended Phase 5 gate (`max_iter=3`). Scrutinize `DeleteMetricAlarm` and
+Recommended Phase 5 gate (`max_iter=3`). Scrutinize `DeleteMetricRules` and
 `DeleteMonitorGroup`: backup current JSON, confirm monitoring coverage impact,
 define rollback, then validate post-state.
 

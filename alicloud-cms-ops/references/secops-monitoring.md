@@ -551,14 +551,14 @@ threat_intelligence_delegation:
 
 ```bash
 # Query recent suspicious events
-aliyun cms QueryMetricList \
+aliyun cms DescribeMetricList \
   --Namespace acs_sas_dashboard \
   --MetricName SuspiciousEventCount \
   --StartTime "$(date -u -d '1 hour ago' '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date -u -v-1H '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null)" \
   --EndTime "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 
 # Query vulnerability status
-aliyun cms QueryMetricList \
+aliyun cms DescribeMetricList \
   --Namespace acs_sas_vul \
   --MetricName VulCount \
   --Dimensions '{"instanceId":"i-ecs-xxx"}'
@@ -603,24 +603,28 @@ aliyun actiontrail LookupEvents \
 ### Security Alarm Configuration
 
 ```bash
-# Create security baseline compliance alarm
-aliyun cms PutAlarmRule \
-  --AlarmName "SecurityBaseline_Compliance_Alarm" \
+# Create security baseline compliance alarm (Critical escalation level)
+aliyun cms PutResourceMetricRule \
+  --RuleId "sec-baseline-compliance" \
+  --RuleName "SecurityBaseline_Compliance_Alarm" \
   --Namespace acs_sas_baseline \
   --MetricName BaselineComplianceRate \
-  --Threshold 70 \
-  --ComparisonOperator "<=" \
-  --Severity "Critical" \
+  --Escalations.Critical.Statistics Average \
+  --Escalations.Critical.ComparisonOperator LessThanOrEqualToThreshold \
+  --Escalations.Critical.Threshold 70 \
+  --Escalations.Critical.Times 1 \
   --ContactGroups "security_team"
 
-# Create AK leak detection alarm
-aliyun cms PutAlarmRule \
-  --AlarmName "AccessKey_Leak_Alarm" \
+# Create AK leak detection alarm (Critical escalation level)
+aliyun cms PutResourceMetricRule \
+  --RuleId "sec-ak-leak" \
+  --RuleName "AccessKey_Leak_Alarm" \
   --Namespace acs_sas_alert \
   --MetricName AccessKeyLeakCount \
-  --Threshold 0 \
-  --ComparisonOperator ">" \
-  --Severity "Critical" \
+  --Escalations.Critical.Statistics Sum \
+  --Escalations.Critical.ComparisonOperator GreaterThanThreshold \
+  --Escalations.Critical.Threshold 0 \
+  --Escalations.Critical.Times 1 \
   --ContactGroups "security_team,ops_team"
 ```
 

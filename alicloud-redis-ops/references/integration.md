@@ -393,16 +393,17 @@ Create monitoring alarms for Redis/Tair instances via CMS:
 
 ```bash
 # Create CPU usage alarm
-aliyun cms PutMetricAlarm \
-  --AlarmName "redis-{{user.instance_id}}-cpu-high" \
+aliyun cms PutResourceMetricRule \
+  --RuleId "redis-{{user.instance_id}}-cpu-high" \
+  --RuleName "redis-{{user.instance_id}}-cpu-high" \
   --Namespace acs_kvstore_dashboard \
   --MetricName CpuUsage \
-  --Dimensions '[{"instanceId":"{{user.instance_id}}"}]' \
-  --Statistics Average \
-  --ComparisonOperator ">=" \
-  --Threshold 80 \
+  --Resources '[{"instanceId":"{{user.instance_id}}"}]' \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator ">=" \
+  --Escalations.Warn.Threshold 80 \
+  --Escalations.Warn.Times 3 \
   --Period 300 \
-  --EvaluationCount 3 \
   --ContactGroups '["{{user.contact_group}}"]'
 ```
 

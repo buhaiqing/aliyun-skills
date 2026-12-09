@@ -222,7 +222,7 @@ REGION="{{env.ALIBABA_CLOUD_REGION_ID}}"
 BASELINE_DROP=$(cat /tmp/nat-baseline-drop-${NAT_ID}.txt)
 
 # Check current DropConnection rate
-CURRENT_DROP=$(aliyun cms QueryMetricList \
+CURRENT_DROP=$(aliyun cms DescribeMetricList \
   --Namespace acs_nat \
   --MetricName DropConnection \
   --Period 60 \

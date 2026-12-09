@@ -344,7 +344,7 @@ rg-acfmvyfsd4znnoi:RDS:rm-bp1xxxxxxxx:RDS-04:2026-06-06
   "fix_commands": [
     "[SUGGESTED] aliyun rds ModifyDBInstanceSpec --DBInstanceId rm-bp1xxxxxxxxxxxx --DBInstanceStorage 200",
     "[AUTO-NOTIFY] aliyun rds InvokeDBAction --DBInstanceId rm-bp1xxxxxxxxxxxx --Command 'CALL mysql.rds_cycle_binlog();'",
-    "[READONLY] aliyun cms DescribeMetricList --Namespace acs_rds_dashboard --MetricName DiskUsage --DBInstanceId rm-bp1xxxxxxxxxxxx"
+    "[READONLY] aliyun cms DescribeMetricList --Namespace acs_rds_dashboard --MetricName DiskUsage --Dimensions '[{\"instanceId\":\"rm-bp1xxxxxxxxxxxx\"}]'"
   ],
   "status": "open",
   "ttl_hours": 168,

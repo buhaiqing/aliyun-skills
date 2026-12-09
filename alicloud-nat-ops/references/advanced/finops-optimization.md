@@ -94,7 +94,7 @@ done
 **Definition:** A NAT Gateway is "underutilized" if **CU utilization < 20% for 7+ consecutive days**.
 
 ```bash
-aliyun cms QueryMetricList \
+aliyun cms DescribeMetricList \
   --Namespace acs_nat \
   --MetricName MaxConnection \
   --Period 86400 \
@@ -146,7 +146,7 @@ aliyun vpc DescribeEipAddresses \
 
 ```bash
 1. Query current CU utilization (7-day average)
-   aliyun cms QueryMetricList --Namespace acs_nat --MetricName MaxConnection
+   aliyun cms DescribeMetricList --Namespace acs_nat --MetricName MaxConnection
 
 2. Compare against spec limits:
    - Small: 1,000 CU → if avg > 800 CU → upgrade to Medium
@@ -229,7 +229,7 @@ aliyun vpc DescribeNatGateways \
 # (Use idle detection script from §3.1)
 
 # Step 3: Check CU utilization (7-day average)
-aliyun cms QueryMetricList \
+aliyun cms DescribeMetricList \
   --Namespace acs_nat \
   --MetricName MaxConnection \
   --Period 86400 \

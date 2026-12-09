@@ -114,16 +114,17 @@ For full CMS workflow, delegate to `alicloud-cms-ops`.
 ### Alarm Rule Example (ECI Quota)
 
 ```bash
-aliyun cms PutMetricAlarm \
-  --AlarmName "ask-eci-vcpu-quota-{{user.cluster_id}}" \
+aliyun cms PutResourceMetricRule \
+  --RuleId "ask-eci-vcpu-quota-{{user.cluster_id}}" \
+  --RuleName "ask-eci-vcpu-quota-{{user.cluster_id}}" \
   --Namespace acs_eci_dashboard \
   --MetricName eci.vcpu.quota.usage \
-  --Dimensions '[{"regionId":"{{user.region}}"}]' \
-  --Statistics Average \
-  --ComparisonOperator ">=" \
-  --Threshold 85 \
+  --Resources '[{"regionId":"{{user.region}}"}]' \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator ">=" \
+  --Escalations.Warn.Threshold 85 \
+  --Escalations.Warn.Times 3 \
   --Period 300 \
-  --EvaluationCount 3 \
   --ContactGroups '["{{user.contact_group}}"]'
 ```
 

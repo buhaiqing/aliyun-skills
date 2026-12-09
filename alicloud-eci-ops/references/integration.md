@@ -121,16 +121,17 @@ For detailed CMS workflows, delegate to `alicloud-cms-ops`.
 
 ```bash
 # ECI container CPU high
-aliyun cms PutMetricAlarm \
-  --AlarmName "eci-cpu-high-{{user.container_group_id}}" \
+aliyun cms PutResourceMetricRule \
+  --RuleId "eci-cpu-high-{{user.container_group_id}}" \
+  --RuleName "eci-cpu-high-{{user.container_group_id}}" \
   --Namespace acs_eci_dashboard \
   --MetricName eci.cpu.usage \
-  --Dimensions '[{"containerGroupId":"{{user.container_group_id}}"}]' \
-  --Statistics Average \
-  --ComparisonOperator ">=" \
-  --Threshold 85 \
+  --Resources '[{"containerGroupId":"{{user.container_group_id}}"}]' \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator ">=" \
+  --Escalations.Warn.Threshold 85 \
+  --Escalations.Warn.Times 3 \
   --Period 300 \
-  --EvaluationCount 3 \
   --ContactGroups '["{{user.contact_group}}"]'
 ```
 

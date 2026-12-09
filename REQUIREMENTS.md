@@ -490,7 +490,7 @@ RAM 是全局服务，大多数 API 使用 `cn-hangzhou` 作为默认区域。�
 | 功能模块 | 操作列表 | 优先级 |
 |----------|----------|--------|
 | 指标查询 | DescribeMetricList, DescribeMetricLast, DescribeMetricData, DescribeMetricTop | P0 |
-| 告警规则 | PutMetricAlarm, DescribeMetricAlarmList, DescribeMetricAlarm, EnableMetricAlarm, DisableMetricAlarm, DeleteMetricAlarm | P0 |
+| 告警规则 | PutResourceMetricRule, DescribeMetricRuleList, EnableMetricRules, DisableMetricRules, DeleteMetricRules | P0 |
 | 监控分组 | CreateMonitorGroup, DescribeMonitorGroups, DeleteMonitorGroup, PutMonitorGroupDynamicRule | P0 |
 | 告警联系人 | PutContact, DescribeContacts, DeleteContact | P0 |
 | 告警联系组 | PutContactGroup, DescribeContactGroups, DeleteContactGroup | P0 |

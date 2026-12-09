@@ -121,16 +121,17 @@ Create monitoring alarms for ACK clusters via CMS:
 
 ```bash
 # Create cluster CPU usage alarm
-aliyun cms PutMetricAlarm \
-  --AlarmName "ack-{{user.cluster_id}}-cpu-high" \
+aliyun cms PutResourceMetricRule \
+  --RuleId "ack-{{user.cluster_id}}-cpu-high" \
+  --RuleName "ack-{{user.cluster_id}}-cpu-high" \
   --Namespace acs_k8s_dashboard \
   --MetricName CpuUsage \
-  --Dimensions '[{"clusterId":"{{user.cluster_id}}"}]' \
-  --Statistics Average \
-  --ComparisonOperator ">=" \
-  --Threshold 80 \
+  --Resources '[{"clusterId":"{{user.cluster_id}}"}]' \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator ">=" \
+  --Escalations.Warn.Threshold 80 \
+  --Escalations.Warn.Times 3 \
   --Period 300 \
-  --EvaluationCount 3 \
   --ContactGroups '["{{user.contact_group}}"]'
 ```
 

@@ -261,10 +261,11 @@ aliyun alidns UpdateGtmAddressPool \
 ### Alert Configuration
 
 ```bash
-# Create CMS alarm for DNS query volume
+# Attach the notification target to the DNS query volume alarm rule
 aliyun cms PutMetricRuleTargets \
   --RuleId "dns_query_volume" \
-  --Targets '[{"Id":"target_1","ARN":"acs:ess:cn-hangzhou:*:scaling_group/scg_123"}]'
+  --Targets.1.Id "target_1" \
+  --Targets.1.Arn "acs:ess:cn-hangzhou:1208863178610000:scalingGroupId/asg-123:scalingRuleId/asr-123"
 ```
 
 ## Compliance Requirements

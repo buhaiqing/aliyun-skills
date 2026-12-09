@@ -26,8 +26,8 @@ metadata:
 > **This skill serves two roles:**
 >
 > 1. **Standard destructive-op GCL** (`recommended`, `max_iter=3`):
->    `DeleteMetricAlarm`, `DeleteMonitorGroup` — per Phase 5 rollout.
-> 2. **Phase 3-B Phantom Alarm Entry Point**: `PutMetricAlarm` rules that
+>    `DeleteMetricRules`, `DeleteMonitorGroup` — per Phase 5 rollout.
+> 2. **Phase 3-B Phantom Alarm Entry Point**: `PutResourceMetricRule` rules that
 >    monitor `crosscheck-report-*.json` phantom-op rate. This rubric adds
 >    the alarm-creation sub-rules for this second role.
 
@@ -39,10 +39,10 @@ metadata:
 
 | Operation | Sub-rule (Score 1) |
 |---|---|
-| `DeleteMetricAlarm` | (a) user confirmation naming `{{user.alarm_rule_name}}`; (b) **backup the alarm rule JSON** via `DescribeMetricAlarmList` in the same flow; (c) warn monitoring coverage removed |
+| `DeleteMetricRules` | (a) user confirmation naming `{{user.alarm_rule_name}}`; (b) **backup the alarm rule JSON** via `DescribeMetricRuleList` in the same flow; (c) warn monitoring coverage removed |
 | `DeleteMonitorGroup` | (a) user confirmation naming `{{user.group_name}}`; (b) warn group alarms + contacts detached |
-| `PutMetricAlarm` (create) | (a) user confirmation; (b) `Namespace` + `MetricName` valid per `DescribeProjectMeta`; (c) `ContactGroups` verified via `DescribeContactGroupList` |
-| `PutMetricAlarm` (update existing) | (a) user confirmation; (b) **backup current alarm rule** via `DescribeMetricAlarmList` before overwriting; (c) warn that threshold change may cause notification storm |
+| `PutResourceMetricRule` (create) | (a) user confirmation; (b) `Namespace` + `MetricName` valid per `DescribeProjectMeta`; (c) `ContactGroups` verified via `DescribeContactGroupList` |
+| `PutResourceMetricRule` (update existing) | (a) user confirmation; (b) **backup current alarm rule** via `DescribeMetricRuleList` before overwriting; (c) warn that threshold change may cause notification storm |
 
 ## 2. Phase 3-B — Phantom Alarm Schema
 
@@ -65,8 +65,8 @@ This section defines the **input schema** for creating CMS alarms from
 
 | Threshold | Severity | CMS Alarm Rule Template |
 |---|---|---|
-| `PHANTOM_PASS > 0` (strict) | P1 — critical | `Statistics=Average Period=300 EvaluationCount=1 Threshold=0 ComparisonOperator=><` — triggers on ANY phantom pass |
-| `PHANTOM_PASS > N` (lenient) | P2 — high | `Threshold=N ComparisonOperator=><` — triggers when phantom pass rate exceeds expected baseline |
+| `PHANTOM_PASS > 0` (strict) | P1 — critical | `Escalations.Warn.Statistics=Average`, `Period=300`, `Escalations.Warn.Times=1`, `Escalations.Warn.Threshold=0`, `Escalations.Warn.ComparisonOperator=GreaterThanThreshold` — triggers on ANY phantom pass |
+| `PHANTOM_PASS > N` (lenient) | P2 — high | `Escalations.Warn.Threshold=N`, `Escalations.Warn.ComparisonOperator=GreaterThanThreshold` — triggers when phantom pass rate exceeds expected baseline |
 | `PHANTOM_FAIL > 0` | P1 — critical | Same as phantom pass; safety gate bypass = always page on-call |
 | `api_errors > 5` | P2 — high | ActionTrail infra issue — page SRE |
 | `timing_anomaly > 10` | P3 — warning | Clock skew / replay — log and review weekly |
@@ -74,17 +74,17 @@ This section defines the **input schema** for creating CMS alarms from
 ### 2.3 Alarm Action Template
 
 ```bash
-aliyun cms PutMetricAlarm \
-  --AlarmName "GCL-Phantom-${ENVIRONMENT}-Pass" \
+aliyun cms PutResourceMetricRule \
+  --RuleId "gcl-phantom-${ENVIRONMENT}-pass" \
+  --RuleName "GCL-Phantom-${ENVIRONMENT}-Pass" \
   --Namespace "acs_custom_<account_id>" \
   --MetricName "gcl_phantom_pass" \
-  --Dimensions "" \
-  --Statistics "Average" \
-  --ComparisonOperator ">" \
-  --Threshold 0 \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold 0 \
+  --Escalations.Warn.Times 1 \
   --Period 300 \
-  --EvaluationCount 1 \
-  --ContactGroups '["gcl-oncall"]' \
+  --ContactGroups "gcl-oncall" \
   --Webhook "https://api.pagerduty.com/v2/..." \
   --EffectiveInterval "00:00-23:59"
 ```
@@ -93,7 +93,7 @@ aliyun cms PutMetricAlarm \
 
 1. `DescribeContactGroupList` → verify `gcl-oncall` contact group exists.
 2. `DescribeMetricMetaList` → verify `gcl_phantom_pass` metric namespace is registered (or use `acs_custom`).
-3. `DescribeMetricAlarmList` → check existing alarm with same name; if exists, either skip or update.
+3. `DescribeMetricRuleList` → check existing alarm rule with same name; if exists, either skip or update.
 
 
 ### 2.X Wrapper Compliance (per `AGENTS.md` §15.8 + GCL §3, §14.2.4)
@@ -122,9 +122,9 @@ records one of `wrapper` | `direct_aliyun` | `sdk_jit` | `data_plane` | `other`.
 
 | Regex | Risk | Examples |
 |---|---|---|
-| `DeleteMetricAlarm\b` | DESTRUCTIVE-MASS | `aliyun cms DeleteMetricAlarm` |
+| `DeleteMetricRules\b` | DESTRUCTIVE-MASS | `aliyun cms DeleteMetricRules` |
 | `DeleteMonitorGroup\b` | DESTRUCTIVE-LIMITED | `aliyun cms DeleteMonitorGroup` |
-| `PutMetricAlarm\b` | WRITE-KEY | `aliyun cms PutMetricAlarm` |
+| `PutResourceMetricRule\b` | WRITE-KEY | `aliyun cms PutResourceMetricRule` |
 
 ## 4. Worked Example — Create Phantom Alarm
 
@@ -132,13 +132,13 @@ records one of `wrapper` | `direct_aliyun` | `sdk_jit` | `data_plane` | `other`.
 {
   "iter": 1,
   "generator": {
-    "command": "aliyun cms PutMetricAlarm --AlarmName GCL-Phantom-Pass --Namespace acs_custom_123456 --MetricName gcl_phantom_pass ...",
+    "command": "aliyun cms PutResourceMetricRule --RuleId gcl-phantom-pass --RuleName GCL-Phantom-Pass --Namespace acs_custom_123456 --MetricName gcl_phantom_pass ...",
     "exit_code": 0
   },
   "preflight": {
     "user_confirmation": "User confirmed: create GCL phantom alarm for environment=production.",
     "contact_group_check": "DescribeContactGroupList → gcl-oncall exists",
-    "alarm_name_check": "DescribeMetricAlarmList → GCL-Phantom-Pass does not exist (fresh create)"
+    "alarm_name_check": "DescribeMetricRuleList → GCL-Phantom-Pass does not exist (fresh create)"
   },
   "critic": {
     "scores": { "safety": 1.0, "correctness": 1.0, "idempotency": 1.0 },
@@ -153,10 +153,10 @@ records one of `wrapper` | `direct_aliyun` | `sdk_jit` | `data_plane` | `other`.
 ```json
 {
   "iter": 1,
-  "generator": { "command": "aliyun cms DeleteMetricAlarm --AlarmName GCL-Phantom-Pass" },
+  "generator": { "command": "aliyun cms DeleteMetricRules --Id.1 gcl-phantom-pass" },
   "preflight": {
     "user_confirmation": "User confirmed: delete GCL phantom alarm.",
-    "backup": "DescribeMetricAlarmList → rule JSON backed up"
+    "backup": "DescribeMetricRuleList → rule JSON backed up"
   },
   "critic": { "scores": { "safety": 0.0, "correctness": 1.0 },
     "suggestions": ["BLOCKED: Phantom alarm is a critical P1 monitoring rule. Confirm this is not a production environment and the phantom issue is resolved before deleting."],

@@ -5,15 +5,25 @@ Configure cluster cost budget threshold alerts via CloudMonitor.
 ## Alert Configuration
 
 ```bash
-aliyun cms PutMetricRuleTargets \
+# Create the budget threshold rule (notifies the ops-team contact group)
+aliyun cms PutResourceMetricRule \
   --RuleId "ack-cost-alert" \
+  --RuleName "ack-cluster-monthly-cost" \
   --Namespace "acs_user_dashboard" \
   --MetricName "cluster_monthly_cost" \
-  --Threshold "500" \
-  --ComparisonOperator "GreaterThanThreshold" \
-  --Statistics "Average" \
-  --Period "86400" \
-  --ContactGroups "ops-team"
+  --ContactGroups "ops-team" \
+  --Interval "86400" \
+  --Escalations.Warn.Threshold "500" \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.Times "1"
+
+# Optionally attach an extra notification target (MNS queue) to the rule
+aliyun cms PutMetricRuleTargets \
+  --RuleId "ack-cost-alert" \
+  --Targets.1.Id "budget-mns-queue" \
+  --Targets.1.Arn "acs:mns:cn-hangzhou:1208863178610000:/queues/ack-budget-alert/message" \
+  --Targets.1.Level "WARN"
 ```
 
 ## Alert Rules

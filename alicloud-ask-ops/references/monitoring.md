@@ -132,16 +132,17 @@ kubectl get events -A --field-selector involvedObject.kind=Pod --sort-by='.lastT
 
 ```bash
 # ECI vCPU quota near limit
-aliyun cms PutMetricAlarm \
-  --AlarmName "ask-{{user.cluster_id}}-eci-vcpu-quota" \
+aliyun cms PutResourceMetricRule \
+  --RuleId "ask-{{user.cluster_id}}-eci-vcpu-quota" \
+  --RuleName "ask-{{user.cluster_id}}-eci-vcpu-quota" \
   --Namespace acs_eci_dashboard \
   --MetricName eci.vcpu.quota.usage \
-  --Dimensions '[{"regionId":"{{user.region}}"}]' \
-  --Statistics Average \
-  --ComparisonOperator ">=" \
-  --Threshold 85 \
+  --Resources '[{"regionId":"{{user.region}}"}]' \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator ">=" \
+  --Escalations.Warn.Threshold 85 \
+  --Escalations.Warn.Times 3 \
   --Period 300 \
-  --EvaluationCount 3 \
   --ContactGroups '["{{user.contact_group}}"]'
 ```
 

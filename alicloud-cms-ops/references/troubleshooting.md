@@ -82,16 +82,16 @@ aliyun cms DescribeMetricList \
 **Symptoms:**
 
 - Alarm rule exists but no notifications received
-- State shows `OK` when it should be `ALARM`
+- `AlertState` shows `OK` when it should be `ALARM`
 
 **Root Causes & Resolution:**
 
 | Cause | Check | Fix |
 |-------|-------|-----|
-| Evaluation count not met | `--EvaluationCount` | Reduce from 3 to 1 for testing |
-| Threshold too high/low | Metric values | Adjust threshold based on actual data |
+| Evaluation count not met | `--Escalations.<Level>.Times` | Reduce from 3 to 1 for testing |
+| Threshold too high/low | Metric values | Adjust `--Escalations.<Level>.Threshold` based on actual data |
 | Effective interval | `--EffectiveInterval` | Ensure current time is within interval |
-| Alarm disabled | `--EnableState` | Set to `true` |
+| Alarm disabled | `DescribeMetricRuleList --EnableState` | Enable the rule via `EnableMetricRules` |
 | Contact group empty | `DescribeContactGroupList` | Add contacts to group |
 | MNS topic not found | MNS console | Create topic or use correct ARN |
 | Silence period | Alarm history | Check if in silence period |
@@ -100,9 +100,9 @@ aliyun cms DescribeMetricList \
 
 ```bash
 # 1. Check alarm rule details
-aliyun cms DescribeMetricAlarmList \
+aliyun cms DescribeMetricRuleList \
   --RegionId cn-hangzhou \
-  --AlarmName "your-alarm-name"
+  --RuleName "your-alarm-name"
 
 # 2. Check current metric values
 aliyun cms DescribeMetricLast \
@@ -135,9 +135,9 @@ aliyun cms DescribeContactGroupList --RegionId cn-hangzhou
 3. For custom policies, ensure these actions are allowed:
    - `cms:DescribeMetricList`
    - `cms:DescribeMetricLast`
-   - `cms:PutMetricAlarm`
-   - `cms:DescribeMetricAlarmList`
-   - `cms:DeleteMetricAlarm`
+   - `cms:PutResourceMetricRule`
+   - `cms:DescribeMetricRuleList`
+   - `cms:DeleteMetricRules`
    - `cms:DescribeMetricMetaList`
 
 **Verify Permissions:**
@@ -1014,6 +1014,7 @@ CHUNKS=$(echo "$INSTANCES" | xargs -n 50)
 for i in $(seq 0 $((${#CHUNKS[@]} - 1))); do
   CHUNK="${CHUNKS[$i]}"
   aliyun cms PutResourceMetricRule \
+    --RuleId "highcpu-batch-$i" \
     --RuleName "HighCPU-Batch-$i" \
     --Resources "[{\"instanceId\":\"$(echo $CHUNK | tr ' ' '\",\"instanceId\":\"')\"}]" \
     ...
@@ -1085,6 +1086,7 @@ RESOURCES=$(echo "$INSTANCE_IDS" | jq -R -s -c 'split("\n") | map(select(. != ""
 
 # 5. Use in CMS rule
 aliyun cms PutResourceMetricRule \
+  --RuleId "rule-id" \
   --Resources "$RESOURCES" \
   ...
 ```
@@ -1213,11 +1215,11 @@ export CMS_HITL_TIMEOUT_ACTION=cancel
 
 | Operation | Rollback Command | Verification |
 |-----------|-----------------|--------------|
-| `CreateMetricRuleBlackList` | `DeleteMetricRuleBlackList` | Verify blacklist removed |
-| `PutResourceMetricRule` | `DeleteMetricRule` | Verify rule deleted |
-| `PutMetricRuleTargets` | `PutMetricRuleTargets` (empty) | Verify contacts removed |
-| `PutEventRule` | `DeleteEventRule` | Verify rule deleted |
-| `EnableAlarm` | `DisableAlarm` | Verify state=DISABLED |
+| `CreateMetricRuleBlackList` | `DeleteMetricRuleBlackList --Id <blacklist-id>` | Verify blacklist removed |
+| `PutResourceMetricRule` | `DeleteMetricRules --Id.1 <rule-id>` | Verify rule deleted |
+| `PutMetricRuleTargets` | `DeleteMetricRuleTargets --RuleId <rule-id> --TargetIds.1 <target-id>` | Verify targets removed |
+| `PutEventRule` | `DeleteEventRules --RuleNames.1 <rule-name>` | Verify rule deleted |
+| `EnableMetricRules` | `DisableMetricRules --RuleId.1 <rule-id>` | Verify state=DISABLED |
 
 **Auto-Rollback Flow:**
 
@@ -1231,7 +1233,7 @@ AFFECTED_INSTANCES="i-xxx1 i-xxx2 i-xxx3"
 for instance in $AFFECTED_INSTANCES; do
   aliyun cms DeleteMetricRuleBlackList \
     --RegionId cn-hangzhou \
-    --RuleName "TempBlacklist-$instance"
+    --Id "TempBlacklist-$instance"
 done
 
 # 3. Verify rollback

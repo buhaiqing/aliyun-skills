@@ -163,12 +163,12 @@ python3 scripts/gcl_cms_alarm_setup.py --dry-run
 # Check that custom metrics were created
 aliyun cms DescribeCustomMetricList \
   --RegionId cn-hangzhou \
-  --Namespace acs_custom_gcl
+  --PageSize 100
 
 # Check a specific alarm exists
-aliyun cms DescribeMetricAlarmList \
+aliyun cms DescribeMetricRuleList \
   --RegionId cn-hangzhou \
-  --AlarmName GCL-Safety-Fail-Rate
+  --RuleName GCL-Safety-Fail-Rate
 ```
 
 ---

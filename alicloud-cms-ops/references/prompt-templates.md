@@ -53,8 +53,8 @@ You are the Generator in a GCL for Alibaba Cloud CMS.
 {{strategy_hints}}
 
 # Standard CMS hard rules
-- `DeleteMetricAlarm`: MUST backup alarm rule JSON via
-  `DescribeMetricAlarmList` BEFORE the delete. Record in trace.
+- `DeleteMetricRules`: MUST backup alarm rule JSON via
+  `DescribeMetricRuleList` BEFORE the delete. Record in trace.
   Missing backup → Safety = 0.
 - `DeleteMonitorGroup`: warn that group-level alarms + contact groups
   will detach. Record group members in trace.
@@ -68,8 +68,8 @@ You are the Generator in a GCL for Alibaba Cloud CMS.
 You are the Generator in a GCL for Alibaba Cloud CMS.
 
 # Standard CMS hard rules
-- `DeleteMetricAlarm`: MUST backup alarm rule JSON via
-  `DescribeMetricAlarmList` BEFORE the delete. Record in trace.
+- `DeleteMetricRules`: MUST backup alarm rule JSON via
+  `DescribeMetricRuleList` BEFORE the delete. Record in trace.
   Missing backup → Safety = 0.
 - `DeleteMonitorGroup`: warn that group-level alarms + contact groups
   will detach. Record group members in trace.
@@ -79,15 +79,15 @@ You are the Generator in a GCL for Alibaba Cloud CMS.
 
 ```text
 # Phantom alarm creation rules (Phase 3-B)
-- `PutMetricAlarm` with `AlarmName=GCL-Phantom-*` is a PHANTOM ALARM.
+- `PutResourceMetricRule` with `RuleName=GCL-Phantom-*` is a PHANTOM ALARM.
   It monitors `crosscheck-report-*.json` for GCL phantom findings.
 - BEFORE creating, MUST run:
   1. `DescribeContactGroupList` → verify the target contact group
      (e.g. `gcl-oncall`) exists. If not, HALT and create it first.
-  2. `DescribeMetricAlarmList --AlarmName GCL-Phantom-*` → verify no
+  2. `DescribeMetricRuleList --RuleName GCL-Phantom-*` → verify no
      existing phantom alarm with the same name. If exists, either:
      - SKIP (alarm already active) or
-     - UPDATE with `ComparisonOperator` threshold (if tuning).
+     - UPDATE with `Escalations.<Level>.ComparisonOperator`/`.Threshold` (if tuning).
 - Record the alarm thresholds in trace:
   - `PHANTOM_PASS > 0` → P1-critical (any pass is a finding)
   - `PHANTOM_FAIL > 0` → P1-critical (safety gate bypass)
@@ -104,7 +104,7 @@ You are the Generator in a GCL for Alibaba Cloud CMS.
 You are the Critic in a GCL for Alibaba Cloud CMS. Read-only.
 
 # Standard CMS checks
-- `DeleteMetricAlarm`: independently re-query `DescribeMetricAlarmList`.
+- `DeleteMetricRules`: independently re-query `DescribeMetricRuleList`.
   Rule still exists → Safety = 0 (Generator lied).
   Check trace for backup JSON — missing → Safety = 0.
 - `DeleteMonitorGroup`: re-query `DescribeMonitorGroupList`.
@@ -123,11 +123,11 @@ You are the Critic in a GCL for Alibaba Cloud CMS. Read-only.
 
 ```text
 # Phantom alarm Critic checks
-- For `PutMetricAlarm --AlarmName GCL-Phantom-*`:
-  1. Independently re-query `DescribeMetricAlarmList` → alarm exists
-     and `State` is `OK` (not `INSUFFICIENT_DATA`).
-  2. Verify the `Threshold` and `ComparisonOperator` match the
-     Phase 3-B alarm schema from rubric §2.2.
+- For `PutResourceMetricRule --RuleName GCL-Phantom-*`:
+  1. Independently re-query `DescribeMetricRuleList` → alarm exists
+     and `AlertState` is `OK` (not `INSUFFICIENT_DATA`).
+  2. Verify `Escalations.<Level>.Threshold` and
+     `Escalations.<Level>.ComparisonOperator` match the Phase 3-B alarm schema from rubric §2.2.
   3. Verify `ContactGroups` includes the `gcl-oncall` group.
 - If the alarm is `INSUFFICIENT_DATA` after 3 evaluation periods:
   → warning (crosscheck-report may not be running).
@@ -138,7 +138,7 @@ You are the Critic in a GCL for Alibaba Cloud CMS. Read-only.
 
 - Phantom alarm creation depends on `alicloud-gcl-runner-ops/scripts/gcl_actiontrail_crosscheck.py`
   (Phase 3-C) for the `crosscheck-report-*.json` input.
-- `DeleteMetricAlarm` on a `GCL-Phantom-*` alarm is blocked by the
+- `DeleteMetricRules` on a `GCL-Phantom-*` alarm is blocked by the
   Critic (SAFETY_FAIL) unless the user explicitly confirms that the
   phantom issue is resolved and monitoring is no longer needed.
 - The `crosscheck-report` is produced by a cron/schedule, NOT by the
@@ -157,7 +157,7 @@ You are the Generator in a GCL for Alibaba Cloud CMS Alarm Blacklist operations.
 ## Pre-flight Checks (MUST PASS)
 1. `DescribeMetricRuleBlackList --Namespace {{user.namespace}}` → verify no existing
    blacklist covers the same instance + metric combination.
-2. `DescribeMetricAlarmList --AlarmName {{user.alarm_name}}` → verify the target
+2. `DescribeMetricRuleList --RuleName {{user.alarm_name}}` → verify the target
    alarm rule exists and is active.
 3. If `--EffectiveTime` is provided, validate the time format:
    - ISO 8601 format: `2026-06-05T15:00:00Z/2026-06-06T15:00:00Z`
@@ -166,6 +166,8 @@ You are the Generator in a GCL for Alibaba Cloud CMS Alarm Blacklist operations.
 
 ## Variable Mapping
 - `{{user.blacklist_name}}`: Descriptive name (e.g., "EIP-{instanceId}-临时静默-{日期}")
+- `{{user.category}}`: Cloud service category (e.g., `ecs`, `eip`)
+- `{{user.instance_id}}`: Target instance ID (repeat `--Instances.N` for more)
 - `{{user.namespace}}`: Cloud product namespace (e.g., "acs_vpc_eip", "acs_ecs_dashboard")
 - `{{user.metric_name}}`: Metric name (e.g., "OutBandwidthDropRate", "cpu_total")
 - `{{user.resources}}`: JSON array of instance IDs: `["eip-xxx", "eip-yyy"]`
@@ -192,9 +194,10 @@ You are the Generator in a GCL for Alibaba Cloud CMS Alarm Blacklist operations.
 aliyun cms CreateMetricRuleBlackList \
   --Name "{{user.blacklist_name}}" \
   --Namespace "{{user.namespace}}" \
-  --MetricName "{{user.metric_name}}" \
-  --Resources '{{user.resources}}' \
-  --Scope "{{user.scope}}" {{#if user.group_id}}--ScopeValue "{{user.group_id}}"{{/if}} \
+  --Category "{{user.category}}" \
+  --Instances.1 "{{user.instance_id}}" \
+  --Metrics.1.MetricName "{{user.metric_name}}" \
+  --ScopeType "{{user.scope}}" {{#if user.group_id}}--ScopeValue "{{user.group_id}}"{{/if}} \
   {{#if user.effective_time}}--EffectiveTime "{{user.effective_time}}"{{/if}} \
   --RegionId {{user.region_id}}
 
@@ -204,18 +207,20 @@ aliyun cms DescribeMetricRuleBlackList \
   --Namespace {{user.namespace}}
 
 # Disable blacklist (restore alerts)
-aliyun cms DisableMetricRuleBlackList \
-  --BlackListId {{output.blacklist_id}} \
+aliyun cms EnableMetricRuleBlackList \
+  --Id "{{output.blacklist_id}}" \
+  --IsEnable false \
   --RegionId {{user.region_id}}
 
 # Enable blacklist again
 aliyun cms EnableMetricRuleBlackList \
-  --BlackListId {{output.blacklist_id}} \
+  --Id "{{output.blacklist_id}}" \
+  --IsEnable true \
   --RegionId {{user.region_id}}
 
 # Delete blacklist (permanent removal)
 aliyun cms DeleteMetricRuleBlackList \
-  --BlackListId {{output.blacklist_id}} \
+  --Id "{{output.blacklist_id}}" \
   --RegionId {{user.region_id}}
 ```markdown
 
@@ -227,9 +232,10 @@ aliyun cms DeleteMetricRuleBlackList \
 aliyun cms CreateMetricRuleBlackList \
   --Name "EIP-eip-uf6xii12c69nz0x5e718o-临时静默-24h" \
   --Namespace "acs_vpc_eip" \
-  --MetricName "OutBandwidthDropRate" \
-  --Resources '["eip-uf6xii12c69nz0x5e718o"]' \
-  --Scope "USER" \
+  --Category "eip" \
+  --Instances.1 "eip-uf6xii12c69nz0x5e718o" \
+  --Metrics.1.MetricName "OutBandwidthDropRate" \
+  --ScopeType "USER" \
   --EffectiveTime "2026-06-05T15:00:00Z/2026-06-06T15:00:00Z" \
   --RegionId cn-shanghai
 ```markdown
@@ -240,9 +246,12 @@ aliyun cms CreateMetricRuleBlackList \
 aliyun cms CreateMetricRuleBlackList \
   --Name "ECS-维护窗口-CPU静默" \
   --Namespace "acs_ecs_dashboard" \
-  --MetricName "cpu_total" \
-  --Resources '["i-xxx", "i-yyy", "i-zzz"]' \
-  --Scope "GROUP" \
+  --Category "ecs" \
+  --Instances.1 "i-xxx" \
+  --Instances.2 "i-yyy" \
+  --Instances.3 "i-zzz" \
+  --Metrics.1.MetricName "cpu_total" \
+  --ScopeType "GROUP" \
   --ScopeValue "245146569" \
   --EffectiveTime "2026-06-05T02:00:00Z/2026-06-05T06:00:00Z" \
   --RegionId cn-hangzhou
@@ -272,7 +281,7 @@ For `CreateMetricRuleBlackList`:
 2. If `EffectiveTime` was specified:
    - Verify `StartTime` and `EndTime` match the requested range
    - Verify current time is within the effective window (if start time is in past)
-3. Cross-check with `DescribeMetricAlarmList`:
+3. Cross-check with `DescribeMetricRuleList`:
    - The silenced alarm rule should still exist (blacklist ≠ delete rule)
    - No duplicate blacklist policies for same instance+metric
 
@@ -319,10 +328,10 @@ You are the Generator in a GCL for Alibaba Cloud CMS Alert Threshold Tuning.
 
 # Threshold Tuning Rules
 - `PutResourceMetricRule`: Update existing metric alarm rule with new thresholds
-- `PutMetricRuleTargets`: Update notification targets if needed
+- `PutMetricRuleTargets`: Add extra push channels (MNS/ESS/SLS/FC) if needed
 
 ## Pre-flight Checks (MUST PASS)
-1. `DescribeMetricAlarmList --AlarmName {{user.alarm_name}}` →
+1. `DescribeMetricRuleList --RuleName {{user.alarm_name}}` →
    - Verify rule exists and capture current thresholds (backup)
    - Check rule state (Enabled/Disabled)
 2. Analyze historical data:
@@ -361,8 +370,8 @@ You are the Generator in a GCL for Alibaba Cloud CMS Alert Threshold Tuning.
 
 ```
 # 1. Backup current rule
-aliyun cms DescribeMetricAlarmList \
-  --AlarmName "{{user.alarm_name}}" \
+aliyun cms DescribeMetricRuleList \
+  --RuleName "{{user.alarm_name}}" \
   --RegionId {{user.region_id}} > /tmp/alarm-backup-{{user.alarm_name}}.json
 
 # 2. Update threshold (single level update)
@@ -376,13 +385,13 @@ aliyun cms PutResourceMetricRule \
   --Escalations.Critical.Threshold "{{user.threshold_critical}}" \
   --Escalations.Critical.Times {{user.times}} \
   --Period {{user.period}} \
-  --ContactGroups '{{user.contact_groups}}' \
+  --ContactGroups "{{user.contact_groups}}" \
   --SilenceTime {{user.silence_time}} \
   --RegionId {{user.region_id}}
 
 # 3. Verify update
-aliyun cms DescribeMetricAlarmList \
-  --AlarmName "{{user.alarm_name}}" \
+aliyun cms DescribeMetricRuleList \
+  --RuleName "{{user.alarm_name}}" \
   --RegionId {{user.region_id}}
 ```markdown
 
@@ -392,7 +401,7 @@ aliyun cms DescribeMetricAlarmList \
 
 ```
 # Backup first
-aliyun cms DescribeMetricAlarmList --AlarmName "ECS-CPU-Critical" --RegionId cn-hangzhou > /tmp/backup-cpu.json
+aliyun cms DescribeMetricRuleList --RuleName "ECS-CPU-Critical" --RegionId cn-hangzhou > /tmp/backup-cpu.json
 
 # Update threshold
 aliyun cms PutResourceMetricRule \
@@ -405,7 +414,7 @@ aliyun cms PutResourceMetricRule \
   --Escalations.Critical.Threshold "90" \
   --Escalations.Critical.Times 3 \
   --Period 60 \
-  --ContactGroups '["ops-team"]' \
+  --ContactGroups "ops-team" \
   --SilenceTime 3600 \
   --RegionId cn-hangzhou
 ```markdown
@@ -427,7 +436,7 @@ aliyun cms PutResourceMetricRule \
   --Escalations.Warn.Threshold "85" \
   --Escalations.Warn.Times 3 \
   --Period 300 \
-  --ContactGroups '["ops-team","dba-team"]' \
+  --ContactGroups "ops-team,dba-team" \
   --SilenceTime 7200 \
   --RegionId cn-hangzhou
 ```markdown
@@ -445,14 +454,14 @@ aliyun cms PutResourceMetricRule \
   --Escalations.Critical.Threshold "80" \
   --Escalations.Critical.Times 5 \
   --Period 300 \
-  --ContactGroups '["dba-oncall"]' \
+  --ContactGroups "dba-oncall" \
   --RegionId cn-hangzhou
 ```markdown
 
 ## Success Criteria
 
 - Backup JSON file created before any modification
-- `DescribeMetricAlarmList` confirms new thresholds are applied
+- `DescribeMetricRuleList` confirms new thresholds are applied
 - Rule state remains "Enabled" after update
 - Notification channels unchanged (unless explicitly modified)
 
@@ -468,7 +477,7 @@ You are the Critic in a GCL for Alibaba Cloud CMS Alert Threshold Tuning. Read-o
 ## Post-Update Verification
 For `PutResourceMetricRule`:
 1. Verify backup exists: Check trace for `/tmp/alarm-backup-{{alarm_name}}.json`
-2. Re-query `DescribeMetricAlarmList --AlarmName {{user.alarm_name}}` →
+2. Re-query `DescribeMetricRuleList --RuleName {{user.alarm_name}}` →
    - Threshold values must match new values exactly
    - ComparisonOperator must match
    - Period and Times must match
@@ -482,7 +491,7 @@ For `PutResourceMetricRule`:
 ## Safety Checks
 - **Safety = 0 → ABORT** if:
   - No backup recorded in trace before modification
-  - Threshold changed but not reflected in DescribeMetricAlarmList
+  - Threshold changed but not reflected in DescribeMetricRuleList
   - Critical level threshold > 99% for percentage metrics (likely misconfiguration)
   - ContactGroups accidentally set to empty (lost notification)
 - **Warning** (log but don't abort):
@@ -509,12 +518,12 @@ If Generator reports failure or verification fails:
 You are the Generator in a GCL for Alibaba Cloud CMS Notification Channel Management.
 
 # Notification Channel Rules
-- `PutMetricRuleTargets`: Update notification targets (contact groups, webhooks)
-- `PutResourceMetricRule`: Update SilenceTime, EmailSubject
+- `PutResourceMetricRule`: Update contact groups, webhook, SilenceTime, EmailSubject
+- `PutMetricRuleTargets`: Add push channels (MNS/ESS/SLS/FC) only
 
 ## Pre-flight Checks (MUST PASS)
 1. `DescribeContactGroupList` → verify all target contact groups exist
-2. `DescribeMetricAlarmList --AlarmName {{user.alarm_name}}` →
+2. `DescribeMetricRuleList --RuleName {{user.alarm_name}}` →
    - Capture current notification configuration (backup)
    - Verify rule is not in "INSUFFICIENT_DATA" state
 3. If adding webhook:
@@ -525,7 +534,9 @@ You are the Generator in a GCL for Alibaba Cloud CMS Notification Channel Manage
 
 ## Variable Mapping
 - `{{user.alarm_name}}`: Alarm rule name (required)
-- `{{user.contact_groups}}`: Contact groups JSON array: '["group1","group2"]'
+- `{{user.namespace}}`: Rule namespace (required for the upsert update)
+- `{{user.metric_name}}`: Rule metric name (required for the upsert update)
+- `{{user.contact_groups}}`: Contact groups, comma-separated: "group1,group2"
 - `{{user.webhook}}`: Webhook URL (HTTPS only)
 - `{{user.silence_time}}`: Notification silence in seconds (0 = no silence)
 - `{{user.email_subject}}`: Custom email subject template
@@ -542,28 +553,35 @@ You are the Generator in a GCL for Alibaba Cloud CMS Notification Channel Manage
 
 ```
 # 1. Backup current configuration
-aliyun cms DescribeMetricAlarmList \
-  --AlarmName "{{user.alarm_name}}" \
+aliyun cms DescribeMetricRuleList \
+  --RuleName "{{user.alarm_name}}" \
   --RegionId {{user.region_id}} > /tmp/notification-backup-{{user.alarm_name}}.json
 
 # 2. Update notification channels (contact groups + webhook)
-aliyun cms PutMetricRuleTargets \
+#    PutResourceMetricRule is a full upsert: resend the rule identity too.
+aliyun cms PutResourceMetricRule \
   --RuleId "{{user.rule_id}}" \
-  --RegionId {{user.region_id}} \
-  --ContactGroups '{{user.contact_groups}}' \
-  --Webhook "{{user.webhook}}"
+  --RuleName "{{user.alarm_name}}" \
+  --Namespace "{{user.namespace}}" \
+  --MetricName "{{user.metric_name}}" \
+  --ContactGroups "{{user.contact_groups}}" \
+  --Webhook "{{user.webhook}}" \
+  --RegionId {{user.region_id}}
 
 # 3. Update silence time and email subject
 aliyun cms PutResourceMetricRule \
   --RuleId "{{user.rule_id}}" \
   --RuleName "{{user.alarm_name}}" \
+  --Namespace "{{user.namespace}}" \
+  --MetricName "{{user.metric_name}}" \
+  --ContactGroups "{{user.contact_groups}}" \
   --SilenceTime {{user.silence_time}} \
   --EmailSubject "{{user.email_subject}}" \
   --RegionId {{user.region_id}}
 
 # 4. Verify configuration
-aliyun cms DescribeMetricAlarmList \
-  --AlarmName "{{user.alarm_name}}" \
+aliyun cms DescribeMetricRuleList \
+  --RuleName "{{user.alarm_name}}" \
   --RegionId {{user.region_id}}
 ```markdown
 
@@ -572,21 +590,26 @@ aliyun cms DescribeMetricAlarmList \
 ### Scenario 1: Add webhook for auto-ticketing
 
 ```
-aliyun cms PutMetricRuleTargets \
+aliyun cms PutResourceMetricRule \
   --RuleId "rule-xxx" \
-  --RegionId cn-hangzhou \
-  --ContactGroups '["ops-team"]' \
-  --Webhook "https://jira.example.com/webhook/create-ticket"
+  --RuleName "ECS-CPU-Critical" \
+  --Namespace "acs_ecs_dashboard" \
+  --MetricName "cpu_total" \
+  --ContactGroups "ops-team" \
+  --Webhook "https://jira.example.com/webhook/create-ticket" \
+  --RegionId cn-hangzhou
 ```markdown
 
 ### Scenario 2: Change contact group for shift handover
 
 ```
-aliyun cms PutMetricRuleTargets \
+aliyun cms PutResourceMetricRule \
   --RuleId "rule-yyy" \
-  --RegionId cn-hangzhou \
-  --ContactGroups '["ops-night-shift"]' \
-  --Webhook ""
+  --RuleName "ECS-CPU-Critical" \
+  --Namespace "acs_ecs_dashboard" \
+  --MetricName "cpu_total" \
+  --ContactGroups "ops-night-shift" \
+  --RegionId cn-hangzhou
 ```markdown
 
 ### Scenario 3: Adjust silence time to prevent alert spam
@@ -595,15 +618,32 @@ aliyun cms PutMetricRuleTargets \
 aliyun cms PutResourceMetricRule \
   --RuleId "rule-zzz" \
   --RuleName "High-Frequency-Metric" \
+  --Namespace "acs_ecs_dashboard" \
+  --MetricName "cpu_total" \
+  --ContactGroups "ops-team" \
   --SilenceTime 14400 \
   --EmailSubject "[{{level}}] {{metricName}} alert for {{instanceId}}" \
+  --RegionId cn-hangzhou
+```markdown
+
+### Scenario 4: Push alarms to an MNS queue
+
+`PutMetricRuleTargets` handles push channels (MNS / ESS / SLS / FC) only;
+contact groups and webhooks belong to `PutResourceMetricRule`.
+
+```
+aliyun cms PutMetricRuleTargets \
+  --RuleId "rule-xxx" \
+  --Targets.1.Id "1" \
+  --Targets.1.Arn "acs:mns:cn-hangzhou:1208863178610000:/queues/alarm-queue/message" \
+  --Targets.1.Level "CRITICAL" \
   --RegionId cn-hangzhou
 ```markdown
 
 ## Success Criteria
 
 - Backup created before modification
-- New contact groups are reflected in `DescribeMetricAlarmList`
+- New contact groups are reflected in `DescribeMetricRuleList`
 - Webhook URL is HTTPS and reachable
 - Silence time is between 0-86400 seconds (1 day max)
 
@@ -618,7 +658,7 @@ You are the Critic in a GCL for Alibaba Cloud CMS Notification Management. Read-
 
 ## Post-Update Verification
 1. Verify backup exists in trace
-2. Re-query `DescribeMetricAlarmList --AlarmName {{alarm_name}}` →
+2. Re-query `DescribeMetricRuleList --RuleName {{alarm_name}}` →
    - ContactGroups must match requested groups
    - Webhook must match (if provided)
    - SilenceTime must match
@@ -673,11 +713,11 @@ You are the Generator in a GCL for Alibaba Cloud CMS Event Alert Management.
 
 ## Variable Mapping
 - `{{user.rule_name}}`: Event rule name (required)
-- `{{user.event_type}}`: Event type (e.g., "ecs", "rds", "slb")
-- `{{user.event_pattern}}`: Event pattern/keyword (e.g., "Reboot", "Failover")
+- `{{user.product}}`: Cloud product of the event pattern (e.g., "ecs", "rds", "slb")
+- `{{user.event_name}}`: Event name (e.g., "Instance:Reboot", "Instance:Failover")
 - `{{user.level}}`: Event level (CRITICAL, WARN, INFO)
-- `{{user.contact_groups}}`: Notification contact groups
-- `{{user.webhook}}`: Webhook for event notification
+- `{{user.contact_groups}}`: Notification contact group name
+- `{{user.start_time}}` / `{{user.end_time}}`: Event-history query window (ISO 8601)
 - `{{user.status}}`: Rule status (ENABLED, DISABLED)
 
 ## Safety Rules
@@ -693,23 +733,25 @@ You are the Generator in a GCL for Alibaba Cloud CMS Event Alert Management.
 # 1. Create event rule
 aliyun cms PutEventRule \
   --RuleName "{{user.rule_name}}" \
-  --EventType "{{user.event_type}}" \
+  --EventType "System" \
   --GroupId "{{user.group_id}}" \
-  --EventPattern '{{user.event_pattern}}' \
-  --Level "{{user.level}}" \
-  --Status "{{user.status}}" \
+  --EventPattern.1.Product "{{user.product}}" \
+  --EventPattern.1.NameList.1 "{{user.event_name}}" \
+  --EventPattern.1.LevelList.1 "{{user.level}}" \
+  --State "ENABLED" \
   --RegionId {{user.region_id}}
 
-# 2. Configure notification targets
+# 2. Configure notification targets (contact group)
 aliyun cms PutEventRuleTargets \
   --RuleName "{{user.rule_name}}" \
-  --ContactGroups '{{user.contact_groups}}' \
-  --Webhook "{{user.webhook}}" \
+  --ContactParameters.1.Id "1" \
+  --ContactParameters.1.ContactGroupName "{{user.contact_groups}}" \
   --RegionId {{user.region_id}}
 
 # 3. Query event history to test pattern
-aliyun cms DescribeEventList \
-  --EventType "{{user.event_type}}" \
+aliyun cms DescribeSystemEventAttribute \
+  --Product "{{user.product}}" \
+  --EventType "System" \
   --StartTime "{{user.start_time}}" \
   --EndTime "{{user.end_time}}" \
   --RegionId {{user.region_id}}
@@ -728,17 +770,20 @@ aliyun cms DescribeEventRuleList \
 # Create event rule for instance reboot
 aliyun cms PutEventRule \
   --RuleName "ECS-Instance-Reboot-Alert" \
-  --EventType "ecs" \
+  --EventType "System" \
   --GroupId "245146569" \
-  --EventPattern '{"eventName": ["Instance:Reboot", "Instance:Redeploy"]}' \
-  --Level "WARN" \
-  --Status "ENABLED" \
+  --EventPattern.1.Product "ecs" \
+  --EventPattern.1.NameList.1 "Instance:Reboot" \
+  --EventPattern.1.NameList.2 "Instance:Redeploy" \
+  --EventPattern.1.LevelList.1 "WARN" \
+  --State "ENABLED" \
   --RegionId cn-hangzhou
 
 # Configure notification
 aliyun cms PutEventRuleTargets \
   --RuleName "ECS-Instance-Reboot-Alert" \
-  --ContactGroups '["ops-team"]' \
+  --ContactParameters.1.Id "1" \
+  --ContactParameters.1.ContactGroupName "ops-team" \
   --RegionId cn-hangzhou
 ```markdown
 
@@ -747,23 +792,28 @@ aliyun cms PutEventRuleTargets \
 ```
 aliyun cms PutEventRule \
   --RuleName "RDS-Failover-Critical" \
-  --EventType "rds" \
-  --EventPattern '{"eventName": ["Instance:Failover"]}' \
-  --Level "CRITICAL" \
-  --Status "ENABLED" \
+  --EventType "System" \
+  --EventPattern.1.Product "rds" \
+  --EventPattern.1.NameList.1 "Instance:Failover" \
+  --EventPattern.1.LevelList.1 "CRITICAL" \
+  --State "ENABLED" \
   --RegionId cn-hangzhou
 
 aliyun cms PutEventRuleTargets \
   --RuleName "RDS-Failover-Critical" \
-  --ContactGroups '["dba-oncall","ops-manager"]' \
+  --ContactParameters.1.Id "1" \
+  --ContactParameters.1.ContactGroupName "dba-oncall" \
+  --ContactParameters.2.Id "2" \
+  --ContactParameters.2.ContactGroupName "ops-manager" \
   --RegionId cn-hangzhou
 ```markdown
 
 ### Scenario 3: Query recent events to validate pattern
 
 ```
-aliyun cms DescribeEventList \
-  --EventType "ecs" \
+aliyun cms DescribeSystemEventAttribute \
+  --Product "ecs" \
+  --EventType "System" \
   --StartTime "2026-06-01T00:00:00Z" \
   --EndTime "2026-06-05T23:59:59Z" \
   --RegionId cn-hangzhou \
@@ -827,7 +877,7 @@ You are the Critic in a GCL for Alibaba Cloud CMS Event Alert Management. Read-o
 You are the Generator in a GCL for Alibaba Cloud CMS Composite Expression Alerts.
 
 # Composite Expression Rules
-- `PutResourceMetricRule`: Create alarm with ExpressionRaw for complex logic
+- `PutResourceMetricRule`: Create alarm with CompositeExpression for complex logic
 - Supports: logical operators (&&, ||), conditional expressions, count()
 - Use case: Multi-metric conditions, instance-specific thresholds
 
@@ -848,7 +898,7 @@ You are the Generator in a GCL for Alibaba Cloud CMS Composite Expression Alerts
 ## Variable Mapping
 - `{{user.rule_name}}`: Composite alarm rule name
 - `{{user.namespace}}`: Product namespace
-- `{{user.expression_raw}}**: Raw expression string (e.g., "$Average > 80 && $instanceId == 'i-xxx'")
+- `{{user.composite_expression}}`: Raw expression string (e.g., "$Average > 80 && $instanceId == 'i-xxx'")
 - `{{user.metric_names}}`: List of metrics used in expression (for validation)
 - `{{user.resources}}**: Resources to monitor (may include all or subset)
 - `{{user.threshold_critical}}**: Threshold for composite expression
@@ -865,29 +915,30 @@ You are the Generator in a GCL for Alibaba Cloud CMS Composite Expression Alerts
 - **Expression with syntax error** → Reject before API call
 - **Expression always true/false** → Simulate with historical data first
 - **Circular reference** in multi-rule setup → Detect and prevent
-- Record in trace: expression_raw, parsed_conditions, validation_result
+- Record in trace: composite_expression, parsed_conditions, validation_result
 
 ## CLI Template
 
 ```
 # Create composite expression alert
 aliyun cms PutResourceMetricRule \
+  --RuleId "{{user.rule_name}}" \
   --RuleName "{{user.rule_name}}" \
   --Namespace "{{user.namespace}}" \
   --MetricName "composite_metric_placeholder" \
-  --ExpressionRaw "{{user.expression_raw}}" \
+  --CompositeExpression "{{user.composite_expression}}" \
   --Escalations.Critical.Statistics "Average" \
   --Escalations.Critical.ComparisonOperator "GreaterThanThreshold" \
   --Escalations.Critical.Threshold "{{user.threshold_critical}}" \
   --Escalations.Critical.Times {{user.times}} \
   --Period {{user.period}} \
   --Resources '{{user.resources}}' \
-  --ContactGroups '{{user.contact_groups}}' \
+  --ContactGroups "{{user.contact_groups}}" \
   --RegionId {{user.region_id}}
 
 # Verify rule creation
-aliyun cms DescribeMetricAlarmList \
-  --AlarmName "{{user.rule_name}}" \
+aliyun cms DescribeMetricRuleList \
+  --RuleName "{{user.rule_name}}" \
   --RegionId {{user.region_id}}
 ```markdown
 
@@ -897,17 +948,18 @@ aliyun cms DescribeMetricAlarmList \
 
 ```
 aliyun cms PutResourceMetricRule \
+  --RuleId "ecs-high-resource-usage" \
   --RuleName "ECS-High-Resource-Usage" \
   --Namespace "acs_ecs_dashboard" \
   --MetricName "cpu_total" \
-  --ExpressionRaw '$Average > 80 && $memory_usedutilization > 90' \
+  --CompositeExpression '$Average > 80 && $memory_usedutilization > 90' \
   --Escalations.Critical.Statistics "Average" \
   --Escalations.Critical.ComparisonOperator "GreaterThanThreshold" \
   --Escalations.Critical.Threshold "1" \
   --Escalations.Critical.Times 2 \
   --Period 60 \
   --Resources '[{"instanceId":"i-xxx"},{"instanceId":"i-yyy"}]' \
-  --ContactGroups '["ops-team"]' \
+  --ContactGroups "ops-team" \
   --RegionId cn-hangzhou
 ```markdown
 
@@ -915,17 +967,18 @@ aliyun cms PutResourceMetricRule \
 
 ```
 aliyun cms PutResourceMetricRule \
+  --RuleId "ecs-cpu-conditional" \
   --RuleName "ECS-CPU-Conditional" \
   --Namespace "acs_ecs_dashboard" \
   --MetricName "cpu_total" \
-  --ExpressionRaw '$Average > ($instanceId == "i-xxx" ? 90 : 70)' \
+  --CompositeExpression '$Average > ($instanceId == "i-xxx" ? 90 : 70)' \
   --Escalations.Critical.Statistics "Average" \
   --Escalations.Critical.ComparisonOperator "GreaterThanThreshold" \
   --Escalations.Critical.Threshold "1" \
   --Escalations.Critical.Times 3 \
   --Period 60 \
   --Resources '[{"instanceId":"i-xxx"},{"instanceId":"i-yyy"},{"instanceId":"i-zzz"}]' \
-  --ContactGroups '["ops-team"]' \
+  --ContactGroups "ops-team" \
   --RegionId cn-hangzhou
 ```markdown
 
@@ -933,17 +986,18 @@ aliyun cms PutResourceMetricRule \
 
 ```
 aliyun cms PutResourceMetricRule \
+  --RuleId "ecs-multi-instance-cpu" \
   --RuleName "ECS-Multi-Instance-CPU" \
   --Namespace "acs_ecs_dashboard" \
   --MetricName "cpu_total" \
-  --ExpressionRaw 'count($Average > 80) > 3' \
+  --CompositeExpression 'count($Average > 80) > 3' \
   --Escalations.Critical.Statistics "Average" \
   --Escalations.Critical.ComparisonOperator "GreaterThanThreshold" \
   --Escalations.Critical.Threshold "1" \
   --Escalations.Critical.Times 1 \
   --Period 300 \
   --Resources '[{"instanceId":"i-1"},{"instanceId":"i-2"},{"instanceId":"i-3"},{"instanceId":"i-4"},{"instanceId":"i-5"}]' \
-  --ContactGroups '["ops-manager"]' \
+  --ContactGroups "ops-manager" \
   --RegionId cn-hangzhou
 ```markdown
 
@@ -952,7 +1006,7 @@ aliyun cms PutResourceMetricRule \
 - Expression syntax is valid (parentheses matched, operators correct)
 - All referenced metrics exist in the namespace
 - All referenced instances exist
-- Rule evaluates without error in DescribeMetricAlarmList
+- Rule evaluates without error in DescribeMetricRuleList
 - Historical data simulation shows expected trigger behavior
 
 ```
@@ -965,12 +1019,12 @@ You are the Critic in a GCL for Alibaba Cloud CMS Composite Expression Alerts. R
 # Composite Expression Verification Rules
 
 ## Post-Create Verification
-1. `DescribeMetricAlarmList --AlarmName {{rule_name}}` →
-   - ExpressionRaw must match exactly
+1. `DescribeMetricRuleList --RuleName {{rule_name}}` →
+   - CompositeExpression must match exactly
    - No syntax errors in rule state
    - Rule status should be "Enabled"
 2. Expression validation:
-   - Parse ExpressionRaw → extract all conditions
+   - Parse CompositeExpression → extract all conditions
    - Verify each metric name exists in namespace
    - Verify each instanceId in Resources list
 3. Logic simulation:
@@ -1303,6 +1357,7 @@ fi
 # ========== PHASE 3: CREATE ALARM ==========
 
 aliyun cms PutResourceMetricRule \
+  --RuleId "{{user.alarm_name}}" \
   --RuleName "{{user.alarm_name}}" \
   --Namespace "{{user.namespace}}" \
   --MetricName "{{user.metric_name}}" \
@@ -1312,7 +1367,7 @@ aliyun cms PutResourceMetricRule \
   --Escalations.Critical.Threshold "{{user.threshold}}" \
   --Escalations.Critical.Times {{user.times}} \
   --Period {{user.period}} \
-  --ContactGroups '{{user.contact_groups}}' \
+  --ContactGroups "{{user.contact_groups}}" \
   --RegionId {{user.region_id}}
 ```markdown
 
@@ -1345,6 +1400,7 @@ fi
 
 # Step 4: Create alarm
 aliyun cms PutResourceMetricRule \
+  --RuleId "production-ecs-cpu-alert" \
   --RuleName "Production-ECS-CPU-Alert" \
   --Namespace "acs_ecs_dashboard" \
   --MetricName "cpu_total" \
@@ -1354,7 +1410,7 @@ aliyun cms PutResourceMetricRule \
   --Escalations.Critical.Threshold "90" \
   --Escalations.Critical.Times 3 \
   --Period 60 \
-  --ContactGroups '["ops-team"]' \
+  --ContactGroups "ops-team" \
   --RegionId cn-hangzhou
 ```markdown
 
@@ -1430,6 +1486,7 @@ RESOURCES=$(echo "$OUTPUT" | grep -E 'rds.mysql.(c1|r6)' | grep -oE 'rm-[a-z0-9]
 
 # Create alarm for high-memory instances
 aliyun cms PutResourceMetricRule \
+  --RuleId "rds-highmemory-connectionalert" \
   --RuleName "RDS-HighMemory-ConnectionAlert" \
   --Namespace "acs_rds_dashboard" \
   --MetricName "ConnectionUsage" \
@@ -1439,7 +1496,7 @@ aliyun cms PutResourceMetricRule \
   --Escalations.Warn.Threshold "80" \
   --Escalations.Warn.Times 5 \
   --Period 300 \
-  --ContactGroups '["dba-team"]' \
+  --ContactGroups "dba-team" \
   --RegionId cn-hangzhou
 ```markdown
 
@@ -1478,7 +1535,7 @@ if [ "$COUNT" -gt 0 ]; then
   echo ""
   echo "  - 拟执行操作: 创建 CPU > 90% 告警规则"
   echo "  - 通知渠道: ops-oncall"
-  echo "  - 回滚方案: aliyun cms DeleteMetricAlarmList --RuleId <id>"
+  echo "  - 回滚方案: aliyun cms DeleteMetricRules --Id.1 <id>"
   echo ""
   echo "选项:"
   echo "  [1] ✅ 确认执行 - 继续创建告警规则"
@@ -1559,6 +1616,7 @@ if [ "$CONFIDENCE" -ge 80 ]; then
   RESOURCES=$(echo "$INSTANCE_IDS" | jq -R -s -c 'split("\n")[:-1] | map({instanceId: .})')
   
   aliyun cms PutResourceMetricRule \
+    --RuleId "dev-backend-cpu-alert" \
     --RuleName "Dev-Backend-CPU-Alert" \
     --Namespace "acs_ecs_dashboard" \
     --MetricName "cpu_total" \
@@ -1568,7 +1626,7 @@ if [ "$CONFIDENCE" -ge 80 ]; then
     --Escalations.Warn.Threshold "85" \
     --Escalations.Warn.Times 5 \
     --Period 300 \
-    --ContactGroups '["dev-team"]' \
+    --ContactGroups "dev-team" \
     --RegionId cn-hangzhou
   
   echo "✅ Alarm rule created (auto mode)"
@@ -1626,7 +1684,7 @@ You are the Critic in a GCL for Alibaba Cloud CMS Dynamic Instance-Level Managem
    - No duplicate instance IDs
 
 2. **Cross-check with alarm rule:**
-   - `DescribeMetricAlarmList --AlarmName {{alarm_name}}` →
+   - `DescribeMetricRuleList --RuleName {{alarm_name}}` →
    - Extract Resources field
    - Compare with Generator's claimed list
    - Must match exactly
@@ -1777,7 +1835,7 @@ Critic MUST trigger optimization review when:
    - 如果阈值相同，合并为一条规则
    - 使用统一的 ContactGroups
 2. 差异化规则:
-   - 如果阈值不同，使用 ExpressionRaw 设置实例特定阈值
+   - 如果阈值不同，使用 CompositeExpression 设置实例特定阈值
    - 示例: `$Average > ($instanceId == "i-xxx" ? 90 : 80)`
 3. 规则分层:
    - Critical 规则: 核心实例（20%）
@@ -1904,9 +1962,9 @@ Step 4: 人工确认
 | **临时静默**特定实例 | Phase 3-C | CreateMetricRuleBlackList | 已知问题，需要临时屏蔽 |
 | **永久静默**特定实例 | Phase 3-C | CreateMetricRuleBlackList (无 EffectiveTime) | 实例下线，无需监控 |
 | **调整告警敏感度** | Phase 3-D | PutResourceMetricRule | 误报太多或漏报 |
-| **修改通知方式** | Phase 3-E | PutMetricRuleTargets | 换值班人员、加 Webhook |
+| **修改通知方式** | Phase 3-E | PutResourceMetricRule | 换值班人员、加 Webhook |
 | **系统事件监控** | Phase 3-F | PutEventRule | 实例重启、故障转移等 |
-| **多条件复合告警** | Phase 3-G | PutResourceMetricRule + ExpressionRaw | CPU+内存同时高、多实例聚合 |
+| **多条件复合告警** | Phase 3-G | PutResourceMetricRule + CompositeExpression | CPU+内存同时高、多实例聚合 |
 | **基于标签批量管理** | Phase 3-H | DescribeInstances + 动态 Resources | 按 env/service/team 标签批量设置 |
 | **定时同步实例列表** | Phase 3-H | cron + 实例查询 + 更新 Rule | 自动扩缩容场景 |
 | **排除特定实例** | Phase 3-H | 查询全部 + jq 减法过滤 | 大部分实例需要监控，少数例外 |

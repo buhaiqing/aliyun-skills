@@ -825,8 +825,10 @@ Agent 对照 `references/inference-rules.md` 检查现象组合：
   │   或缩短binlog保留时间: SET GLOBAL binlog_expire_logs_seconds=86400;
   │
   │ Step 3 (根因): 设置磁盘告警（避免再次发生）
-  │   aliyun cms PutMetricAlarm --RuleName "rds-disk-warning" --Namespace acs_rds_dashboard
-  │   --MetricName DiskUsage --Threshold 85 --Statistics Average --Period 300 --EvaluationCount 2
+  │   aliyun cms PutResourceMetricRule --RuleId "rds-disk-warning" --RuleName "rds-disk-warning"
+  │   --Namespace acs_rds_dashboard --MetricName DiskUsage --Escalations.Warn.Threshold 85
+  │   --Escalations.Warn.Statistics Average --Escalations.Warn.Times 2 --Period 300
+  │   --ContactGroups "<contact-group>"
   │
   │ Step 4 (验证): 确认磁盘回落
   │   aliyun cms DescribeMetricList --Namespace acs_rds_dashboard --MetricName DiskUsage ...

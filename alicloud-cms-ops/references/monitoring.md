@@ -10,7 +10,7 @@ CloudMonitor itself can be monitored to ensure the monitoring pipeline is health
 |-----------|-------------|---------------|
 | API availability | `aliyun cms DescribeProjectMeta` | `Success: true` |
 | Metric collection | `DescribeMetricLast` on known resource | Datapoint within last 5 minutes |
-| Alarm rule count | `DescribeMetricAlarmList` | Count matches expected |
+| Alarm rule count | `DescribeMetricRuleList` | Count matches expected |
 | Quota usage | Track API call count | < 80% of 1M/month |
 
 ### Health Check Script
@@ -34,7 +34,7 @@ fi
 
 # 2. List alarm rules
 echo -e "\n2. Alarm Rules:"
-COUNT=$(aliyun cms DescribeMetricAlarmList --RegionId "$REGION" --PageSize 1 2>/dev/null | jq -r '.Total // 0')
+COUNT=$(aliyun cms DescribeMetricRuleList --RegionId "$REGION" --PageSize 1 2>/dev/null | jq -r '.Total // 0')
 echo "   Total alarm rules: $COUNT"
 
 # 3. Contact groups
@@ -85,18 +85,19 @@ echo -e "\n=== Check Complete ==="
 
 ```bash
 # Create alarm rule for ECS CPU
-aliyun cms PutMetricAlarm \
+aliyun cms PutResourceMetricRule \
   --RegionId cn-hangzhou \
-  --AlarmName "ECS-CPU-Critical" \
+  --RuleId "ecs-cpu-critical" \
+  --RuleName "ECS-CPU-Critical" \
   --Namespace acs_ecs_dashboard \
   --MetricName CPUUtilization \
-  --Dimensions '[{"instanceId":"i-abcdefgh1234567890"}]' \
-  --Statistics Average \
-  --ComparisonOperator ">=" \
-  --Threshold 95 \
+  --Resources '[{"instanceId":"i-abcdefgh1234567890"}]' \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator GreaterThanOrEqualToThreshold \
+  --Escalations.Warn.Threshold 95 \
+  --Escalations.Warn.Times 3 \
   --Period 300 \
-  --EvaluationCount 3 \
-  --ContactGroups '["ops-oncall"]' \
+  --ContactGroups "ops-oncall" \
   --EffectiveInterval "00:00-23:59" \
   --SilenceTime 3600
 ```
@@ -105,18 +106,18 @@ aliyun cms PutMetricAlarm \
 
 ```bash
 # Create alarm rule for RDS connections
-aliyun cms PutMetricAlarm \
+aliyun cms PutResourceMetricRule \
   --RegionId cn-hangzhou \
-  --AlarmName "RDS-Connection-Warning" \
+  --RuleId "rds-connection-warning" \
+  --RuleName "RDS-Connection-Warning" \
   --Namespace acs_rds_dashboard \
   --MetricName ConnectionUsage \
-  --Dimensions '[{"instanceId":"rm-abcdefgh1234567890"}]' \
-  --Statistics Average \
-  --ComparisonOperator ">=" \
-  --Threshold 80 \
-  --Period 300 \
-  --EvaluationCount 2 \
-  --ContactGroups '["dba-oncall"]' \
+  --Resources '[{"instanceId":"rm-abcdefgh1234567890"}]' \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator GreaterThanOrEqualToThreshold \
+  --Escalations.Warn.Threshold 80 \
+  --Escalations.Warn.Times 2 \
+  --ContactGroups "dba-oncall" \
   --EffectiveInterval "00:00-23:59"
 ```
 

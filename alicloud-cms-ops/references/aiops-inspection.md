@@ -366,14 +366,9 @@ echo -e "\n[Step 3] Running multi-metric correlation..."
 
 # Step 4: Check correlated alarms in last 1h
 echo -e "\n[Step 4] Checking correlated alarms..."
-START_TIME="$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-1H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)"
-END_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-
-aliyun cms DescribeMetricAlarmList \
+aliyun cms DescribeAlertLogList \
   --RegionId "$REGION" \
-  --State ALARM \
-  --StartTime "$START_TIME" \
-  --EndTime "$END_TIME" \
+  --LastMin 60 \
   > "$REPORT_DIR/step4_correlated_alarms.json"
 
 # Step 5: Compile report
@@ -494,7 +489,7 @@ When multiple alarms trigger simultaneously, execute aggregation and suppression
 
 ### Storm Handling Workflow
 
-1. **Detection:** Monitor DescribeMetricAlarmList with State=ALARM
+1. **Detection:** Monitor `DescribeAlertLogList` alert volume (or `DescribeMetricRuleList --AlertState ALARM` for rule state)
 2. **Aggregation:** Group alarms by resource_id, namespace, time window
 3. **Suppression:** For aggregated alarms, suppress notifications except the primary
 4. **Root Resource Identification:** Find the earliest alarm in the cascade
@@ -505,25 +500,21 @@ When multiple alarms trigger simultaneously, execute aggregation and suppression
 # alarm-storm-detector.sh
 
 REGION="{{user.region}}"
-START_TIME="$(date -u -d '5 minutes ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-5M +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)"
-END_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-aliyun cms DescribeMetricAlarmList \
+aliyun cms DescribeAlertLogList \
   --RegionId "$REGION" \
-  --State ALARM \
-  --StartTime "$START_TIME" \
-  --EndTime "$END_TIME" \
+  --LastMin 5 \
   --PageSize 100 \
   > /tmp/active_alarms.json
 
-ALARM_COUNT=$(cat /tmp/active_alarms.json | jq '.AlarmList | length')
+ALARM_COUNT=$(cat /tmp/active_alarms.json | jq '.AlertLogList | length')
 echo "Active alarms in last 5min: $ALARM_COUNT"
 
 if [ "$ALARM_COUNT" -gt 10 ]; then
   echo "ALARM STORM DETECTED!"
   cat /tmp/active_alarms.json | jq '
-    .AlarmList | group_by(.Dimensions) | 
-    map({resource: .[0].Dimensions, count: length, alarms: map(.AlarmName)})
+    .AlertLogList | group_by(.Dimensions) | 
+    map({resource: .[0].Dimensions, count: length, alarms: map(.RuleName)})
   '
 fi
 ```

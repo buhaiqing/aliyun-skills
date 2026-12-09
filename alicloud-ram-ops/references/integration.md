@@ -205,7 +205,7 @@ are commonly used. Delegate to `alicloud-cms-ops` for actual monitoring operatio
         "cms:DescribeMetricTop",
         "cms:DescribeMetricMetaList",
         "cms:DescribeProjectMeta",
-        "cms:DescribeMetricAlarmList",
+        "cms:DescribeMetricRuleList",
         "cms:DescribeMonitorGroups",
         "cms:DescribeMonitorGroupInstances",
         "cms:DescribeContactGroupList",

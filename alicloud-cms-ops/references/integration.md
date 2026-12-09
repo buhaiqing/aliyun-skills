@@ -90,7 +90,7 @@ export ALIBABA_CLOUD_CONNECT_TIMEOUT=10                 # Connect timeout (secon
         "cms:DescribeMetricTop",
         "cms:DescribeMetricMetaList",
         "cms:DescribeProjectMeta",
-        "cms:DescribeMetricAlarmList",
+        "cms:DescribeMetricRuleList",
         "cms:DescribeMonitorGroups",
         "cms:DescribeMonitorGroupInstances",
         "cms:DescribeContactGroupList",

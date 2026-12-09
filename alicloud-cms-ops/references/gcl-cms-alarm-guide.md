@@ -2,7 +2,7 @@
 name: gcl-cms-alarm-guide
 description: >-
   Phase 3-B integration guide: wire GCL crosscheck-report-*.json phantom-op
-  rate to alicloud-cms-ops PutMetricAlarm alarms. Covers alarm threshold
+  rate to alicloud-cms-ops PutResourceMetricRule alarms. Covers alarm threshold
   design, CLI setup script, cron integration, and dashboard visualization.
 license: MIT
 metadata:
@@ -35,7 +35,7 @@ cron (hourly)
   │     └── audit-results/crosscheck-report-*.json
   │
   └── gcl_cms_alarm_setup.py                 (Phase 3-B — this doc)
-        └── aliyun cms PutMetricAlarm        (creates/updates alarm)
+        └── aliyun cms PutResourceMetricRule        (creates/updates alarm)
               ├── GCL-Phantom-Pass           (P1: Threshold=0)
               ├── GCL-Phantom-Fail           (P1: Threshold=0)
               ├── GCL-Resource-Mismatch      (P2: Threshold=0)
@@ -45,7 +45,7 @@ cron (hourly)
 
 The alarm setup script is **idempotent**: it reads the latest
 `crosscheck-report-*.json`, compares against thresholds, and only
-calls `PutMetricAlarm` if the alarm doesn't exist or the threshold
+calls `PutResourceMetricRule` if the alarm doesn't exist or the threshold
 changes.
 
 ---
@@ -82,7 +82,7 @@ python3 scripts/gcl_cms_alarm_setup.py \
   --region cn-hangzhou
 ```
 
-On first run it creates 5 `PutMetricAlarm` rules. On subsequent runs it
+On first run it creates 5 `PutResourceMetricRule` rules. On subsequent runs it
 checks the latest report and updates only what changed.
 
 ---
@@ -134,7 +134,7 @@ The 5 phantom alarms can be visualized as a **GCL Phantom Gauge**:
 
 Data sources:
 
-- CMS custom metrics from `PutMetricAlarm` feedback.
+- CMS custom metrics from `PutResourceMetricRule` feedback.
 - Direct `crosscheck-report-*.json` file parsing (for faster drill-down).
 
 ---
@@ -142,7 +142,7 @@ Data sources:
 ## 7. What This Guide Does NOT Cover
 
 - ❌ **Real-time streaming.** The alarms are pull-based (cron → crosscheck →
-  PutMetricAlarm). For real-time, subscribe to ActionTrail events via
+  PutResourceMetricRule). For real-time, subscribe to ActionTrail events via
   EventBridge + MNS.
 - ❌ **Auto-remediation.** When `PHANTOM_FAIL` fires, the playbook says
   "disable the AKID via RAM" but does not automate it. Phase 3-E (future)

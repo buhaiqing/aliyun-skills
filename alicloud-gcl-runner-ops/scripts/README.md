@@ -10,7 +10,7 @@ Generator-Critic-Loop (GCL) adversarial quality gate, defined in
 |---|---|
 | `gcl_runner.py` | Standalone Python 3.10+ CLI runner. Zero external dependencies. |
 | `gcl_runner_test.py` | Pure-stdlib `unittest` suite. 100 tests. **Run on Python 3.10** (see [Python 3.10 Baseline](#python-310-baseline-mandatory)). |
-| `gcl_cms_alarm_setup.py` | **Phase 3-B + Phase 4** alarm setup: idempotent PutMetricAlarm creator for phantom-op findings AND real pass-rate metrics. Reads `crosscheck-report-*.json`, creates/updates 5 phantom alarms (GCL-Phantom-Pass/Fail/Resource-Mismatch/Api-Errors/Timing-Anomaly). Also creates 3 pass-rate alarms (GCL-Safety-Fail-Rate, GCL-Correctness-Drop, GCL-Traceability-Gap) watching `acs_custom_gcl` namespace. |
+| `gcl_cms_alarm_setup.py` | **Phase 3-B + Phase 4** alarm setup: idempotent PutResourceMetricRule creator for phantom-op findings AND real pass-rate metrics. Reads `crosscheck-report-*.json`, creates/updates 5 phantom alarms (GCL-Phantom-Pass/Fail/Resource-Mismatch/Api-Errors/Timing-Anomaly). Also creates 3 pass-rate alarms (GCL-Safety-Fail-Rate, GCL-Correctness-Drop, GCL-Traceability-Gap) watching `acs_custom_gcl` namespace. |
 | `gcl_actiontrail_crosscheck.py` | **Phase 3-C** cross-checker: verifies GCL traces against ActionTrail `LookupEvents`. Catches `PHANTOM_PASS` / `PHANTOM_FAIL` / `RESOURCE_MISMATCH` / `TIMING_ANOMALY`. |
 | `gcl_actiontrail_crosscheck_test.py` | Pure-stdlib `unittest` suite. 25 tests, ~0.01s runtime. |
 | `gcl_passrate_reporter.py` | **Phase 4** pass-rate reporter: aggregates GCL traces, computes per-skill and per-dimension pass-rates, pushes to CMS custom metrics (`acs_custom_gcl`). **P2a**: EWMA degradation detection (`--detect-ewma`) for gradual per-operation decline. |

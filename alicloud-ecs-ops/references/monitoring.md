@@ -267,12 +267,15 @@ func (c *AlertConverger) groupByRootCause(alerts []Alert, depGraph map[string][]
 ### Configuration
 
 ```bash
-# 启用智能收敛 (通过CMS告警规则配置)
+# 为 ECS 告警规则挂载通知目标（MNS 队列）
 aliyun cms PutMetricRuleTargets \
   --RuleId "ecs-cpu-high-rule" \
-  --TargetType "notification" \
-  --Payload "{\"alertConvergence\": true, \"cascadeAnalysis\": true}"
+  --Targets.1.Id "ecs-alarm-mns-queue" \
+  --Targets.1.Arn "acs:mns:cn-hangzhou:1208863178610000:/queues/ecs-alarm-queue/message" \
+  --Targets.1.Level "WARN"
 ```
+
+> 告警收敛（alertConvergence）与级联分析（cascadeAnalysis）没有对应的 CLI 参数，只能在云监控控制台的告警规则中开启。
 
 > **See also:** [Observability Integration](observability.md)
 

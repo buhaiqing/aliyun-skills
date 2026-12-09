@@ -257,7 +257,7 @@ func calculateSlope(points []DataPoint) float64 {
 
 ### 6.2 风暴处理流程
 
-1. **检测**：监控 `DescribeMetricAlarmList` with State=ALARM
+1. **检测**：监控 `DescribeMetricRuleList` with State=ALARM
 2. **聚合**：按 resource_id、namespace、时间窗口分组
 3. **抑制**：聚合后仅保留主告警通知
 4. **根资源识别**：找到时间最早的告警

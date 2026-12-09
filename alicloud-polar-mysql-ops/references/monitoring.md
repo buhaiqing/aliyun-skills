@@ -26,18 +26,20 @@
 
 ```bash
 # Create CPU alarm rule
-aliyun cms PutMetricAlarm \
-  --Name "PolarDB-MySQL-CPU-Alert" \
+aliyun cms PutResourceMetricRule \
+  --RuleId "PolarDB-MySQL-CPU-Alert" \
+  --RuleName "PolarDB-MySQL-CPU-Alert" \
   --Namespace acs_polardb_dashboard \
   --MetricName CpuUsage \
-  --Dimensions '{"instanceId":"<db_cluster_id>"}' \
-  --Statistics Average \
-  --ComparisonOperator GreaterThanOrEqualToThreshold \
-  --Threshold 85 \
-  --NotifyType 0 \
-  --ContactGroups "<contact-group>" \
+  --Resources '[{"instanceId":"<db_cluster_id>"}]' \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator GreaterThanOrEqualToThreshold \
+  --Escalations.Warn.Threshold 85 \
+  --ContactGroups '["<contact-group>"]' \
   --SilenceTime 3600
 ```
+
+> Notification channels (`NotifyType`) have no CLI parameter — configure them in the console; the command above applies the rule and contact groups.
 
 ## Delegation Points
 

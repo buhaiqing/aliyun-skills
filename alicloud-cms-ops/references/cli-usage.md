@@ -64,9 +64,9 @@ when the operation remains safe.
 | DescribeMetricLast | `aliyun cms DescribeMetricLast` | Query latest metric data point |
 | DescribeMetricData | `aliyun cms DescribeMetricData` | Query metric data (alternative) |
 | DescribeMetricTop | `aliyun cms DescribeMetricTop` | Query top N metric values |
-| PutMetricAlarm | `aliyun cms PutMetricAlarm` | Create/update alarm rule |
-| DescribeMetricAlarmList | `aliyun cms DescribeMetricAlarmList` | List alarm rules |
-| DeleteMetricAlarm | `aliyun cms DeleteMetricAlarm` | Delete alarm rule(s) |
+| PutResourceMetricRule | `aliyun cms PutResourceMetricRule` | Create/update alarm rule |
+| DescribeMetricRuleList | `aliyun cms DescribeMetricRuleList` | List alarm rules |
+| DeleteMetricRules | `aliyun cms DeleteMetricRules` | Delete alarm rule(s) |
 | DescribeMetricMetaList | `aliyun cms DescribeMetricMetaList` | List available metrics |
 | DescribeProjectMeta | `aliyun cms DescribeProjectMeta` | List supported products |
 | CreateMonitorGroup | `aliyun cms CreateMonitorGroup` | Create monitor group |
@@ -77,7 +77,7 @@ when the operation remains safe.
 | CreateMonitorGroupInstances | `aliyun cms CreateMonitorGroupInstances` | Add instances to group |
 | DeleteMonitorGroupInstances | `aliyun cms DeleteMonitorGroupInstances` | Remove instances from group |
 | PutCustomMetric | `aliyun cms PutCustomMetric` | Publish custom metric |
-| DescribeCustomMetric | `aliyun cms DescribeCustomMetric` | Query custom metrics |
+| DescribeCustomMetricList | `aliyun cms DescribeCustomMetricList` | Query custom metrics |
 | DescribeContactGroupList | `aliyun cms DescribeContactGroupList` | List contact groups |
 | PutContactGroup | `aliyun cms PutContactGroup` | Create/update contact group |
 | DeleteContactGroup | `aliyun cms DeleteContactGroup` | Delete contact group |
@@ -92,14 +92,14 @@ when the operation remains safe.
 | CreateMetricRuleBlackList | `aliyun cms CreateMetricRuleBlackList` | Create alarm blacklist (silence specific instances) |
 | DescribeMetricRuleBlackList | `aliyun cms DescribeMetricRuleBlackList` | List alarm blacklists |
 | EnableMetricRuleBlackList | `aliyun cms EnableMetricRuleBlackList` | Enable a blacklist |
-| DisableMetricRuleBlackList | `aliyun cms DisableMetricRuleBlackList` | Disable a blacklist (restore alerts) |
+| EnableMetricRuleBlackList (`--IsEnable false`) | `aliyun cms EnableMetricRuleBlackList` | Disable a blacklist (restore alerts) |
 | DeleteMetricRuleBlackList | `aliyun cms DeleteMetricRuleBlackList` | Delete a blacklist permanently |
 | PutResourceMetricRule | `aliyun cms PutResourceMetricRule` | Create/update alarm with dynamic Resources |
 | PutMetricRuleTargets | `aliyun cms PutMetricRuleTargets` | Update notification targets |
 | PutEventRule | `aliyun cms PutEventRule` | Create event-based alarm |
 | PutEventRuleTargets | `aliyun cms PutEventRuleTargets` | Configure event notification |
 | DescribeEventRuleList | `aliyun cms DescribeEventRuleList` | List event rules |
-| DescribeEventList | `aliyun cms DescribeEventList` | Query historical events |
+| DescribeSystemEventAttribute | `aliyun cms DescribeSystemEventAttribute` | Query historical events |
 
 ### SDK-Only Operations (CLI Coverage Gaps)
 
@@ -165,11 +165,11 @@ SkillOpt provides two complementary optimization layers to ensure robust and eff
 
 - Use `jq` for complex JSON transformations after `aliyun` commands
 - Use `[]?` to safely handle empty/null arrays: `.Datapoints[]?`
-- Use `--PageSize` to control result sets: `--PageSize 50`
+- Use `--Length` for `DescribeMetricList` result sets (`--PageSize` belongs to list APIs such as `DescribeMetricRuleList`): `--Length 50`
 - Example:
 
 ```bash
-aliyun cms DescribeMetricList --PageSize 50 | jq '{code: .Code, metrics: [.Values[]]}'
+aliyun cms DescribeMetricList --Namespace acs_ecs_dashboard --MetricName cpu_total --Length 50 | jq '{code: .Code, metrics: [.Values[]]}'
 ```
 
 ### Authentication
@@ -192,23 +192,20 @@ aliyun cms DescribeMetricList --profile cms-profile ...
 aliyun cms DescribeMetricList ...
 
 # Table output with specific columns
-aliyun cms DescribeMetricAlarmList ... \
-  --output cols=AlarmName,Namespace,MetricName,State rows=AlarmList.Alarm[]
+aliyun cms DescribeMetricRuleList ... \
+  --output cols=RuleName,Namespace,MetricName,AlertState rows=Alarms.Alarm[]
 
-# JMESPath filter (default JSON output already)
-aliyun cms DescribeMetricList ... \
-  --filter "Datapoints[?Average > `80`]"
+# Post-filter with jq — the CMS CLI has no --filter flag
+aliyun cms DescribeMetricList --Namespace acs_ecs_dashboard --MetricName cpu_total --Length 50 \
+  | jq '.Datapoints[]? | select(.Average > 80)'
 ```
 
 ### Pagination
 
 ```bash
-# Auto-pagination with --pager
-aliyun cms DescribeMetricAlarmList --pager
-
-# Manual pagination
-aliyun cms DescribeMetricAlarmList --PageSize 100 --PageNumber 1
-aliyun cms DescribeMetricAlarmList --PageSize 100 --PageNumber 2
+# DescribeMetricRuleList has no --pager flag: page explicitly with --Page/--PageSize
+aliyun cms DescribeMetricRuleList --PageSize 100 --Page 1
+aliyun cms DescribeMetricRuleList --PageSize 100 --Page 2
 ```
 
 ### Time Range Patterns
@@ -243,28 +240,29 @@ aliyun cms DescribeMetricList \
 ### Example 2: Create CPU Alarm Rule
 
 ```bash
-aliyun cms PutMetricAlarm \
+aliyun cms PutResourceMetricRule \
   --RegionId cn-hangzhou \
-  --AlarmName "ECS-High-CPU" \
+  --RuleId "rule-ecs-high-cpu" \
+  --RuleName "ECS-High-CPU" \
   --Namespace acs_ecs_dashboard \
   --MetricName CPUUtilization \
-  --Dimensions '[{"instanceId":"i-abcdefgh1234567890"}]' \
-  --Statistics Average \
-  --ComparisonOperator ">=" \
-  --Threshold 80 \
+  --Resources '[{"instanceId":"i-abcdefgh1234567890"}]' \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator GreaterThanOrEqualToThreshold \
+  --Escalations.Warn.Threshold 80 \
+  --Escalations.Warn.Times 3 \
   --Period 300 \
-  --EvaluationCount 3 \
-  --ContactGroups '["ops-team"]' \
+  --ContactGroups "ops-team" \
   --EffectiveInterval "00:00-23:59"
 ```
 
 ### Example 3: List All Alarm Rules
 
 ```bash
-aliyun cms DescribeMetricAlarmList \
+aliyun cms DescribeMetricRuleList \
   --RegionId cn-hangzhou \
   --PageSize 50 \
-  --PageNumber 1
+  --Page 1
 ```
 
 ### Example 4: Query Available Metrics for ECS
@@ -280,7 +278,11 @@ aliyun cms DescribeMetricMetaList \
 ```bash
 aliyun cms PutCustomMetric \
   --RegionId cn-hangzhou \
-  --MetricList '[{"metricName":"custom_app_latency","namespace":"acs_custom","dimensions":{"service":"api-gateway"},"value":120,"timestamp":$(date +%s)000}]'
+  --MetricList.1.MetricName "custom_app_latency" \
+  --MetricList.1.GroupId "0" \
+  --MetricList.1.Type "0" \
+  --MetricList.1.Dimensions '{"service":"api-gateway"}' \
+  --MetricList.1.Values '[{"value":120,"timestamp":'"$(date +%s)"'000}]'
 ```
 
 ## Error Handling
@@ -319,6 +321,7 @@ RESOURCES=$(echo "$INSTANCE_IDS" | jq -R -s -c \
 
 # Step 3: Create alarm
 aliyun cms PutResourceMetricRule \
+  --RuleId "{{alarm_name}}" \
   --RuleName "{{alarm_name}}" \
   --Namespace "{{namespace}}" \
   --MetricName "{{metric_name}}" \
@@ -333,9 +336,10 @@ aliyun cms PutResourceMetricRule \
 aliyun cms CreateMetricRuleBlackList \
   --Name "EIP-eip-xxx-Temporary-Silence" \
   --Namespace "acs_vpc_eip" \
-  --MetricName "OutBandwidthDropRate" \
-  --Resources '["eip-uf6xii12c69nz0x5e718o"]' \
-  --Scope "USER" \
+  --Category "eip" \
+  --Instances.1 "eip-uf6xii12c69nz0x5e718o" \
+  --Metrics.1.MetricName "OutBandwidthDropRate" \
+  --ScopeType "USER" \
   --EffectiveTime "2026-06-05T15:00:00Z/2026-06-06T15:00:00Z" \
   --RegionId cn-shanghai
 
@@ -345,13 +349,14 @@ aliyun cms DescribeMetricRuleBlackList \
   --Namespace acs_vpc_eip
 
 # Disable blacklist (restore alerts)
-aliyun cms DisableMetricRuleBlackList \
-  --BlackListId "blacklist-xxx" \
+aliyun cms EnableMetricRuleBlackList \
+  --Id "blacklist-xxx" \
+  --IsEnable false \
   --RegionId cn-shanghai
 
 # Delete blacklist
 aliyun cms DeleteMetricRuleBlackList \
-  --BlackListId "blacklist-xxx" \
+  --Id "blacklist-xxx" \
   --RegionId cn-shanghai
 ```
 
@@ -395,6 +400,7 @@ RESOURCES=$(echo "$INSTANCE_IDS" | jq -R -s -c \
 
 # Step 5: Create alarm with dynamic resources
 aliyun cms PutResourceMetricRule \
+  --RuleId "$ALARM_NAME" \
   --RuleName "$ALARM_NAME" \
   --Namespace "acs_ecs_dashboard" \
   --MetricName "cpu_total" \
@@ -404,7 +410,7 @@ aliyun cms PutResourceMetricRule \
   --Escalations.Critical.Threshold "90" \
   --Escalations.Critical.Times 3 \
   --Period 60 \
-  --ContactGroups '["ops-team"]' \
+  --ContactGroups "ops-team" \
   --RegionId $REGION
 
 echo "Alarm created successfully for $COUNT instances"
@@ -476,7 +482,7 @@ fi
 
 REGION="cn-hangzhou"
 ALARM_NAME="Auto-Refresh-Alarm"
-RULE_ID="rule-xxx"  # Get from DescribeMetricAlarmList
+RULE_ID="rule-xxx"  # Get from DescribeMetricRuleList
 
 # Query current instances
 NEW_INSTANCES=$(aliyun ecs DescribeInstances \
@@ -491,12 +497,12 @@ NEW_COUNT=$(echo "$NEW_INSTANCES" | jq '. | length')
 echo "Found $NEW_COUNT current instances"
 
 # Get existing alarm resources
-CURRENT=$(aliyun cms DescribeMetricAlarmList \
-  --AlarmName "$ALARM_NAME" \
+CURRENT=$(aliyun cms DescribeMetricRuleList \
+  --RuleName "$ALARM_NAME" \
   --RegionId $REGION \
   --output json)
 
-CURRENT_COUNT=$(echo "$CURRENT" | jq -r '.AlarmList.Alarm[0].Resources | length')
+CURRENT_COUNT=$(echo "$CURRENT" | jq -r '.Alarms.Alarm[0].Resources | length')
 echo "Alarm currently has $CURRENT_COUNT instances"
 
 # Compare and update if different
@@ -509,6 +515,7 @@ if [ "$NEW_COUNT" -ne "$CURRENT_COUNT" ]; then
     --Namespace "acs_ecs_dashboard" \
     --MetricName "cpu_total" \
     --Resources "$NEW_INSTANCES" \
+    --ContactGroups "ops-team" \
     --RegionId $REGION
   
   echo "✓ Alarm updated with new instance list"
@@ -520,25 +527,29 @@ fi
 ### Example 10: Event-Based Alert
 
 ```bash
-# Create event rule for instance reboot
+# Create event rule for instance reboot (system events)
 aliyun cms PutEventRule \
   --RuleName "ECS-Reboot-Event-Alert" \
-  --EventType "ecs" \
+  --EventType "System" \
   --GroupId "245146569" \
-  --EventPattern '{"eventName": ["Instance:Reboot", "Instance:Redeploy"]}' \
-  --Level "WARN" \
-  --Status "ENABLED" \
+  --EventPattern.1.Product "ecs" \
+  --EventPattern.1.NameList.1 "Instance:Reboot" \
+  --EventPattern.1.NameList.2 "Instance:Redeploy" \
+  --EventPattern.1.LevelList.1 "WARN" \
+  --State "ENABLED" \
   --RegionId cn-hangzhou
 
-# Configure notification
+# Configure contact-group notification
 aliyun cms PutEventRuleTargets \
   --RuleName "ECS-Reboot-Event-Alert" \
-  --ContactGroups '["ops-team"]' \
+  --ContactParameters.1.Id "1" \
+  --ContactParameters.1.ContactGroupName "ops-team" \
   --RegionId cn-hangzhou
 
-# Query recent events
-aliyun cms DescribeEventList \
-  --EventType "ecs" \
+# Query recent system events
+aliyun cms DescribeSystemEventAttribute \
+  --Product "ecs" \
+  --EventType "System" \
   --StartTime "2026-06-01T00:00:00Z" \
   --EndTime "2026-06-05T23:59:59Z" \
   --PageSize 100 \
@@ -550,32 +561,34 @@ aliyun cms DescribeEventList \
 ```bash
 # Multi-condition alert: CPU > 80 AND Memory > 90
 aliyun cms PutResourceMetricRule \
+  --RuleId "ecs-high-resource-combined" \
   --RuleName "ECS-High-Resource-Combined" \
   --Namespace "acs_ecs_dashboard" \
   --MetricName "cpu_total" \
-  --ExpressionRaw '$Average > 80 && $memory_usedutilization > 90' \
+  --CompositeExpression '$Average > 80 && $memory_usedutilization > 90' \
   --Escalations.Critical.Statistics "Average" \
   --Escalations.Critical.ComparisonOperator "GreaterThanThreshold" \
   --Escalations.Critical.Threshold "1" \
   --Escalations.Critical.Times 2 \
   --Period 60 \
   --Resources '[{"instanceId":"i-xxx"},{"instanceId":"i-yyy"}]' \
-  --ContactGroups '["ops-team"]' \
+  --ContactGroups "ops-team" \
   --RegionId cn-hangzhou
 
 # Instance-specific thresholds
 aliyun cms PutResourceMetricRule \
+  --RuleId "ecs-cpu-conditional" \
   --RuleName "ECS-CPU-Conditional" \
   --Namespace "acs_ecs_dashboard" \
   --MetricName "cpu_total" \
-  --ExpressionRaw '$Average > ($instanceId == "i-xxx" ? 90 : 70)' \
+  --CompositeExpression '$Average > ($instanceId == "i-xxx" ? 90 : 70)' \
   --Escalations.Critical.Statistics "Average" \
   --Escalations.Critical.ComparisonOperator "GreaterThanThreshold" \
   --Escalations.Critical.Threshold "1" \
   --Escalations.Critical.Times 3 \
   --Period 60 \
   --Resources '[{"instanceId":"i-xxx"},{"instanceId":"i-yyy"},{"instanceId":"i-zzz"}]' \
-  --ContactGroups '["ops-team"]' \
+  --ContactGroups "ops-team" \
   --RegionId cn-hangzhou
 ```
 

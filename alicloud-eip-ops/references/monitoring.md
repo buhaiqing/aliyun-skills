@@ -25,17 +25,19 @@
 
 ```bash
 # Create alarm rule for bandwidth utilization > 80%
-aliyun cms PutAlarmRule \
-  --Name "EIP-Bandwidth-Warning" \
+aliyun cms PutResourceMetricRule \
+  --RuleId "EIP-Bandwidth-Warning" \
+  --RuleName "EIP-Bandwidth-Warning" \
   --Namespace acs_eip \
   --MetricName InternetOut \
-  --ComparisonOperator GreaterThanOrEqualToThreshold \
-  --Threshold 80 \
-  --Statistics Average \
-  --EvaluationCount 3 \
-  --Level WARN \
-  --ContactGroups "ops-team"
+  --Escalations.Warn.ComparisonOperator GreaterThanOrEqualToThreshold \
+  --Escalations.Warn.Threshold 80 \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.Times 3 \
+  --ContactGroups '["ops-team"]'
 ```
+
+> Alarm severity maps to the escalation tier: use `--Escalations.Critical.*` for Critical and `--Escalations.Info.*` for Info (no separate level flag).
 
 ## Monitoring Best Practices
 

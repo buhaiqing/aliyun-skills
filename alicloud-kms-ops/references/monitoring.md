@@ -18,16 +18,16 @@ KMS integrates with Alibaba Cloud Cloud Monitor Service (CMS) for operational me
 
 ```bash
 # Create CMS alarm for KMS error rate
-aliyun cms PutMetricAlarm \
-  --Name "KMS-High-Error-Rate" \
+aliyun cms PutResourceMetricRule \
+  --RuleId "KMS-High-Error-Rate" \
+  --RuleName "KMS-High-Error-Rate" \
   --Namespace "acs_kms" \
   --MetricName "APIErrorRate" \
-  --ComparisonOperator "GreaterThanThreshold" \
-  --Threshold 0.01 \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold 0.01 \
+  --Escalations.Warn.Times 3 \
   --Period 60 \
-  --EvaluationCount 3 \
-  --ContactGroups "ops-team" \
-  --RegionId "{{env.ALIBABA_CLOUD_REGION_ID}}"
+  --ContactGroups '["ops-team"]'
 ```
 
 ## Key Operational Checks

@@ -108,6 +108,6 @@ Monitor sync failures separately per member account.
 
 Security Center changes (policy updates, agent uninstall) should be correlated with API audit:
 
-- Delegate: `aliyun actiontrail LookupEvents --ServiceName Sas` (verify exact ServiceName in events)
+- Delegate: `aliyun actiontrail LookupEvents --LookupAttribute.1.Key ServiceName --LookupAttribute.1.Value Sas` (verify exact ServiceName in events)
 
 See [observability.md](observability.md) for Metrics → Logs → Traces linkage.

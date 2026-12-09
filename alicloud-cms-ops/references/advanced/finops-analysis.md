@@ -69,7 +69,7 @@ idle_ecs_detection:
 aliyun cms DescribeMetricList \
   --Namespace acs_ecs_dashboard \
   --MetricName CPUUtilization \
-  --InstanceId i-xxx \
+  --Dimensions '{"instanceId":"i-xxx"}' \
   --StartTime "$(date -d '-7 days' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date +%Y-%m-%dT%H:%M:%SZ)" \
   --Period 86400
@@ -331,7 +331,7 @@ aliyun cms DescribeMetricList \
 aliyun cms DescribeMetricList \
   --Namespace acs_ecs_dashboard \
   --MetricName CPUUtilization \
-  --InstanceId i-xxx \
+  --Dimensions '{"instanceId":"i-xxx"}' \
   --StartTime "$(date -d '-30 days' +%Y-%m-%dT%H:%M:%SZ)" \
   --EndTime "$(date +%Y-%m-%dT%H:%M:%SZ)" \
   --Period 86400
@@ -341,26 +341,35 @@ aliyun cms DescribeMetricList \
 
 ```bash
 # Create idle ECS detection alarm
-aliyun cms PutAlarmRule \
-  --AlarmName "IdleECSDetection" \
+aliyun cms PutResourceMetricRule \
+  --RuleId "finops-idle-ecs" \
+  --RuleName "IdleECSDetection" \
   --Namespace acs_ecs_dashboard \
   --MetricName CPUUtilization \
-  --Threshold 5 \
-  --ComparisonOperator LessThan \
-  --Period 604800 \
-  --EvaluationCount 1 \
-  --ContactGroups '["FinOpsTeam"]'
+  --Resources '[{"instanceId":"i-xxx"}]' \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator LessThanThreshold \
+  --Escalations.Warn.Threshold 5 \
+  --Escalations.Warn.Times 1 \
+  --Period 3600 \
+  --ContactGroups "FinOpsTeam"
 
-# Create cost spike alarm
-aliyun cms PutAlarmRule \
-  --AlarmName "CostSpikeDetection" \
+# Create cost spike alarm (account-level metric: no instance dimension)
+aliyun cms PutResourceMetricRule \
+  --RuleId "finops-cost-spike" \
+  --RuleName "CostSpikeDetection" \
   --Namespace acs_billing_dashboard \
   --MetricName DailyBillAmount \
-  --Threshold 1500 \
-  --ComparisonOperator GreaterThan \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator GreaterThanThreshold \
+  --Escalations.Warn.Threshold 1500 \
+  --Escalations.Warn.Times 3 \
   --Period 86400 \
-  --EvaluationCount 3 \
-  --ContactGroups '["FinanceTeam","OpsTeam"]'
+  --ContactGroups "FinanceTeam,OpsTeam"
+
+# Note: a 7-day idle window is not an alarm statistic period. Use the
+# DescribeMetricList query above for the weekly view; the alarm above
+# evaluates one --Period at a time.
 ```
 
 ### Delegation to Product Skills

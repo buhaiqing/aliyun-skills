@@ -55,16 +55,17 @@ namespace is **`acs_nas_dashboard`** (some newer metrics use **`acs_nas`**).
 
 ```bash
 aliyun cms PutResourceMetricRule \
+  --RuleId "nas-high-capacity" \
   --RuleName "NAS-HighCapacity" \
   --Namespace "acs_nas_dashboard" \
   --MetricName "SizeUsedPercentage" \
   --Resources "[{\"id\":\"<file-system-id>\"}]" \
-  --Statistics "Average" \
-  --Threshold "85" \
-  --ComparisonOperator "GreaterThanOrEqualThreshold" \
   --Period 300 \
-  --EvaluationCount 3 \
-  --ContactGroups "['ops-team']" \
+  --Escalations.Warn.ComparisonOperator "GreaterThanOrEqualToThreshold" \
+  --Escalations.Warn.Threshold "85" \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.Times 3 \
+  --ContactGroups "ops-team" \
   --Webhook "https://example.com/webhook"
 ```
 
@@ -76,32 +77,34 @@ aliyun cms PutResourceMetricRule \
 
 ```bash
 aliyun cms PutResourceMetricRule \
+  --RuleId "nas-mount-target-down" \
   --RuleName "NAS-MountTargetDown" \
   --Namespace "acs_nas" \
   --MetricName "MountTargetStatus" \
   --Resources "[{\"id\":\"<mount-target-id>\"}]" \
-  --Statistics "Average" \
-  --Threshold "1" \
-  --ComparisonOperator "LessThanThreshold" \
   --Period 60 \
-  --EvaluationCount 2 \
-  --ContactGroups "['ops-team']"
+  --Escalations.Warn.ComparisonOperator "LessThanThreshold" \
+  --Escalations.Warn.Threshold "1" \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.Times 2 \
+  --ContactGroups "ops-team"
 ```
 
 ### Rule 3: Read Latency Spike
 
 ```bash
 aliyun cms PutResourceMetricRule \
+  --RuleId "nas-read-latency-high" \
   --RuleName "NAS-HighReadLatency" \
   --Namespace "acs_nas_dashboard" \
   --MetricName "ReadLatency" \
   --Resources "[{\"id\":\"<file-system-id>\"}]" \
-  --Statistics "Average" \
-  --Threshold "50000" \
-  --ComparisonOperator "GreaterThanThreshold" \
   --Period 300 \
-  --EvaluationCount 3 \
-  --ContactGroups "['ops-team']"
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold "50000" \
+  --Escalations.Warn.Statistics "Average" \
+  --Escalations.Warn.Times 3 \
+  --ContactGroups "ops-team"
 ```
 
 (Threshold of 50000 μs = 50 ms; adjust per storage class.)
@@ -205,7 +208,7 @@ When integrating NAS health with a higher-level observability platform
 - **CMS OpenAPI** for metric scraping:
   `cms.DescribeMetricList` with `Namespace=acs_nas_dashboard`
 - **ActionTrail** for audit events:
-  `actiontrail.LookupEvents` with `ServiceName=nas`
+  `actiontrail.LookupEvents` with `LookupAttribute ServiceName=nas`
 - **NAS-specific event types** (when subscribed):
   - `NAS:FileSystem:Created`
   - `NAS:FileSystem:Deleted`

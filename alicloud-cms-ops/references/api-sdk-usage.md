@@ -15,9 +15,9 @@
 | Query latest metric | DescribeMetricLast | `client.DescribeMetricLast()` | ✅ `aliyun cms DescribeMetricLast` |
 | Query metric data (alt) | DescribeMetricData | `client.DescribeMetricData()` | ✅ `aliyun cms DescribeMetricData` |
 | Query top N metrics | DescribeMetricTop | `client.DescribeMetricTop()` | ✅ `aliyun cms DescribeMetricTop` |
-| Create/update alarm | PutMetricAlarm | `client.PutMetricAlarm()` | ✅ `aliyun cms PutMetricAlarm` |
-| List alarm rules | DescribeMetricAlarmList | `client.DescribeMetricAlarmList()` | ✅ `aliyun cms DescribeMetricAlarmList` |
-| Delete alarm rule | DeleteMetricAlarm | `client.DeleteMetricAlarm()` | ✅ `aliyun cms DeleteMetricAlarm` |
+| Create/update alarm | PutResourceMetricRule | `client.PutResourceMetricRule()` | ✅ `aliyun cms PutResourceMetricRule` |
+| List alarm rules | DescribeMetricRuleList | `client.DescribeMetricRuleList()` | ✅ `aliyun cms DescribeMetricRuleList` |
+| Delete alarm rule | DeleteMetricRules | `client.DeleteMetricRules()` | ✅ `aliyun cms DeleteMetricRules` |
 | List metric metadata | DescribeMetricMetaList | `client.DescribeMetricMetaList()` | ✅ `aliyun cms DescribeMetricMetaList` |
 | List supported products | DescribeProjectMeta | `client.DescribeProjectMeta()` | ✅ `aliyun cms DescribeProjectMeta` |
 | Create monitor group | CreateMonitorGroup | `client.CreateMonitorGroup()` | ✅ `aliyun cms CreateMonitorGroup` |
@@ -66,25 +66,25 @@
 }
 ```
 
-### PutMetricAlarm
+### PutResourceMetricRule
 
 **Required fields:**
 
 - `RegionId`
-- `AlarmName`
+- `RuleId` — new rule ID, or an existing rule ID to update
+- `RuleName`
 - `Namespace`
 - `MetricName`
-- `Statistics`
-- `ComparisonOperator`
-- `Threshold`
-- `Period`
+- `ContactGroups` — comma-separated contact group names (not a JSON array)
 
 **Optional fields:**
 
-- `Dimensions` — JSON object string (not array)
-- `EvaluationCount` — default 3
-- `ContactGroups` — JSON array string
-- `AlarmActions` — JSON array of MNS topic ARNs
+- `Escalations.Critical|Warn|Info.Statistics` / `.ComparisonOperator` / `.Threshold` / `.Times`
+- `Resources` — JSON array string of dimensions (`--Dimensions` does not exist on this API)
+- `Interval` — alarm detection cycle in seconds
+- `Period` — metric statistic period in seconds
+- `SilenceTime` — notification silence in seconds
+- `Webhook` — HTTPS callback URL
 - `EffectiveInterval` — "HH:MM-HH:MM"
 
 **Response:**
@@ -98,10 +98,11 @@
 
 ### Pagination
 
-List APIs support pagination:
+Pagination parameters differ per family:
 
-- `PageSize` — default 10, max 100
-- `PageNumber` — starts at 1
+- `DescribeMetricRuleList` — `Page` (starts at 1) + `PageSize` (default 10, max 100)
+- `DescribeMetricRuleBlackList` — `PageNumber` + `PageSize`
+- `DescribeMetricList` — `Length` + `NextToken` (not `PageSize`)
 
 ## SDK Package Installation
 

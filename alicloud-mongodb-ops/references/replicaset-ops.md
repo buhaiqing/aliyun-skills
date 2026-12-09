@@ -1007,34 +1007,35 @@ aliyun cms DescribeMetricList \
 
 ```bash
 # 创建复制延迟告警规则
-aliyun cms CreateAlarm \
+aliyun cms PutResourceMetricRule \
+  --RuleId "mongodb-replication-lag" \
+  --RuleName "MongoDB复制延迟告警" \
   --Namespace acs_mongodb_dashboard \
   --MetricName MongoDB_ReplicationLag \
-  --Dimensions "[{\"instanceId\":\"{{user.instance_id}}\"}]" \
+  --Resources "[{\"instanceId\":\"{{user.instance_id}}\"}]" \
+  --Escalations.Warn.Statistics "Maximum" \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold 10 \
+  --Escalations.Warn.Times 3 \
   --Period 60 \
-  --Statistics "Maximum" \
-  --ComparisonOperator "GreaterThanThreshold" \
-  --Threshold 10 \
-  --EvaluationCount 3 \
-  --AlarmName "MongoDB复制延迟告警" \
-  --AlarmDescription "复制延迟超过10秒" \
-  --NotifyType "1,2,3" \
   --ContactGroups "{{user.contact_group}}"
 
 # 创建选举次数告警规则
-aliyun cms CreateAlarm \
+aliyun cms PutResourceMetricRule \
+  --RuleId "mongodb-election-count" \
+  --RuleName "MongoDB选举频繁告警" \
   --Namespace acs_mongodb_dashboard \
   --MetricName MongoDB_ElectionCount \
-  --Dimensions "[{\"instanceId\":\"{{user.instance_id}}\"}]" \
+  --Resources "[{\"instanceId\":\"{{user.instance_id}}\"}]" \
+  --Escalations.Warn.Statistics "Sum" \
+  --Escalations.Warn.ComparisonOperator "GreaterThanThreshold" \
+  --Escalations.Warn.Threshold 3 \
+  --Escalations.Warn.Times 1 \
   --Period 3600 \
-  --Statistics "Sum" \
-  --ComparisonOperator "GreaterThanThreshold" \
-  --Threshold 3 \
-  --EvaluationCount 1 \
-  --AlarmName "MongoDB选举频繁告警" \
-  --AlarmDescription "1小时内选举超过3次" \
-  --NotifyType "1,2,3"
+  --ContactGroups "{{user.contact_group}}"
 ```
+
+> 告警描述（`AlarmDescription`）与通知方式（`NotifyType`）无对应 CLI 参数，需在控制台配置；以上命令负责规则本体与联系人组。
 
 ---
 

@@ -45,7 +45,7 @@ Runtime metrics are written to:
 | `Throttling.User` / `Throttling` | Exponential backoff (1s/2s/4s); add `--Period 300` | Yes |
 | `InvalidParameter` / `InvalidJSON` | Compact and re-validate `--Dimensions` JSON via `jq`; standardize cross-platform UTC ISO 8601 date calculations | Yes |
 | `ResourceNotFound` | Verify resource existence via product-specific Describe APIs (supports ECS, RDS, Redis, SLB, MongoDB, PolarDB, EIP, VPC, ACK, NAS); retry if found | Yes |
-| Propagation Delay (Empty list on query) | Detect query filters (e.g. `--AlarmName`, `--RuleId`, `--BlackListId`) on read-only list actions (e.g. `DescribeMetricAlarmList`) returning empty; apply progressive polling (10s/20s/30s) to wait for rule propagation | Yes |
+| Propagation Delay (Empty list on query) | Detect query filters (e.g. `--RuleName`, `--RuleIds`, `--Id`) on read-only list actions (e.g. `DescribeMetricRuleList`) returning empty; apply progressive polling (10s/20s/30s) to wait for rule propagation | Yes |
 | `Forbidden` / `NoPermission` | Log RAM policy hint (`cms:*`); no auto-retry (requires human action) | No |
 | `QuotaExceeded` | Log guidance; no auto-retry | No |
 

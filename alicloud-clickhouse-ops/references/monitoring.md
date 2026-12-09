@@ -55,12 +55,14 @@ For detailed alarm configuration, use `alicloud-cms-ops`:
 
 ```bash
 aliyun cms PutResourceMetricRule \
+  --RuleId "clickhouse-high-cpu" \
+  --RuleName "clickhouse-high-cpu" \
   --Namespace acs_clickhouse \
   --MetricName cpu_usage \
-  --RuleName clickhouse-high-cpu \
   --ContactGroups default \
-  --Threshold "80" \
-  --Statistics Average \
   --Period 300 \
-  --EvaluationCount 2
+  --Escalations.Warn.Threshold "80" \
+  --Escalations.Warn.Statistics Average \
+  --Escalations.Warn.ComparisonOperator GreaterThanThreshold \
+  --Escalations.Warn.Times 2
 ```

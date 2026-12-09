@@ -29,17 +29,20 @@
 
 ```bash
 # Via CMS CLI
-aliyun cms PutContactGroup --ContactGroupName "fc-ops-team" --ContactNames "ops-admin"
-aliyun cms PutMetricRuleTemplate --Name "FC Critical" \
-  --AlarmResources "arn:acs:fc:cn-hangzhou::functions/*" \
-  --Namespace "acs_fc" \
-  --MetricName "FunctionFunctionErrors" \
-  --Threshold 10 \
-  --ComparisonOperator ">=" \
-  --EvaluationCount 3 \
-  --Statistics "Average" \
-  --Period 300
+aliyun cms PutContactGroup --ContactGroupName "fc-ops-team" --ContactNames.1 "ops-admin"
+aliyun cms CreateMetricRuleTemplate --Name "FC Critical" \
+  --AlertTemplates.1.Category "fc" \
+  --AlertTemplates.1.RuleName "fc-function-errors" \
+  --AlertTemplates.1.Namespace "acs_fc" \
+  --AlertTemplates.1.MetricName "FunctionFunctionErrors" \
+  --AlertTemplates.1.Period 300 \
+  --AlertTemplates.1.Escalations.Warn.ComparisonOperator ">=" \
+  --AlertTemplates.1.Escalations.Warn.Statistics "Average" \
+  --AlertTemplates.1.Escalations.Warn.Threshold "10" \
+  --AlertTemplates.1.Escalations.Warn.Times 3
 ```
+
+> Alarm-template resource scoping (`AlarmResources`) has no CLI parameter — bind the template to function ARNs in the console; the command above defines the rule body.
 
 ## AIOps Multi-Metric Anomaly Inspection (L2+)
 
