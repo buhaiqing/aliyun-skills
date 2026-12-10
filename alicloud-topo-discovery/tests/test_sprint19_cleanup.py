@@ -12,6 +12,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from datetime import date, timedelta
 from pathlib import Path
 
 # Derive repo root from this file's location:
@@ -96,12 +97,14 @@ def test_cleanup_baseline_marks_expired():
     """cleanup --apply 将超过 90 天的 baseline 标记为 .expired."""
     with tempfile.TemporaryDirectory() as tmp:
         rt = Path(tmp)
-        # 新 baseline: 2026-06-07
-        (rt / "baseline" / "2026-06-07").mkdir(parents=True)
-        (rt / "baseline" / "2026-06-07" / "manifest.json").write_text("{}")
-        # 过期 baseline: 2025-01-01 (超过 90 天)
-        (rt / "baseline" / "2025-01-01").mkdir(parents=True)
-        (rt / "baseline" / "2025-01-01" / "manifest.json").write_text("{}")
+        # Date-relative fixtures: a 10-day-old baseline must survive and a
+        # 120-day-old one must be marked, regardless of when CI runs.
+        recent = (date.today() - timedelta(days=10)).isoformat()
+        expired = (date.today() - timedelta(days=120)).isoformat()
+        (rt / "baseline" / recent).mkdir(parents=True)
+        (rt / "baseline" / recent / "manifest.json").write_text("{}")
+        (rt / "baseline" / expired).mkdir(parents=True)
+        (rt / "baseline" / expired / "manifest.json").write_text("{}")
 
         result = subprocess.run(
             [sys.executable,
@@ -111,11 +114,11 @@ def test_cleanup_baseline_marks_expired():
             env={**os.environ, "ALIYUN_SKILLS_RUNTIME_ROOT": str(rt)},
         )
         assert result.returncode == 0, f"Failed: {result.stderr}"
-        # 2025-01-01 应被标记
-        assert (rt / "baseline" / "2025-01-01.expired").exists()
-        # 2026-06-07 不应被标记
-        assert (rt / "baseline" / "2026-06-07").exists()
-        assert not (rt / "baseline" / "2026-06-07.expired").exists()
+        # Expired baseline should be marked.
+        assert (rt / "baseline" / f"{expired}.expired").exists()
+        # Recent baseline should not be marked.
+        assert (rt / "baseline" / recent).exists()
+        assert not (rt / "baseline" / f"{recent}.expired").exists()
 
 
 # ── T7: cleanup_traces 删除超期 trace ──

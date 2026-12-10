@@ -238,6 +238,27 @@ Combined with GCL (§12), every cloud operation also runs through the Generator 
 
 **This rule overrides default agent heuristics (priority tier 5) and any "just do it" impulse. Only explicit user waiver in-session can bypass it, and the waiver MUST be logged in the task trace.**
 
+### 4.5 Push → Remote CI Verification (MANDATORY)
+
+A push is **not complete** until the remote CI result for the pushed SHA is known.
+
+| Step | Requirement |
+|---|---|
+| 1. Identify SHA | Use the exact commit SHA pushed (`git rev-parse HEAD`), not the branch name alone. |
+| 2. Query CI | Query GitHub Actions runs for that SHA; wait for a terminal conclusion (bounded wait, then report `pending`/`unverified`). |
+| 3. All green? | Only then report the push as done. |
+| 4. Any failure | Read the failing job/step log, reproduce the failure locally with `set -o pipefail` (never mask pytest/CLI exit codes by piping through `tail`), fix root cause, push, and re-check. |
+| 5. Non-blocking jobs | If a job is explicitly non-blocking (e.g. Docker signal), report its result separately; do not count it as a hard-gate failure. |
+
+**Banned**: claiming "pushed / done / CI green" from local gates alone, or ignoring a red remote run. If CI cannot be reached, say so explicitly with the attempted command and treat the result as unverified — never as green.
+
+<!-- 示例：查询指定 SHA 的 GitHub Actions 结果 -->
+```bash
+sha=$(git rev-parse HEAD)
+curl -fsS -H "Accept: application/vnd.github+json" \
+  "https://api.github.com/repos/<owner>/<repo>/actions/runs?head_sha=$sha"
+```
+
 ---
 
 ## 5. Idempotent Provisioning
