@@ -1,0 +1,1855 @@
+# GB/T 22239-2019 第三级安全要求（8.1 安全通用要求）差量。
+#
+# 三级对二级的差量有四类（SPEC §6.3）：条目新增、子条款追加、插入致下游重编号、
+# 标题合并扩展。由于 control_id 内嵌条款号（7.1.x 与 8.1.x），三级控制项以独立
+# 条目追加，不覆盖二级条目；families.yml 保证两级同名控制点共享语义家族。
+controls:
+  - control_id: "GB/T 22239-2019:8.1.1.1.a"
+    level: 3
+    family: physical-location
+    summary: "机房场地应选择在具有防震、防风和防雨等能力的建筑内"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-location", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.physical-location"}]
+  - control_id: "GB/T 22239-2019:8.1.1.1.b"
+    level: 3
+    family: physical-location
+    summary: "机房场地应避免设在建筑物的顶层或地下室，否则应加强防水和防潮措施"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-location", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.physical-location"}]
+  - control_id: "GB/T 22239-2019:8.1.1.3.a"
+    level: 3
+    family: anti-theft
+    summary: "应将设备或主要部件进行固定，并设置明显的不易除去的标识"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-anti-theft", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.anti-theft"}]
+  - control_id: "GB/T 22239-2019:8.1.1.3.b"
+    level: 3
+    family: anti-theft
+    summary: "应将通信线缆铺设在隐蔽安全处"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-anti-theft", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.anti-theft"}]
+  - control_id: "GB/T 22239-2019:8.1.1.3.c"
+    level: 3
+    family: anti-theft
+    summary: "应设置机房防盗报警系统或设置有专人值守的视频监控系统"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-anti-theft", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.anti-theft"}]
+  - control_id: "GB/T 22239-2019:8.1.1.4.a"
+    level: 3
+    family: lightning-protection
+    summary: "应将各类机柜、设施和设备等通过接地系统安全接地"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-lightning", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.lightning-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.1.4.b"
+    level: 3
+    family: lightning-protection
+    summary: "应采取措施防止感应雷，例如设置防雷保安器或过压保护装置等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-lightning", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.lightning-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.1.5.a"
+    level: 3
+    family: fire-protection
+    summary: "机房应设置火灾自动消防系统，能够自动检测火情、自动报警，并自动灭火"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-fire", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.fire-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.1.5.b"
+    level: 3
+    family: fire-protection
+    summary: "机房及相关的工作房间和辅助房应采用具有耐火等级的建筑材料"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-fire", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.fire-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.1.5.c"
+    level: 3
+    family: fire-protection
+    summary: "应对机房划分区域进行管理，区域和区域之间设置隔离防火措施"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-fire", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.fire-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.1.6.a"
+    level: 3
+    family: water-protection
+    summary: "应采取措施防止雨水通过机房窗户、屋顶和墙壁渗透"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-water", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.water-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.1.6.b"
+    level: 3
+    family: water-protection
+    summary: "应采取措施防止机房内水蒸气结露和地下积水的转移与渗透"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-water", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.water-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.1.6.c"
+    level: 3
+    family: water-protection
+    summary: "应安装对水敏感的检测仪表或元件，对机房进行防水检测和报警"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-water", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.water-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.1.7.a"
+    level: 3
+    family: anti-static
+    summary: "应采用防静电地板或地面并采用必要的接地防静电措施"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-anti-static", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.anti-static"}]
+  - control_id: "GB/T 22239-2019:8.1.1.7.b"
+    level: 3
+    family: anti-static
+    summary: "应采取措施防止静电的产生，例如采用静电消除器、佩戴防静电手环等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-anti-static", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.anti-static"}]
+  - control_id: "GB/T 22239-2019:8.1.1.9.a"
+    level: 3
+    family: power-supply
+    summary: "应在机房供电线路上配置稳压器和过电压防护设备"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-power", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.power-supply"}]
+  - control_id: "GB/T 22239-2019:8.1.1.9.b"
+    level: 3
+    family: power-supply
+    summary: "应提供短期的备用电力供应，至少满足设备在断电情况下的正常运行要求"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-power", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.power-supply"}]
+  - control_id: "GB/T 22239-2019:8.1.1.9.c"
+    level: 3
+    family: power-supply
+    summary: "应设置冗余或并行的电力电缆线路为计算机系统供电"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-power", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.power-supply"}]
+  - control_id: "GB/T 22239-2019:8.1.1.10.a"
+    level: 3
+    family: em-protection
+    summary: "电源线和通信线缆应隔离铺设，避免互相干扰"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-em", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.em-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.1.10.b"
+    level: 3
+    family: em-protection
+    summary: "应对关键设备实施电磁屏蔽"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-em", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.em-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.2.1.a"
+    level: 3
+    family: network-architecture
+    summary: "应保证网络设备的业务处理能力满足业务高峰期需要"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "vpc:DescribeVpcs", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}]
+  - control_id: "GB/T 22239-2019:8.1.2.1.b"
+    level: 3
+    family: network-architecture
+    summary: "应保证网络各个部分的带宽满足业务高峰期需要"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "vpc:DescribeVpcs", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}]
+  - control_id: "GB/T 22239-2019:8.1.2.1.c"
+    level: 3
+    family: network-architecture
+    summary: "应划分不同的网络区域，并按照方便管理和控制的原则各网络区域分配地址"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "vpc:DescribeVpcs", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}]
+  - control_id: "GB/T 22239-2019:8.1.2.1.d"
+    level: 3
+    family: network-architecture
+    summary: "应避免将重要网络区域部署在边界处，重要网络区域与其他网络区域之间应采取可靠的技术隔离手段"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "vpc:DescribeVpcs", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}]
+  - control_id: "GB/T 22239-2019:8.1.2.1.e"
+    level: 3
+    family: network-architecture
+    summary: "应提供通信线路、关键网络设备和关键计算设备的硬件冗余，保证系统的可用性"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "vpc:DescribeVpcs", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}]
+  - control_id: "GB/T 22239-2019:8.1.2.2.a"
+    level: 3
+    family: communication-transmission
+    summary: "应采用校验技术或密码技术保证通信过程中数据的完整性"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "slb:DescribeLoadBalancerHTTPSListenerAttribute", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:NET.communication-transmission"}]
+  - control_id: "GB/T 22239-2019:8.1.2.2.b"
+    level: 3
+    family: communication-transmission
+    summary: "应采用密码技术保证通信过程中数据的保密性"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "slb:DescribeLoadBalancerHTTPSListenerAttribute", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:NET.communication-transmission"}]
+  - control_id: "GB/T 22239-2019:8.1.3.1.a"
+    level: 3
+    family: boundary-protection
+    summary: "应保证跨越边界的访问和数据流通过边界设备提供的受控接口进行通信"
+    risk_class: high
+    risk_basis: "高风险判例-边界访问控制失效"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:云防火墙中资产开启保护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.3.1.b"
+    level: 3
+    family: boundary-protection
+    summary: "应能够对非授权设备私自联到内部网络的行为进行检查或限制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:云防火墙中资产开启保护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.3.1.c"
+    level: 3
+    family: boundary-protection
+    summary: "应能够对内部用户非授权联到外部网络的行为进行检查或限制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:云防火墙中资产开启保护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.3.1.d"
+    level: 3
+    family: boundary-protection
+    summary: "应限制无线网络的使用，保证无线网络通过受控的边界设备接入内部网络"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:云防火墙中资产开启保护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}]
+  - control_id: "GB/T 22239-2019:8.1.3.2.a"
+    level: 3
+    family: boundary-access-control
+    summary: "应在网络边界或区域之间根据访问控制策略设置访问控制规则，默认情况下除允许通信外受控接口拒绝所有通信"
+    risk_class: high
+    risk_basis: "高风险判例-管理端口或高危服务公网暴露"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:SLB访问控制列表不允许配置所有地址段", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.3.2.b"
+    level: 3
+    family: boundary-access-control
+    summary: "应删除多余或无效的访问控制规则，优化访问控制列表，并保证访问控制规则数量最小化"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:SLB访问控制列表不允许配置所有地址段", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.3.2.c"
+    level: 3
+    family: boundary-access-control
+    summary: "应对源地址、目的地址、源端口、目的端口和协议等进行检查，以允许/拒绝数据包进出"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:SLB访问控制列表不允许配置所有地址段", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.3.2.d"
+    level: 3
+    family: boundary-access-control
+    summary: "应能根据会话状态信息为进出数据流提供明确的允许/拒绝访问的能力"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:SLB访问控制列表不允许配置所有地址段", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.3.2.e"
+    level: 3
+    family: boundary-access-control
+    summary: "应对进出网络的数据流实现基于应用协议和应用内容的访问控制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:SLB访问控制列表不允许配置所有地址段", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.3.3.a"
+    level: 3
+    family: intrusion-prevention
+    summary: "应在关键网络节点处检测、防止或限制从外部发起的网络攻击行为"
+    risk_class: high
+    risk_basis: "高风险判例-入侵行为未被发现"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "cfw:DescribeControlPolicy", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.3.3.b"
+    level: 3
+    family: intrusion-prevention
+    summary: "应在关键网络节点处检测、防止或限制从内部发起的网络攻击行为"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "cfw:DescribeControlPolicy", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.3.3.c"
+    level: 3
+    family: intrusion-prevention
+    summary: "应采取技术措施对网络行为进行分析，实现对网络攻击特别是新型网络攻击行为的分析"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "cfw:DescribeControlPolicy", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.3.3.d"
+    level: 3
+    family: intrusion-prevention
+    summary: "当检测到攻击行为时，记录攻击源 IP、攻击类型、攻击目标、攻击时间，在发生严重入侵事件时应提供报警"
+    risk_class: high
+    risk_basis: "高风险判例-入侵行为未被发现"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "cfw:DescribeControlPolicy", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.3.4.a"
+    level: 3
+    family: malware-prevention
+    summary: "应在关键网络节点处对恶意代码进行检测和清除，并维护恶意代码防护机制的升级和更新"
+    risk_class: high
+    risk_basis: "高风险判例-恶意代码防护缺失"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "sas:DescribeVersionConfig", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.3.4.b"
+    level: 3
+    family: malware-prevention
+    summary: "应在关键网络节点处对垃圾邮件进行检测和防护，并维护垃圾邮件防护机制的升级和更新"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "sas:DescribeVersionConfig", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.3.5.a"
+    level: 3
+    family: boundary-audit
+    summary: "应在网络边界、重要网络节点进行安全审计，审计覆盖到每个用户，对重要的用户行为和重要安全事件进行审计"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}]
+  - control_id: "GB/T 22239-2019:8.1.3.5.b"
+    level: 3
+    family: boundary-audit
+    summary: "审计记录应包括事件的日期和时间、用户、事件类型、事件是否成功及其他与审计相关的信息"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}]
+  - control_id: "GB/T 22239-2019:8.1.3.5.c"
+    level: 3
+    family: boundary-audit
+    summary: "应对审计记录进行保护，定期备份，避免受到未预期的删除、修改或覆盖等"
+    risk_class: high
+    risk_basis: "高风险判例-安全审计缺失或记录可被篡改"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}]
+  - control_id: "GB/T 22239-2019:8.1.3.5.d"
+    level: 3
+    family: boundary-audit
+    summary: "应能对远程访问的用户行为、访问互联网的用户行为等单独进行行为审计和数据分析"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}]
+  - control_id: "GB/T 22239-2019:8.1.4.1.a"
+    level: 3
+    family: identity-authentication
+    summary: "应对登录的用户进行身份标识和鉴别，身份标识具有唯一性，身份鉴别信息具有复杂度要求并定期更换"
+    risk_class: high
+    risk_basis: "高风险判例-身份鉴别缺陷或可绕过"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:RAM用户密码策略符合要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}]
+  - control_id: "GB/T 22239-2019:8.1.4.1.b"
+    level: 3
+    family: identity-authentication
+    summary: "应具有登录失败处理功能，应配置并启用结束会话、限制非法登录次数和当登录连接超时自动退出等相关措施"
+    risk_class: high
+    risk_basis: "高风险判例-身份鉴别缺陷或可绕过"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:RAM用户密码策略符合要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}]
+  - control_id: "GB/T 22239-2019:8.1.4.1.c"
+    level: 3
+    family: identity-authentication
+    summary: "当进行远程管理时，应采取必要措施防止鉴别信息在网络传输过程中被窃听"
+    risk_class: high
+    risk_basis: "高风险判例-身份鉴别缺陷或可绕过"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:RAM用户密码策略符合要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}]
+  - control_id: "GB/T 22239-2019:8.1.4.1.d"
+    level: 3
+    family: identity-authentication
+    summary: "两种以上组合鉴别技术且含密码技术"
+    risk_class: high
+    risk_basis: "高风险判例-身份鉴别缺陷或可绕过"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:RAM用户密码策略符合要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}]
+  - control_id: "GB/T 22239-2019:8.1.4.2.a"
+    level: 3
+    family: compute-access-control
+    summary: "应对登录的用户分配账户和权限"
+    risk_class: high
+    risk_basis: "高风险判例-访问控制失效或越权"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:不存在超级管理员", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.4.2.b"
+    level: 3
+    family: compute-access-control
+    summary: "应重命名或删除默认账户，修改默认账户的默认口令"
+    risk_class: high
+    risk_basis: "高风险判例-默认口令或共享账户"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:不存在超级管理员", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.4.2.c"
+    level: 3
+    family: compute-access-control
+    summary: "应及时删除或停用多余的、过期的账户，避免共享账户的存在"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:不存在超级管理员", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.4.2.d"
+    level: 3
+    family: compute-access-control
+    summary: "应授予管理用户所需的最小权限，实现管理用户的权限分离"
+    risk_class: high
+    risk_basis: "高风险判例-访问控制失效或越权"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:不存在超级管理员", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.4.2.e"
+    level: 3
+    family: compute-access-control
+    summary: "应由授权主体配置访问控制策略，访问控制策略规定主体对客体的访问规则"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:不存在超级管理员", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.4.2.f"
+    level: 3
+    family: compute-access-control
+    summary: "访问控制的粒度应达到主体为用户级或进程级，客体为文件、数据库表级"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:不存在超级管理员", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.4.2.g"
+    level: 3
+    family: compute-access-control
+    summary: "应对重要主体和客体设置安全标记，并控制主体对有安全标记信息资源的访问"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:不存在超级管理员", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}]
+  - control_id: "GB/T 22239-2019:8.1.4.3.a"
+    level: 3
+    family: compute-audit
+    summary: "应启用安全审计功能，审计覆盖到每个用户，对重要的用户行为和重要安全事件进行审计"
+    risk_class: high
+    risk_basis: "高风险判例-安全审计缺失或记录可被篡改"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}]
+  - control_id: "GB/T 22239-2019:8.1.4.3.b"
+    level: 3
+    family: compute-audit
+    summary: "审计记录应包括事件的日期和时间、用户、事件类型、事件是否成功及其他与审计相关的信息"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}]
+  - control_id: "GB/T 22239-2019:8.1.4.3.c"
+    level: 3
+    family: compute-audit
+    summary: "应对审计记录进行保护，定期备份，避免受到未预期的删除、修改或覆盖等"
+    risk_class: high
+    risk_basis: "高风险判例-安全审计缺失或记录可被篡改"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}]
+  - control_id: "GB/T 22239-2019:8.1.4.3.d"
+    level: 3
+    family: compute-audit
+    summary: "应对审计进程进行保护，防止未经授权的中断"
+    risk_class: high
+    risk_basis: "高风险判例-安全审计缺失或记录可被篡改"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}]
+  - control_id: "GB/T 22239-2019:8.1.4.4.a"
+    level: 3
+    family: compute-intrusion-prevention
+    summary: "应遵循最小安装的原则，仅安装需要的组件和应用程序"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "sas:DescribeCheckWarnings", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.4.4.b"
+    level: 3
+    family: compute-intrusion-prevention
+    summary: "应关闭不需要的系统服务、默认共享和高危端口"
+    risk_class: high
+    risk_basis: "高风险判例-管理端口或高危服务公网暴露"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "sas:DescribeCheckWarnings", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.4.4.c"
+    level: 3
+    family: compute-intrusion-prevention
+    summary: "应通过设定终端接入方式或网络地址范围对通过网络进行管理的管理终端进行限制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "sas:DescribeCheckWarnings", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.4.4.d"
+    level: 3
+    family: compute-intrusion-prevention
+    summary: "应提供数据有效性检验功能，保证通过人机接口输入或通过通信接口输入的内容符合系统设定要求"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "sas:DescribeCheckWarnings", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.4.4.e"
+    level: 3
+    family: compute-intrusion-prevention
+    summary: "应能发现可能存在的已知漏洞，并在经过充分测试评估后，及时修补漏洞"
+    risk_class: high
+    risk_basis: "高风险判例-高危漏洞未修复"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "sas:DescribeCheckWarnings", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.4.4.f"
+    level: 3
+    family: compute-intrusion-prevention
+    summary: "应能够检测到对重要节点进行入侵的行为，并在发生严重入侵事件时提供报警"
+    risk_class: high
+    risk_basis: "高风险判例-入侵行为未被发现"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "sas:DescribeCheckWarnings", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.4.7.a"
+    level: 3
+    family: data-integrity
+    summary: "校验或密码技术保证传输数据完整性"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "slb:DescribeLoadBalancerHTTPSListenerAttribute", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.data-integrity"}]
+  - control_id: "GB/T 22239-2019:8.1.4.7.b"
+    level: 3
+    family: data-integrity
+    summary: "校验或密码技术保证存储数据完整性"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "slb:DescribeLoadBalancerHTTPSListenerAttribute", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.data-integrity"}]
+  - control_id: "GB/T 22239-2019:8.1.4.8.a"
+    level: 3
+    family: data-confidentiality
+    summary: "应采用密码技术保证重要数据在传输过程中的保密性，包括但不限于鉴别数据、重要业务数据和重要个人信息等"
+    risk_class: high
+    risk_basis: "高风险判例-重要数据未加密或可泄露"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "rds:DescribeDBInstanceSSL", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.data-confidentiality"}]
+  - control_id: "GB/T 22239-2019:8.1.4.8.b"
+    level: 3
+    family: data-confidentiality
+    summary: "应采用密码技术保证重要数据在存储过程中的保密性，包括但不限于鉴别数据、重要业务数据和重要个人信息等"
+    risk_class: high
+    risk_basis: "高风险判例-重要数据未加密或可泄露"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "rds:DescribeDBInstanceSSL", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.data-confidentiality"}]
+  - control_id: "GB/T 22239-2019:8.1.4.9.a"
+    level: 3
+    family: data-backup
+    summary: "应提供重要数据的本地数据备份与恢复功能"
+    risk_class: high
+    risk_basis: "高风险判例-重要数据无可用备份"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "rds:DescribeBackups", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}]
+  - control_id: "GB/T 22239-2019:8.1.4.9.b"
+    level: 3
+    family: data-backup
+    summary: "应提供异地实时备份功能，利用通信网络将重要数据实时备份至备份场地"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "rds:DescribeBackups", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}]
+  - control_id: "GB/T 22239-2019:8.1.4.9.c"
+    level: 3
+    family: data-backup
+    summary: "应提供重要数据处理系统的热冗余，保证系统的高可用性"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "rds:DescribeBackups", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}]
+  - control_id: "GB/T 22239-2019:8.1.4.10.a"
+    level: 3
+    family: residual-information
+    summary: "应保证鉴别信息所在的存储空间被释放或重新分配前得到完全清除"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:data-destruction-procedure", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.residual-information"}]
+  - control_id: "GB/T 22239-2019:8.1.4.10.b"
+    level: 3
+    family: residual-information
+    summary: "应保证存有敏感数据的存储空间被释放或重新分配前得到完全清除"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:data-destruction-procedure", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.residual-information"}]
+  - control_id: "GB/T 22239-2019:8.1.4.11.a"
+    level: 3
+    family: personal-information
+    summary: "应仅采集和保存业务必需的用户个人信息"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:personal-information-policy", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.personal-information"}]
+  - control_id: "GB/T 22239-2019:8.1.4.11.b"
+    level: 3
+    family: personal-information
+    summary: "应禁止未授权访问和非法使用用户个人信息"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:personal-information-policy", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.personal-information"}]
+  - control_id: "GB/T 22239-2019:8.1.5.1.a"
+    level: 3
+    family: system-management
+    summary: "应对系统管理员进行身份鉴别，只允许其通过特定的命令或操作界面进行系统管理操作，并对这些操作进行审计"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "ram:GetSecurityPreference", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CTR.system-management"}]
+  - control_id: "GB/T 22239-2019:8.1.5.1.b"
+    level: 3
+    family: system-management
+    summary: "系统管理员负责资源配置与用户身份等系统管理"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "ram:GetSecurityPreference", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CTR.system-management"}]
+  - control_id: "GB/T 22239-2019:8.1.5.2.a"
+    level: 3
+    family: audit-management
+    summary: "应对审计管理员进行身份鉴别，只允许其通过特定的命令或操作界面进行安全审计操作，并对这些操作进行审计"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "actiontrail:DescribeTrails", predicate: "$.IsLogging == true", mapping_strength: partial, judged_by: "rule:CTR.audit-management"}]
+  - control_id: "GB/T 22239-2019:8.1.5.2.b"
+    level: 3
+    family: audit-management
+    summary: "应通过审计管理员对审计记录进行分析，并根据分析结果进行处理，包括根据安全审计策略对审计记录进行存储、管理和查询等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "actiontrail:DescribeTrails", predicate: "$.IsLogging == true", mapping_strength: partial, judged_by: "rule:CTR.audit-management"}]
+  - control_id: "GB/T 22239-2019:8.1.5.3.a"
+    level: 3
+    family: security-management
+    summary: "应对安全管理员进行身份鉴别，只允许其通过特定的命令或操作界面进行安全管理操作，并对这些操作进行审计"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "ram:ListPolicies", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CTR.security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.5.3.b"
+    level: 3
+    family: security-management
+    summary: "安全管理员配置安全策略与统一安全标记"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "ram:ListPolicies", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CTR.security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.5.4.a"
+    level: 3
+    family: central-control
+    summary: "应划分出特定的管理区域，对分布在网络中的安全设备或安全组件进行管控"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "actiontrail:DescribeTrails", predicate: "$.IsLogging == true", mapping_strength: partial, judged_by: "rule:CTR.central-control"}]
+  - control_id: "GB/T 22239-2019:8.1.5.4.b"
+    level: 3
+    family: central-control
+    summary: "应能够建立一条安全的信息传输路径，对网络中的安全设备或安全组件进行管理"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "actiontrail:DescribeTrails", predicate: "$.IsLogging == true", mapping_strength: partial, judged_by: "rule:CTR.central-control"}]
+  - control_id: "GB/T 22239-2019:8.1.5.4.c"
+    level: 3
+    family: central-control
+    summary: "应对网络链路、安全设备、网络设备和服务器等的运行状况进行集中监测"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "actiontrail:DescribeTrails", predicate: "$.IsLogging == true", mapping_strength: partial, judged_by: "rule:CTR.central-control"}]
+  - control_id: "GB/T 22239-2019:8.1.5.4.d"
+    level: 3
+    family: central-control
+    summary: "应对分散在各个设备上的审计数据进行收集汇总和集中分析，并保证审计记录的留存时间符合法律法规要求"
+    risk_class: high
+    risk_basis: "高风险判例-审计记录留存不足六个月"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "actiontrail:DescribeTrails", predicate: "$.IsLogging == true", mapping_strength: partial, judged_by: "rule:CTR.central-control"}]
+  - control_id: "GB/T 22239-2019:8.1.5.4.e"
+    level: 3
+    family: central-control
+    summary: "应对安全策略、恶意代码、补丁升级等安全相关事项进行集中管理"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "actiontrail:DescribeTrails", predicate: "$.IsLogging == true", mapping_strength: partial, judged_by: "rule:CTR.central-control"}]
+  - control_id: "GB/T 22239-2019:8.1.5.4.f"
+    level: 3
+    family: central-control
+    summary: "应能对网络中发生的各类安全事件进行识别、报警和分析"
+    risk_class: high
+    risk_basis: "高风险判例-入侵行为未被发现"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "api_response", probe: "actiontrail:DescribeTrails", predicate: "$.IsLogging == true", mapping_strength: partial, judged_by: "rule:CTR.central-control"}]
+  - control_id: "GB/T 22239-2019:8.1.6.2.a"
+    level: 3
+    family: management-system
+    summary: "应对安全管理活动中的各类管理内容建立安全管理制度"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:management-system", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:POL.management-system"}]
+  - control_id: "GB/T 22239-2019:8.1.6.2.b"
+    level: 3
+    family: management-system
+    summary: "应对管理人员或操作人员执行的日常管理操作建立操作规程"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:management-system", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:POL.management-system"}]
+  - control_id: "GB/T 22239-2019:8.1.6.2.c"
+    level: 3
+    family: management-system
+    summary: "应形成由安全策略、管理制度、操作规程、记录表单等构成的全面的安全管理制度体系"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:management-system", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:POL.management-system"}]
+  - control_id: "GB/T 22239-2019:8.1.6.3.a"
+    level: 3
+    family: policy-publication
+    summary: "应指定或授权专门的部门或人员负责安全管理制度的制定"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:policy-publication", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:POL.policy-publication"}]
+  - control_id: "GB/T 22239-2019:8.1.6.3.b"
+    level: 3
+    family: policy-publication
+    summary: "安全管理制度应通过正式、有效的方式发布，并进行版本控制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:policy-publication", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:POL.policy-publication"}]
+  - control_id: "GB/T 22239-2019:8.1.7.1.a"
+    level: 3
+    family: org-positions
+    summary: "应成立指导和管理网络安全工作的委员会或领导小组，其最高领导由单位主管领导担任或授权"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:org-positions", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.org-positions"}]
+  - control_id: "GB/T 22239-2019:8.1.7.1.b"
+    level: 3
+    family: org-positions
+    summary: "应设立网络安全管理工作的职能部门，设立安全主管、安全管理各个方面的负责人岗位，并定义各负责人的职责"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:org-positions", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.org-positions"}]
+  - control_id: "GB/T 22239-2019:8.1.7.1.c"
+    level: 3
+    family: org-positions
+    summary: "应设立系统管理员、审计管理员和安全管理员等岗位，并定义部门及各个工作岗位的职责"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:org-positions", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.org-positions"}]
+  - control_id: "GB/T 22239-2019:8.1.7.2.a"
+    level: 3
+    family: staffing
+    summary: "应配备一定数量的系统管理员、审计管理员和安全管理员等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:staffing", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.staffing"}]
+  - control_id: "GB/T 22239-2019:8.1.7.2.b"
+    level: 3
+    family: staffing
+    summary: "应配备专职安全管理员，不可兼任"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:staffing", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.staffing"}]
+  - control_id: "GB/T 22239-2019:8.1.7.3.a"
+    level: 3
+    family: authorization-approval
+    summary: "应根据各个部门和岗位的职责明确授权审批事项、审批部门和批准人等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:authorization-approval", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.authorization-approval"}]
+  - control_id: "GB/T 22239-2019:8.1.7.3.b"
+    level: 3
+    family: authorization-approval
+    summary: "应针对系统变更、重要操作、物理访问和系统接入等事项建立审批程序，按照审批程序执行审批过程，对重要活动建立逐级审批制度"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:authorization-approval", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.authorization-approval"}]
+  - control_id: "GB/T 22239-2019:8.1.7.3.c"
+    level: 3
+    family: authorization-approval
+    summary: "应定期审查审批事项，及时更新需授权和审批的项目、审批部门和审批人等信息"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:authorization-approval", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.authorization-approval"}]
+  - control_id: "GB/T 22239-2019:8.1.7.4.a"
+    level: 3
+    family: communication-cooperation
+    summary: "应加强各类管理人员、组织内部机构和网络安全管理部门之间的合作与沟通，定期召开协调会议，共同协作处理网络安全问题"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:communication-cooperation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.communication-cooperation"}]
+  - control_id: "GB/T 22239-2019:8.1.7.4.b"
+    level: 3
+    family: communication-cooperation
+    summary: "应加强与网络安全职能部门、各类供应商、业界专家及安全组织的合作与沟通"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:communication-cooperation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.communication-cooperation"}]
+  - control_id: "GB/T 22239-2019:8.1.7.4.c"
+    level: 3
+    family: communication-cooperation
+    summary: "应建立外联单位联系列表，包括外联单位名称、合作内容、联系人和联系方式等信息"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:communication-cooperation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.communication-cooperation"}]
+  - control_id: "GB/T 22239-2019:8.1.7.5.a"
+    level: 3
+    family: review-inspection
+    summary: "应定期进行常规安全检查，检查内容包括系统日常运行、系统漏洞和数据备份等情况"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:review-inspection", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.review-inspection"}]
+  - control_id: "GB/T 22239-2019:8.1.7.5.b"
+    level: 3
+    family: review-inspection
+    summary: "应定期进行全面安全检查，检查内容包括现有安全技术措施的有效性、安全配置与安全策略的一致性、安全管理制度的执行情况等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:review-inspection", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.review-inspection"}]
+  - control_id: "GB/T 22239-2019:8.1.7.5.c"
+    level: 3
+    family: review-inspection
+    summary: "应制定安全检查表格实施安全检查，汇总安全检查数据，形成安全检查报告，并对安全检查结果进行通报"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:review-inspection", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:ORG.review-inspection"}]
+  - control_id: "GB/T 22239-2019:8.1.8.1.a"
+    level: 3
+    family: personnel-recruitment
+    summary: "应指定或授权专门的部门或人员负责人员录用"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:personnel-recruitment", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.personnel-recruitment"}]
+  - control_id: "GB/T 22239-2019:8.1.8.1.b"
+    level: 3
+    family: personnel-recruitment
+    summary: "应对被录用人员的身份、安全背景，专业资格或资质等进行审查，对其所具有的技术技能进行考核"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:personnel-recruitment", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.personnel-recruitment"}]
+  - control_id: "GB/T 22239-2019:8.1.8.1.c"
+    level: 3
+    family: personnel-recruitment
+    summary: "应与被录用人员签署保密协议，与关键岗位人员签署岗位责任协议"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:personnel-recruitment", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.personnel-recruitment"}]
+  - control_id: "GB/T 22239-2019:8.1.8.2.a"
+    level: 3
+    family: personnel-offboarding
+    summary: "应及时终止离岗人员的所有访问权限，取回各种身份证件、钥匙、徽章等以及机构提供的软硬件设备"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:personnel-offboarding", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.personnel-offboarding"}]
+  - control_id: "GB/T 22239-2019:8.1.8.2.b"
+    level: 3
+    family: personnel-offboarding
+    summary: "应办理严格的调离手续，并承诺调离后的保密义务后方可离开"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:personnel-offboarding", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.personnel-offboarding"}]
+  - control_id: "GB/T 22239-2019:8.1.8.3.a"
+    level: 3
+    family: security-training
+    summary: "应对各类人员进行安全意识教育和岗位技能培训，并告知相关的安全责任和惩戒措施"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:security-training", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.security-training"}]
+  - control_id: "GB/T 22239-2019:8.1.8.3.b"
+    level: 3
+    family: security-training
+    summary: "应针对不同岗位制定不同的培训计划，对安全基础知识、岗位操作规程等进行培训"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:security-training", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.security-training"}]
+  - control_id: "GB/T 22239-2019:8.1.8.3.c"
+    level: 3
+    family: security-training
+    summary: "应定期对不同岗位的人员进行技能考核"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:security-training", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.security-training"}]
+  - control_id: "GB/T 22239-2019:8.1.8.4.a"
+    level: 3
+    family: external-access
+    summary: "应在外部人员物理访问受控区域前先提出书面申请，批准后由专人全程陪同，并登记备案"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:external-access", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.external-access"}]
+  - control_id: "GB/T 22239-2019:8.1.8.4.b"
+    level: 3
+    family: external-access
+    summary: "应在外部人员接入受控网络访问系统前先提出书面申请，批准后由专人开设账户、分配权限，并登记备案"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:external-access", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.external-access"}]
+  - control_id: "GB/T 22239-2019:8.1.8.4.c"
+    level: 3
+    family: external-access
+    summary: "外部人员离场后应及时清除其所有的访问权限"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:external-access", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.external-access"}]
+  - control_id: "GB/T 22239-2019:8.1.8.4.d"
+    level: 3
+    family: external-access
+    summary: "获得系统访问授权的外部人员应签署保密协议，不得进行非授权操作，不得复制和泄露任何敏感信息"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:external-access", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:PER.external-access"}]
+  - control_id: "GB/T 22239-2019:8.1.9.1.a"
+    level: 3
+    family: grading-filing
+    summary: "应以书面的形式说明保护对象的安全保护等级及确定等级的方法和理由"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:grading-filing", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.grading-filing"}]
+  - control_id: "GB/T 22239-2019:8.1.9.1.b"
+    level: 3
+    family: grading-filing
+    summary: "应组织相关部门和有关安全技术专家对定级结果的合理性和正确性进行论证和审定"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:grading-filing", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.grading-filing"}]
+  - control_id: "GB/T 22239-2019:8.1.9.1.c"
+    level: 3
+    family: grading-filing
+    summary: "应保证定级结果经过相关部门的批准"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:grading-filing", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.grading-filing"}]
+  - control_id: "GB/T 22239-2019:8.1.9.1.d"
+    level: 3
+    family: grading-filing
+    summary: "应将备案材料报主管部门和相应公安机关备案"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:grading-filing", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.grading-filing"}]
+  - control_id: "GB/T 22239-2019:8.1.9.2.a"
+    level: 3
+    family: security-design
+    summary: "应根据安全保护等级选择基本安全措施，依据风险分析的结果补充和调整安全措施"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:security-design", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.security-design"}]
+  - control_id: "GB/T 22239-2019:8.1.9.2.b"
+    level: 3
+    family: security-design
+    summary: "按等级进行安全整体规划与方案设计"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:security-design", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.security-design"}]
+  - control_id: "GB/T 22239-2019:8.1.9.2.c"
+    level: 3
+    family: security-design
+    summary: "应组织相关部门和有关安全专家对安全整体规划及其配套文件的合理性和正确性进行论证和审定，经过批准后才能正式实施"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:security-design", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.security-design"}]
+  - control_id: "GB/T 22239-2019:8.1.9.3.a"
+    level: 3
+    family: product-procurement
+    summary: "应确保网络安全产品采购和使用符合国家的有关规定"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:product-procurement", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.product-procurement"}]
+  - control_id: "GB/T 22239-2019:8.1.9.3.b"
+    level: 3
+    family: product-procurement
+    summary: "应确保密码产品与服务的采购和使用符合国家密码管理主管部门的要求"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:product-procurement", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.product-procurement"}]
+  - control_id: "GB/T 22239-2019:8.1.9.3.c"
+    level: 3
+    family: product-procurement
+    summary: "应预先对产品进行选型测试，确定产品的候选范围，并定期审定和更新候选产品名单"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:product-procurement", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.product-procurement"}]
+  - control_id: "GB/T 22239-2019:8.1.9.4.a"
+    level: 3
+    family: self-development
+    summary: "应将开发环境与实际运行环境物理分开，测试数据和测试结果受到控制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:self-development", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.self-development"}]
+  - control_id: "GB/T 22239-2019:8.1.9.4.b"
+    level: 3
+    family: self-development
+    summary: "应制定软件开发管理制度，明确说明开发过程的控制方法和人员行为准则"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:self-development", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.self-development"}]
+  - control_id: "GB/T 22239-2019:8.1.9.4.c"
+    level: 3
+    family: self-development
+    summary: "应制定代码编写安全规范，要求开发人员参照规范编写代码"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:self-development", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.self-development"}]
+  - control_id: "GB/T 22239-2019:8.1.9.4.d"
+    level: 3
+    family: self-development
+    summary: "应具备软件设计的相关文档和使用指南，并对文档使用进行控制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:self-development", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.self-development"}]
+  - control_id: "GB/T 22239-2019:8.1.9.4.e"
+    level: 3
+    family: self-development
+    summary: "应保证在软件开发过程中对安全性进行测试，在软件安装前对可能存在的恶意代码进行检测"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:self-development", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.self-development"}]
+  - control_id: "GB/T 22239-2019:8.1.9.4.f"
+    level: 3
+    family: self-development
+    summary: "应对程序资源库的修改、更新、发布进行授权和批准，并严格进行版本控制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:self-development", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.self-development"}]
+  - control_id: "GB/T 22239-2019:8.1.9.4.g"
+    level: 3
+    family: self-development
+    summary: "应保证开发人员为专职人员，开发人员的开发活动受到控制、监视和审查"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:self-development", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.self-development"}]
+  - control_id: "GB/T 22239-2019:8.1.9.5.a"
+    level: 3
+    family: outsourced-development
+    summary: "应在软件交付前检测其中可能存在的恶意代码"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:outsourced-development", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.outsourced-development"}]
+  - control_id: "GB/T 22239-2019:8.1.9.5.b"
+    level: 3
+    family: outsourced-development
+    summary: "应保证开发单位提供软件设计文档和使用指南"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:outsourced-development", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.outsourced-development"}]
+  - control_id: "GB/T 22239-2019:8.1.9.5.c"
+    level: 3
+    family: outsourced-development
+    summary: "应保证开发单位提供软件源代码，并审查软件中可能存在的后门和隐蔽信道"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:outsourced-development", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.outsourced-development"}]
+  - control_id: "GB/T 22239-2019:8.1.9.6.a"
+    level: 3
+    family: engineering-implementation
+    summary: "应指定或授权专门的部门或人员负责工程实施过程的管理"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:engineering-implementation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.engineering-implementation"}]
+  - control_id: "GB/T 22239-2019:8.1.9.6.b"
+    level: 3
+    family: engineering-implementation
+    summary: "应制定安全工程实施方案控制工程实施过程"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:engineering-implementation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.engineering-implementation"}]
+  - control_id: "GB/T 22239-2019:8.1.9.6.c"
+    level: 3
+    family: engineering-implementation
+    summary: "应通过第三方工程监理控制项目的实施过程"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:engineering-implementation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.engineering-implementation"}]
+  - control_id: "GB/T 22239-2019:8.1.9.7.a"
+    level: 3
+    family: testing-acceptance
+    summary: "应制订测试验收方案，并依据测试验收方案实施测试验收，形成测试验收报告"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:testing-acceptance", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.testing-acceptance"}]
+  - control_id: "GB/T 22239-2019:8.1.9.7.b"
+    level: 3
+    family: testing-acceptance
+    summary: "应进行上线前的安全性测试，并出具安全测试报告，安全测试报告应包含密码应用安全性测试相关内容"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:testing-acceptance", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.testing-acceptance"}]
+  - control_id: "GB/T 22239-2019:8.1.9.8.a"
+    level: 3
+    family: system-delivery
+    summary: "应制定交付清单，并根据交付清单对所交接的设备、软件和文档等进行清点"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:system-delivery", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.system-delivery"}]
+  - control_id: "GB/T 22239-2019:8.1.9.8.b"
+    level: 3
+    family: system-delivery
+    summary: "应对负责运行维护的技术人员进行相应的技能培训"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:system-delivery", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.system-delivery"}]
+  - control_id: "GB/T 22239-2019:8.1.9.8.c"
+    level: 3
+    family: system-delivery
+    summary: "应提供建设过程文档和运行维护文档"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:system-delivery", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.system-delivery"}]
+  - control_id: "GB/T 22239-2019:8.1.9.9.a"
+    level: 3
+    family: level-evaluation
+    summary: "应定期进行等级测评，发现不符合相应等级保护标准要求的及时整改"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:level-evaluation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.level-evaluation"}]
+  - control_id: "GB/T 22239-2019:8.1.9.9.b"
+    level: 3
+    family: level-evaluation
+    summary: "应在发生重大变更或级别发生变化时进行等级测评"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:level-evaluation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.level-evaluation"}]
+  - control_id: "GB/T 22239-2019:8.1.9.9.c"
+    level: 3
+    family: level-evaluation
+    summary: "应确保测评机构的选择符合国家有关规定"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:level-evaluation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.level-evaluation"}]
+  - control_id: "GB/T 22239-2019:8.1.9.10.a"
+    level: 3
+    family: service-provider
+    summary: "应确保服务供应商的选择符合国家的有关规定"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:service-provider", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.service-provider"}]
+  - control_id: "GB/T 22239-2019:8.1.9.10.b"
+    level: 3
+    family: service-provider
+    summary: "应与选定的服务供应商签订相关协议，明确整个服务供应链各方需履行的网络安全相关义务"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:service-provider", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.service-provider"}]
+  - control_id: "GB/T 22239-2019:8.1.9.10.c"
+    level: 3
+    family: service-provider
+    summary: "应定期监督、评审和审核服务供应商提供的服务，并对其变更服务内容加以控制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:service-provider", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BLD.service-provider"}]
+  - control_id: "GB/T 22239-2019:8.1.10.1.a"
+    level: 3
+    family: environment-management
+    summary: "应指定专门的部门或人员负责机房安全，对机房出入进行管理，定期对机房供配电、空调、温湿度控制、消防等设施进行维护管理"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:environment-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.environment-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.1.b"
+    level: 3
+    family: environment-management
+    summary: "应建立机房安全管理制度，对有关物理访问、物品带进出和环境安全等方面的管理作出规定"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:environment-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.environment-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.1.c"
+    level: 3
+    family: environment-management
+    summary: "应不在重要区域接待来访人员，不随意放置含有敏感信息的纸质文件和移动介质等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:environment-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.environment-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.2.a"
+    level: 3
+    family: asset-management
+    summary: "应编制并保存与保护对象相关的资产清单，包括资产责任部门、重要程度和所处位置等内容"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:asset-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.asset-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.2.b"
+    level: 3
+    family: asset-management
+    summary: "应根据资产的重要程度对资产进行标识管理，根据资产的价值选择相应的管理措施"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:asset-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.asset-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.2.c"
+    level: 3
+    family: asset-management
+    summary: "应对信息分类与标识方法作出规定，并对信息的使用、传输和存储等进行规范化管理"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:asset-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.asset-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.3.a"
+    level: 3
+    family: media-management
+    summary: "应将介质存放在安全的环境中，对各类介质进行控制和保护，实行存储环境专人管理，并根据存档介质的目录清单定期盘点"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:media-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.media-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.3.b"
+    level: 3
+    family: media-management
+    summary: "应对介质在物理传输过程中的人员选择、打包、交付等情况进行控制，并对介质的归档和查询等进行登记记录"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:media-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.media-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.4.a"
+    level: 3
+    family: device-maintenance
+    summary: "应对各种设备（包括备份和冗余设备）、线路等指定专门的部门或人员定期进行维护管理"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:device-maintenance", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.device-maintenance"}]
+  - control_id: "GB/T 22239-2019:8.1.10.4.b"
+    level: 3
+    family: device-maintenance
+    summary: "建立设施与软硬件维护管理制度"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:device-maintenance", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.device-maintenance"}]
+  - control_id: "GB/T 22239-2019:8.1.10.4.c"
+    level: 3
+    family: device-maintenance
+    summary: "信息处理设备应经过审批才能带离机房或办公地点，含有存储介质的设备带出工作环境时其中重要数据应加密"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:device-maintenance", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.device-maintenance"}]
+  - control_id: "GB/T 22239-2019:8.1.10.4.d"
+    level: 3
+    family: device-maintenance
+    summary: "含有存储介质的设备在报废或重用前，应进行完全清除或被安全覆盖，保证该设备上的敏感数据和授权软件无法被恢复重用"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:device-maintenance", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.device-maintenance"}]
+  - control_id: "GB/T 22239-2019:8.1.10.5.a"
+    level: 3
+    family: vulnerability-management
+    summary: "应采取必要的措施识别安全漏洞和隐患，对发现的安全漏洞和隐患及时进行修补或评估可能的影响后进行修补"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:vulnerability-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.vulnerability-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.5.b"
+    level: 3
+    family: vulnerability-management
+    summary: "应定期开展安全测评，形成安全测评报告，采取措施应对发现的安全问题"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:vulnerability-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.vulnerability-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.6.a"
+    level: 3
+    family: ops-security-management
+    summary: "应划分不同的管理员角色进行网络和系统的运维管理，明确各个角色的责任和权限"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-security-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.6.b"
+    level: 3
+    family: ops-security-management
+    summary: "应指定专门的部门或人员进行账户管理，对申请账户、建立账户、删除账户等进行控制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-security-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.6.c"
+    level: 3
+    family: ops-security-management
+    summary: "建立网络和系统安全管理制度并明确管理要求"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-security-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.6.d"
+    level: 3
+    family: ops-security-management
+    summary: "应制定重要设备的配置和操作手册，依据手册对设备进行安全配置和优化配置等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-security-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.6.e"
+    level: 3
+    family: ops-security-management
+    summary: "应详细记录运维操作日志，包括日常巡检工作、运行维护记录、参数的设置和修改等内容"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-security-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.6.f"
+    level: 3
+    family: ops-security-management
+    summary: "应指定专门的部门或人员对日志、监测和报警数据等进行分析、统计，及时发现可疑行为"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-security-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.6.g"
+    level: 3
+    family: ops-security-management
+    summary: "变更性运维须审批并保留不可更改审计日志"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-security-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.6.h"
+    level: 3
+    family: ops-security-management
+    summary: "运维工具使用须审批并保留审计日志"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-security-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.6.i"
+    level: 3
+    family: ops-security-management
+    summary: "远程运维开通须审批并及时关闭通道"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-security-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.6.j"
+    level: 3
+    family: ops-security-management
+    summary: "应保证所有与外部的连接均得到授权和批准，应定期检查违反规定无线上网及其他违反网络安全策略的行为"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-security-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-security-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.7.a"
+    level: 3
+    family: ops-malware-management
+    summary: "应提高所有用户的防恶意代码意识，对外来计算机或存储设备接入系统前进行恶意代码检查等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-malware-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-malware-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.7.b"
+    level: 3
+    family: ops-malware-management
+    summary: "应定期验证防范恶意代码攻击的技术措施的有效性"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:ops-malware-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.ops-malware-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.8.a"
+    level: 3
+    family: configuration-management
+    summary: "记录并保存网络与设备的配置信息"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:configuration-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.configuration-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.8.b"
+    level: 3
+    family: configuration-management
+    summary: "应将基本配置信息改变纳入变更范畴，实施对配置信息改变的控制，并及时更新基本配置信息库"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:configuration-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.configuration-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.9.a"
+    level: 3
+    family: crypto-management
+    summary: "应遵循密码相关国家标准和行业标准"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:crypto-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.crypto-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.9.b"
+    level: 3
+    family: crypto-management
+    summary: "应使用国家密码管理主管部门认证核准的密码技术和产品"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:crypto-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.crypto-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.10.a"
+    level: 3
+    family: change-management
+    summary: "应明确变更需求，变更前根据变更需求制定变更方案，变更方案经过评审、审批后方可实施"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:change-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.change-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.10.b"
+    level: 3
+    family: change-management
+    summary: "应建立变更的申报和审批控制程序，依据程序控制所有的变更，记录变更实施过程"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:change-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.change-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.10.c"
+    level: 3
+    family: change-management
+    summary: "应建立中止变更并从失败变更中恢复的程序，明确过程控制方法和人员职责，必要时对恢复过程进行演练"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:change-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.change-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.11.a"
+    level: 3
+    family: backup-recovery-management
+    summary: "应识别需要定期备份的重要业务信息、系统数据及软件系统等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:backup-recovery-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.backup-recovery-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.11.b"
+    level: 3
+    family: backup-recovery-management
+    summary: "应规定备份信息的备份方式、备份频度、存储介质、保存期等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:backup-recovery-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.backup-recovery-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.11.c"
+    level: 3
+    family: backup-recovery-management
+    summary: "应根据数据的重要性和数据对系统运行的影响，制定数据的备份策略和恢复策略、备份程序和恢复程序等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:backup-recovery-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.backup-recovery-management"}]
+  - control_id: "GB/T 22239-2019:8.1.10.12.a"
+    level: 3
+    family: incident-response
+    summary: "应及时向安全管理部门报告所发现的安全弱点和可疑事件"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:incident-response", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.incident-response"}]
+  - control_id: "GB/T 22239-2019:8.1.10.12.b"
+    level: 3
+    family: incident-response
+    summary: "制定安全事件报告和处置管理制度及流程"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:incident-response", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.incident-response"}]
+  - control_id: "GB/T 22239-2019:8.1.10.12.c"
+    level: 3
+    family: incident-response
+    summary: "应在安全事件报告和响应处理过程中，分析和鉴定事件产生的原因，收集证据，记录处理过程，总结经验教训"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:incident-response", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.incident-response"}]
+  - control_id: "GB/T 22239-2019:8.1.10.12.d"
+    level: 3
+    family: incident-response
+    summary: "对造成系统中断和造成信息泄漏的重大安全事件应采用不同的处理程序和报告程序"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:incident-response", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.incident-response"}]
+  - control_id: "GB/T 22239-2019:8.1.10.13.a"
+    level: 3
+    family: contingency-plan
+    summary: "应规定统一的应急预案框架，包括启动预案的条件、应急组织构成、应急资源保障、事后教育和培训等内容"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:contingency-plan", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.contingency-plan"}]
+  - control_id: "GB/T 22239-2019:8.1.10.13.b"
+    level: 3
+    family: contingency-plan
+    summary: "应制定重要事件的应急预案，包括应急处理流程、系统恢复流程等内容"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:contingency-plan", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.contingency-plan"}]
+  - control_id: "GB/T 22239-2019:8.1.10.13.c"
+    level: 3
+    family: contingency-plan
+    summary: "应定期对系统相关的人员进行应急预案培训，并进行应急预案的演练"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:contingency-plan", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.contingency-plan"}]
+  - control_id: "GB/T 22239-2019:8.1.10.13.d"
+    level: 3
+    family: contingency-plan
+    summary: "应定期对原有的应急预案重新评估，修订完善"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:contingency-plan", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.contingency-plan"}]
+  - control_id: "GB/T 22239-2019:8.1.10.14.a"
+    level: 3
+    family: outsourced-ops
+    summary: "应确保外包运维服务商的选择符合国家的有关规定"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:outsourced-ops", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.outsourced-ops"}]
+  - control_id: "GB/T 22239-2019:8.1.10.14.b"
+    level: 3
+    family: outsourced-ops
+    summary: "应与选定的外包运维服务商签订相关的协议，明确约定外包运维的范围、工作内容"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:outsourced-ops", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.outsourced-ops"}]
+  - control_id: "GB/T 22239-2019:8.1.10.14.c"
+    level: 3
+    family: outsourced-ops
+    summary: "外包运维服务商须具备等级保护运维能力"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:outsourced-ops", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.outsourced-ops"}]
+  - control_id: "GB/T 22239-2019:8.1.10.14.d"
+    level: 3
+    family: outsourced-ops
+    summary: "外包协议明确敏感信息与应急保障要求"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "doc:outsourced-ops", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:OPS.outsourced-ops"}]
+  - control_id: "GB/T 22239-2019:8.1.1.2"
+    level: 3
+    family: physical-access
+    summary: "机房出入口应配置电子门禁系统，控制、鉴别和记录进入的人员"
+    risk_class: high
+    risk_basis: "高风险判例-物理访问控制缺失"
+    extractor_version: manual@2019-clause-v1
+    required_sub_items: []
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-access", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.physical-access"}]
+  - control_id: "GB/T 22239-2019:8.1.1.8"
+    level: 3
+    family: temperature-humidity
+    summary: "应设置温湿度自动调节设施，使机房温湿度的变化在设备运行所允许的范围之内"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    required_sub_items: []
+    evidence_spec: [{kind: "document", probe: "attest:aliyun-phy-temperature", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:PHY.temperature-humidity"}]
+  - control_id: "GB/T 22239-2019:8.1.2.3"
+    level: 3
+    family: net-trusted-verification
+    summary: "通信设备可信验证含动态验证并上报审计记录"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    required_sub_items: []
+    evidence_spec: [{kind: "document", probe: "doc:trusted-boot-attestation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:NET.net-trusted-verification"}]
+  - control_id: "GB/T 22239-2019:8.1.3.6"
+    level: 3
+    family: boundary-trusted-verification
+    summary: "边界设备可信验证含动态验证并上报审计记录"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    required_sub_items: []
+    evidence_spec: [{kind: "document", probe: "doc:trusted-boot-attestation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:BND.boundary-trusted-verification"}]
+  - control_id: "GB/T 22239-2019:8.1.4.5"
+    level: 3
+    family: compute-malware-prevention
+    summary: "应采用免受恶意代码攻击的技术措施或主动免疫可信验证机制及时识别入侵和病毒行为，并将其有效阻断"
+    risk_class: high
+    risk_basis: "高风险判例-恶意代码防护缺失"
+    extractor_version: manual@2019-clause-v1
+    required_sub_items: []
+    evidence_spec: [{kind: "api_response", probe: "sas:DescribeVersionConfig", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-malware-prevention"}]
+  - control_id: "GB/T 22239-2019:8.1.4.6"
+    level: 3
+    family: compute-trusted-verification
+    summary: "计算设备可信验证含动态验证并上报审计记录"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    required_sub_items: []
+    evidence_spec: [{kind: "document", probe: "doc:trusted-boot-attestation", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.compute-trusted-verification"}]
+  - control_id: "GB/T 22239-2019:8.1.6.1"
+    level: 3
+    family: security-policy
+    summary: "应制定网络安全工作的总体方针和安全策略，阐明机构安全工作的总体目标、范围、原则和安全框架等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    required_sub_items: []
+    evidence_spec: [{kind: "document", probe: "doc:security-policy", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:POL.security-policy"}]
+  - control_id: "GB/T 22239-2019:8.1.6.4"
+    level: 3
+    family: policy-review
+    summary: "应定期对安全管理制度的合理性和适用性进行论证和审定，对存在不足或需要改进的安全管理制度进行修订"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    required_sub_items: []
+    evidence_spec: [{kind: "document", probe: "doc:policy-review", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:POL.policy-review"}]
+  - control_id: "GB/T 22239-2019:8.2.1.1"
+    level: 3
+    family: cloud-infrastructure-location
+    owner: alibaba-cloud
+    summary: "应保证云计算基础设施位于中国境内"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    required_sub_items: []
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-infrastructure-location", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-infrastructure-location"}]
+  - control_id: "GB/T 22239-2019:8.2.2.1.a"
+    level: 3
+    family: cloud-network-architecture
+    summary: "应保证云计算平台不承载高于其安全保护等级的业务应用系统"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-network-architecture", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-network-architecture"}]
+  - control_id: "GB/T 22239-2019:8.2.2.1.b"
+    level: 3
+    family: cloud-network-architecture
+    summary: "应实现不同云服务客户虚拟网络之间的隔离"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-network-architecture", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-network-architecture"}]
+  - control_id: "GB/T 22239-2019:8.2.2.1.c"
+    level: 3
+    family: cloud-network-architecture
+    summary: "应具有根据云服务客户业务需求提供通信传输、边界防护、入侵防范等安全机制的能力"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-network-architecture", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-network-architecture"}]
+  - control_id: "GB/T 22239-2019:8.2.2.1.d"
+    level: 3
+    family: cloud-network-architecture
+    summary: "应具有根据云服务客户业务需求自主设置安全策略的能力，包括定义访问路径、选择安全组件、配置安全策略"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-network-architecture", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-network-architecture"}]
+  - control_id: "GB/T 22239-2019:8.2.2.1.e"
+    level: 3
+    family: cloud-network-architecture
+    summary: "应提供开放接口或开放性安全服务，允许云服务客户接入第三方安全产品或在云计算平台选择第三方安全服务"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-network-architecture", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-network-architecture"}]
+  - control_id: "GB/T 22239-2019:8.2.3.1.a"
+    level: 3
+    family: cloud-boundary-access-control
+    summary: "应在虚拟化网络边界部署访问控制机制，并设置访问控制规则"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-boundary-access-control", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-boundary-access-control"}]
+  - control_id: "GB/T 22239-2019:8.2.3.1.b"
+    level: 3
+    family: cloud-boundary-access-control
+    summary: "应在不同等级的网络区域边界部署访问控制机制，设置访问控制规则"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-boundary-access-control", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-boundary-access-control"}]
+  - control_id: "GB/T 22239-2019:8.2.3.2.a"
+    level: 3
+    family: cloud-intrusion-prevention
+    summary: "应能检测到云服务客户发起的网络攻击行为，并能记录攻击类型、攻击时间、攻击流量等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-intrusion-prevention", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.2.3.2.b"
+    level: 3
+    family: cloud-intrusion-prevention
+    summary: "应能检测到对虚拟网络节点的网络攻击行为，并能记录攻击类型、攻击时间、攻击流量等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-intrusion-prevention", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.2.3.2.c"
+    level: 3
+    family: cloud-intrusion-prevention
+    summary: "应能检测到虚拟机与宿主机、虚拟机与虚拟机之间的异常流量"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-intrusion-prevention", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.2.3.2.d"
+    level: 3
+    family: cloud-intrusion-prevention
+    summary: "应在检测到网络攻击行为、异常流量情况时进行告警"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-intrusion-prevention", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.2.3.3.a"
+    level: 3
+    family: cloud-audit
+    summary: "应对云服务商和云服务客户在远程管理时执行的特权命令进行审计，至少包括虚拟机删除、虚拟机重启"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-audit", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-audit"}]
+  - control_id: "GB/T 22239-2019:8.2.3.3.b"
+    level: 3
+    family: cloud-audit
+    summary: "应保证云服务商对云服务客户系统和数据的操作可被云服务客户审计"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-audit", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-audit"}]
+  - control_id: "GB/T 22239-2019:8.2.4.1"
+    level: 3
+    family: cloud-identity-authentication
+    summary: "当远程管理云计算平台中设备时，管理终端和云计算平台之间应建立双向身份验证机制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    required_sub_items: []
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-identity-authentication", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-identity-authentication"}]
+  - control_id: "GB/T 22239-2019:8.2.4.2.a"
+    level: 3
+    family: cloud-compute-access-control
+    summary: "应保证当虚拟机迁移时，访问控制策略随其迁移"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-compute-access-control", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-compute-access-control"}]
+  - control_id: "GB/T 22239-2019:8.2.4.2.b"
+    level: 3
+    family: cloud-compute-access-control
+    summary: "应允许云服务客户设置不同虚拟机之间的访问控制策略"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-compute-access-control", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-compute-access-control"}]
+  - control_id: "GB/T 22239-2019:8.2.4.3.a"
+    level: 3
+    family: cloud-compute-intrusion-prevention
+    summary: "应能检测虚拟机之间的资源隔离失效，并进行告警"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-compute-intrusion-prevention", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-compute-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.2.4.3.b"
+    level: 3
+    family: cloud-compute-intrusion-prevention
+    summary: "应能检测非授权新建虚拟机或者重新启用虚拟机，并进行告警"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-compute-intrusion-prevention", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-compute-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.2.4.3.c"
+    level: 3
+    family: cloud-compute-intrusion-prevention
+    summary: "应能够检测恶意代码感染及在虚拟机间蔓延的情况，并进行告警"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-compute-intrusion-prevention", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-compute-intrusion-prevention"}]
+  - control_id: "GB/T 22239-2019:8.2.4.4.a"
+    level: 3
+    family: cloud-image-snapshot-protection
+    summary: "应针对重要业务系统提供加固的操作系统镜像或操作系统安全加固服务"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-image-snapshot-protection", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-image-snapshot-protection"}]
+  - control_id: "GB/T 22239-2019:8.2.4.4.b"
+    level: 3
+    family: cloud-image-snapshot-protection
+    summary: "应提供虚拟机镜像、快照完整性校验功能，防止虚拟机镜像被恶意篡改"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-image-snapshot-protection", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-image-snapshot-protection"}]
+  - control_id: "GB/T 22239-2019:8.2.4.4.c"
+    level: 3
+    family: cloud-image-snapshot-protection
+    summary: "应采取密码技术或其他技术手段防止虚拟机镜像、快照中可能存在的敏感资源被非法访问"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-image-snapshot-protection", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-image-snapshot-protection"}]
+  - control_id: "GB/T 22239-2019:8.2.4.5.a"
+    level: 3
+    family: cloud-data-integrity-confidentiality
+    summary: "应确保云服务客户数据、用户个人信息等存储于中国境内，如需出境应遵循国家相关规定"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-data-integrity-confidentiality", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-data-integrity-confidentiality"}]
+  - control_id: "GB/T 22239-2019:8.2.4.5.b"
+    level: 3
+    family: cloud-data-integrity-confidentiality
+    summary: "应确保只有在云服务客户授权下，云服务商或第三方才具有云服务客户数据的管理权限"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-data-integrity-confidentiality", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-data-integrity-confidentiality"}]
+  - control_id: "GB/T 22239-2019:8.2.4.5.c"
+    level: 3
+    family: cloud-data-integrity-confidentiality
+    summary: "应使用校验码或密码技术确保虚拟机迁移过程中重要数据的完整性，并在检测到完整性受到破坏时采取必要的恢复措施"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-data-integrity-confidentiality", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-data-integrity-confidentiality"}]
+  - control_id: "GB/T 22239-2019:8.2.4.5.d"
+    level: 3
+    family: cloud-data-integrity-confidentiality
+    summary: "应支持云服务客户部署密钥管理解决方案，保证云服务客户自行实现数据的加解密过程"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-data-integrity-confidentiality", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-data-integrity-confidentiality"}]
+  - control_id: "GB/T 22239-2019:8.2.4.6.a"
+    level: 3
+    family: cloud-data-backup
+    owner: customer
+    summary: "云服务客户应在本地保存其业务数据的备份"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-data-backup", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-data-backup"}]
+  - control_id: "GB/T 22239-2019:8.2.4.6.b"
+    level: 3
+    family: cloud-data-backup
+    summary: "应提供查询云服务客户数据及备份存储位置的能力"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-data-backup", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-data-backup"}]
+  - control_id: "GB/T 22239-2019:8.2.4.6.c"
+    level: 3
+    family: cloud-data-backup
+    summary: "云服务商的云存储服务应保证云服务客户数据存在若干个可用的副本，各副本之间的内容应保持一致"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-data-backup", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-data-backup"}]
+  - control_id: "GB/T 22239-2019:8.2.4.6.d"
+    level: 3
+    family: cloud-data-backup
+    summary: "应为云服务客户将业务系统及数据迁移到其他云计算平台和本地系统提供技术手段，并协助完成迁移过程"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-data-backup", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-data-backup"}]
+  - control_id: "GB/T 22239-2019:8.2.4.7.a"
+    level: 3
+    family: cloud-residual-information
+    owner: alibaba-cloud
+    summary: "应保证虚拟机所使用的内存和存储空间回收时得到完全清除"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-residual-information", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-residual-information"}]
+  - control_id: "GB/T 22239-2019:8.2.4.7.b"
+    level: 3
+    family: cloud-residual-information
+    owner: alibaba-cloud
+    summary: "云服务客户删除业务应用数据时，云计算平台应将云存储中所有副本删除"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-residual-information", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-residual-information"}]
+  - control_id: "GB/T 22239-2019:8.2.5.1.a"
+    level: 3
+    family: cloud-central-control
+    summary: "应能对物理资源和虚拟资源按照策略做统一管理调度与分配"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-central-control", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-central-control"}]
+  - control_id: "GB/T 22239-2019:8.2.5.1.b"
+    level: 3
+    family: cloud-central-control
+    summary: "应保证云计算平台管理流量与云服务客户业务流量分离"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-central-control", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-central-control"}]
+  - control_id: "GB/T 22239-2019:8.2.5.1.c"
+    level: 3
+    family: cloud-central-control
+    summary: "应根据云服务商和云服务客户的职责划分，收集各自控制部分的审计数据并实现各自的集中审计"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-central-control", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-central-control"}]
+  - control_id: "GB/T 22239-2019:8.2.5.1.d"
+    level: 3
+    family: cloud-central-control
+    summary: "应根据云服务商和云服务客户的职责划分，实现各自控制部分，包括虚拟化网络、虚拟机、虚拟化安全设备等的运行状况的集中监测"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-central-control", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-central-control"}]
+  - control_id: "GB/T 22239-2019:8.2.6.1.a"
+    level: 3
+    family: cloud-provider-selection
+    owner: customer
+    summary: "应选择安全合规的云服务商，其所提供的云计算平台应为其所承载的业务应用系统提供相应等级的安全保护能力"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-provider-selection", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-provider-selection"}]
+  - control_id: "GB/T 22239-2019:8.2.6.1.b"
+    level: 3
+    family: cloud-provider-selection
+    owner: customer
+    summary: "应在服务水平协议中规定云服务的各项服务内容和具体技术指标"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-provider-selection", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-provider-selection"}]
+  - control_id: "GB/T 22239-2019:8.2.6.1.c"
+    level: 3
+    family: cloud-provider-selection
+    owner: customer
+    summary: "应在服务水平协议中规定云服务商的权限与责任，包括管理范围、职责划分、访问授权、隐私保护、行为准则、违约责任等"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-provider-selection", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-provider-selection"}]
+  - control_id: "GB/T 22239-2019:8.2.6.1.d"
+    level: 3
+    family: cloud-provider-selection
+    owner: customer
+    summary: "应在服务水平协议中规定服务合约到期时，完整提供云服务客户数据，并承诺相关数据在云计算平台上清除"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-provider-selection", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-provider-selection"}]
+  - control_id: "GB/T 22239-2019:8.2.6.1.e"
+    level: 3
+    family: cloud-provider-selection
+    owner: customer
+    summary: "应与选定的云服务商签署保密协议，要求其不得泄露云服务客户数据"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-provider-selection", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-provider-selection"}]
+  - control_id: "GB/T 22239-2019:8.2.6.2.a"
+    level: 3
+    family: cloud-supply-chain
+    owner: customer
+    summary: "应确保供应商的选择符合国家有关规定"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-supply-chain", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-supply-chain"}]
+  - control_id: "GB/T 22239-2019:8.2.6.2.b"
+    level: 3
+    family: cloud-supply-chain
+    owner: alibaba-cloud
+    summary: "应将供应链安全事件信息或安全威胁信息及时传达到云服务客户"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-supply-chain", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-supply-chain"}]
+  - control_id: "GB/T 22239-2019:8.2.6.2.c"
+    level: 3
+    family: cloud-supply-chain
+    owner: alibaba-cloud
+    summary: "应将供应商的重要变更及时传达到云服务客户，并评估变更带来的安全风险，采取措施对风险进行控制"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-supply-chain", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-supply-chain"}]
+  - control_id: "GB/T 22239-2019:8.2.7.1"
+    level: 3
+    family: cloud-environment-management
+    owner: alibaba-cloud
+    summary: "云计算平台的运维地点应位于中国境内，境外对境内云计算平台实施运维操作应遵循国家相关规定"
+    risk_basis: "附录G-合规性判定"
+    extractor_version: manual@2019-clause-v1
+    required_sub_items: []
+    evidence_spec: [{kind: "document", probe: "platform_attested:aliyun-cloud-environment-management", predicate: "$.attested == true", mapping_strength: partial, judged_by: "rule:CLOUD.cloud-environment-management"}]

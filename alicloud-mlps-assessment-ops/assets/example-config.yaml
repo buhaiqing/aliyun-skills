@@ -1,0 +1,43 @@
+# Example intake configuration for alicloud-mlps-assessment-ops.
+# Copy to .runtime/sessions/<ASSESSMENT_SESSION_ID>/intake.yaml and edit.
+# Every {{env.*}} value comes from the environment; NEVER hardcode credentials.
+
+defaults: &defaults
+  level: 3                      # customer-declared: 2 or 3 (never L4/L1 here)
+  as_of: "2026-12-10T00:00:00Z" # evidence snapshot time
+  region_id: "{{env.ALIBABA_CLOUD_REGION_ID}}"
+  report_language: zh-CN
+  report_format: md             # md | docx | xlsx | pdf (derived, optional)
+
+assessment:
+  <<: *defaults
+  system_name: "订单系统"
+  level: 3
+  # Boundary: which resources are inside the 定级对象.
+  scope:
+    vpc_ids:
+      - "vpc-xxxxxxxxxxxx"
+    resource_group_ids: []
+    tag_filters:
+      - key: "mlps-system"
+        value: "order"
+    exclude_resource_ids: []
+  # Management requirements: checklist only unless the customer supplies material.
+  management_requirements:
+    mode: checklist             # checklist | provided-materials | generate-doc
+    material_delivery: null     # e.g. "customer will upload to OSS prefix"
+
+platform_materials:
+  # Evidence the cloud platform can attest to (owner=alibaba-cloud).
+  # Q4 decides the source; default is the public compliance page.
+  source: public_compliance_page
+  reference:
+    title: "阿里云等保合规"
+    url: "https://www.alibabacloud.com/zh/trust-center/compliance"
+    retrieved_at: null
+
+report:
+  <<: *defaults
+  internal_only: true           # external sharing requires redaction + confirmation
+  include_evidence_ids: true
+  top_gaps_in_body: 20

@@ -1,0 +1,30 @@
+{
+  "accounts": [
+    "1234567890123456"
+  ],
+  "boundary_digest": "6d7856d4bdaeba2297f538f74e7068b46df2fb0516f27b0333ff195c2b1025c3",
+  "counts": {
+    "ecs": 12,
+    "rds": 2,
+    "sls_project": 1,
+    "vpc": 1
+  },
+  "dedupe": {
+    "by": "resource_id",
+    "removed": 0
+  },
+  "level": 3,
+  "mode": "read_only",
+  "regions": [
+    "cn-hangzhou"
+  ],
+  "resolved_at": "2026-12-10T02:15:03Z",
+  "resource_group_ids": [
+    "rg-synthetic0001"
+  ],
+  "unresolved_warnings": [],
+  "vpc_ids": [
+    "vpc-synthetic0001"
+  ],
+  "zero_regions": []
+}

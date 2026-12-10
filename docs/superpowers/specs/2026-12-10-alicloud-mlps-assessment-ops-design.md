@@ -199,10 +199,12 @@ canonical_ref = "GB/T 22239-2019:8.1.7.2.b"     # 报告与 trace 唯一引用�
 
 ### 6.9 数据文件
 
-`references/data/clause-registry.yml`、`families.yml`、`patches/L3-general.yml`、`patches/L3-cloud.yml`、`rules/owner-rules.yml`、`rules/evidence-map.yml`、build 产物 `index.json`。全部可版本化；运行时只读 `index.json`。
+`references/data/clause-registry.yml`、`families.yml`、`patches/L3-general.yml`、`patches/L3-cloud.yml`、`rules/owner-rules.yml`、`rules/evidence-map.yml`、`compilation-decisions.yml`、build 产物 `index.json`。全部可版本化；运行时只读 `index.json`。
+
+`compilation-decisions.yml` 是知识编译的决策记录（复利资产）：记录"为什么编译、为什么**不**建 dense/向量检索腿、摊销假设（`Q` = 评估次数 × 条款数，`p_h` = 结构化查找命中率）、失效条件（语料变成多标准或出现实测查找漏检基线时重新评估）"。它不参与判定，**不**计入 `baseline_version`；只在报告附录 E 引用其 `decision_id`，让下一个标准版本不必重新论证。
 
 `evidence-map.yml` 每条映射必须产出 `evidence_spec: [{kind, probe, predicate, mapping_strength}]`，build 时 join 进 `baseline.json`；`predicate` 必须是能对证据 `claims` 复算的表达式。`verdict-rules.yml` 承载判定树实现参数（TTL、NA 告警阈值、高风险判例集合引用、结论阈值），`judged_by` 只允许引用其中已登记 rule id（如 `rule:CTR.audit-retention`）。
-registry 条目另含 `risk_class`（high/medium/low/none）与 `risk_basis`（附录 G 或高风险判定指引判例号）。`baseline_version = sha256(registry + families + patches + evidence-map + owner-rules + verdict-rules)` 前 12 位，写入 `baseline.json` 并出现在报告附录 E。
+registry 条目另含 `risk_class`（high/medium/low/none）与 `risk_basis`（附录 G 或高风险判定指引判例号）。每个条目还带 `extractor_version`（生成该条目的抽取器版本，如 `manual@2019-clause-v1`），为后续标准版本提供 lineage。**使用 `sub_items.all_satisfied` 谓词的条目必须声明 `required_sub_items: ["a","b",…]`**——这是条款分项的**分母**，由 GB/T 原文逐项抄录，不允许从证据反推。缺声明时 `validate_registry.py` 直接报错，运行期若某必需分项没有任何证据报告，判定为 `unknown`（绝不因为"证据只报了两项"就判 `pass`）。`baseline_version = sha256(registry + families + patches + evidence-map + owner-rules + verdict-rules)` 前 12 位，写入 `baseline.json` 并出现在报告附录 E。
 
 ## 7. 证据与判定模型
 
@@ -238,6 +240,25 @@ registry 条目另含 `risk_class`（high/medium/low/none）与 `risk_basis`（�
 ```
 
 要点：`payload_ref` 必须存在且 sha256 一致；`params_ref` 单独落盘；`verdict_hint` **只是提示，不参与判定**；`claims` 是机器可复算的断言，纯自然语言结论不算证据。TTL 为设计参数（api_response 7d、config_rule 24h、document 180d、interview 90d、scan_report 7d、screenshot 7d）；过期证据只能降级为 interpretive。
+
+**文档类证据的逐字 span 溯源（知识编译 Step 3）**：`type ∈ {document, interview, screenshot}` 时必须额外带 `span_ref`，并允许其作为 `pass` 依据：
+
+```json
+{
+  "extractor_version": "ocr@v2",
+  "span_ref": {
+    "source_id": "DOC-0003",
+    "source_ref": "evidence/DOC-0003.src.txt",
+    "source_sha256": "1b2c...f0",
+    "char_start": 1042,
+    "char_end": 1187,
+    "excerpt": "审计记录留存不少于六个月……",
+    "excerpt_sha256": "7d1e...a9"
+  }
+}
+```
+
+规则：`char_start < char_end` 且 `char_end ≤ len(source)`；`sha256(source[char_start:char_end]) == excerpt_sha256`；`excerpt` 必须与切片逐字一致。**定位不到 span 的 claim 直接丢弃，不修补、不回填**——该证据不能支撑 `pass`（判定树第 5 条按"证据类型不在允许集合"处理，最高 `partial`）。`extractor_version` 记录产生该证据文本的抽取器版本，供 registry/evidence lineage 对齐（与 §6.9 条目字段同名同义）。云 API 证据不需要 `span_ref`：它们的等价物是 `payload_ref + payload_sha256 + claims`。
 
 ### 7.2 控制项结果（control result）
 
@@ -275,15 +296,18 @@ INV-01 PASS_REQUIRES_EVIDENCE       pass ⇒ coverage=evidenced ∧ evidence_ids
 INV-02 NA_REQUIRES_JUSTIFICATION    na ⇒ reason_code∈四类 ∧ text 非空 ∧ approved_by 非空 ∧ (owner=alibaba-cloud ⇒ platform_attestation=attested ∧ platform_evidence_ref 非空)
 INV-03 NO_EVIDENCE_NO_VERDICT       unevidenced ⇒ verdict∈{unknown,na}；pass/partial/fail ⇒ 有证据
 INV-04 UNKNOWN_IS_NOT_PASS          分母=非 na；分子=pass；unknown 计分母不计分子
-INV-05 DETERMINISTIC_NEEDS_MACHINE  deterministic ⇒ 证据全为 api_response/config_rule/scan_report ∧ 未过期 ∧ judged_by=rule:*
+INV-05 EVIDENCE_FRESHNESS          verdict∈{pass,partial,fail} 的证据 collected_at 可解析、不在未来(容差 5min)、未超过类型 TTL；deterministic 另需证据全为 api_response/config_rule/scan_report ∧ judged_by=rule:*
 INV-06 EVIDENCE_NOT_ORPHAN          evidence.control_ids ⊆ baseline
 INV-07 PAYLOAD_INTEGRITY           sha256(payload) 一致 ∧ 路径在 assessment 目录内
 INV-08 SECRET_REDACTION            命中必须全部登记在 redactions；payload 明文命中=0（收集即脱敏）
 INV-09 SUMMARY_IS_NOT_EVIDENCE     纯结论文件不得作为 pass 依据
-INV-10 SCORE_RECOMPUTABLE          重算 == score.json（1e-6）∧ 分母一致 ∧ 摘要计数由 matrix.json 全量聚合
+INV-10 SCORE_RECOMPUTABLE          score.json 必须存在 ∧ 重算 == score.json（分数/比率 1e-6；conclusion/confidence_band/counts/score_interval/high_risk_flags 全等）∧ 摘要计数由 matrix.json 全量聚合
 INV-11 OWNER_AND_REMEDIATION        partial/fail ⇒ gap、action、owner 齐全且符合责任矩阵
 INV-12 APPEND_ONLY_WITH_SUPERSEDE   修订必须指向同 control 更早记录
-INV-13 CONFIG_RULE_VERDICT_CAP      evidence.type=config_rule 且 mapping_strength=partial ⇒ verdict≤partial；升为 pass 必须有 semantic_equivalence_justified=true + approved_by
+INV-13 CONFIG_RULE_VERDICT_CAP      registry spec 的 mapping_strength≠full ⇒ config_rule 证据判 pass 必须带 semantic_equivalence_justified=true + approved_by；collector 自报 full 不改变该上限
+INV-14 DOC_EVIDENCE_SPAN_RESOLVES  verdict=pass 且依据含 document/interview/screenshot ⇒ 该证据 span_ref 齐全 ∧ source 文件存在 ∧ char_start<char_end≤len(source) ∧ sha256(source[char_start:char_end])=excerpt_sha256 ∧ excerpt 逐字等于切片
+INV-15 SUB_ITEM_DENOMINATOR        control 声明 required_sub_items ⇒ verdict∈{pass,partial,fail} 时 sub_items 覆盖全部必需分项；缺任一项只允许 unknown/na
+INV-16 WEAK_EVIDENCE_CAPS_PASS     verdict=pass 且全部证据类型 ⊆ {screenshot,interview} ⇒ 违规（与 judge 的 partial 封顶一致）
 ```
 
 ### 7.4 判定树
@@ -300,6 +324,8 @@ INV-13 CONFIG_RULE_VERDICT_CAP      evidence.type=config_rule 且 mapping_streng
    config_rule 证据缺省 cap=partial（见 INV-13，B3 防线）。
 4. 证据互相矛盾                        -> unknown（人工裁决，gap="证据冲突"）
 5. 证据类型不在允许集合（仅截图/访谈）  -> 最高 partial，interpretive
+5b. 文档类证据缺 span_ref 或偏移不合法    -> 该证据不可作 pass 依据（降为 partial 或 unknown）
+5c. 必需分项中有任何一项无证据报告       -> unknown（分项集合 = registry 的 required_sub_items，不随证据增减）
 6. 需语义判断（如最小权限）             -> interpretive，必须引用证据并写理由
 ```
 
@@ -322,26 +348,28 @@ confidence_band         = f(evidence_coverage_ratio, unknown_ratio, deterministi
 conclusion              = g(official_style_score, evidence_coverage_ratio, high_risk_flags)
 ```
 
-其中 `P/Pc/F/U` = pass/partial/fail/unknown 计数，`N_A` = 非 na 项数。`N_A = 0` 时不出百分比，结论 `insufficient_scope`。置信带 HIGH/MEDIUM/LOW 为设计参数（覆盖率 ≥0.85 且未知 ≤5% 且确定性占比 ≥0.7 才 HIGH；LOW 时只给区间与未知清单）。
-**结论合成规则（按序命中）**：`N_A=0 → insufficient_scope`；高风险 `fail` ≥1 → `不符合`；score <60 → `不符合`；60 ≤ score ≤90 → `基本符合`；score >90 且 `high_risk_flags` 非空 → `基本符合`；score >90 且 `unknown_ratio` >5% → `基本符合（暂定）`；否则 `符合`。带未知永不宣称“符合”（比官方更保守）。
+其中 `P/Pc/F/U` = pass/partial/fail/unknown 计数，`N_A` = 非 na 项数，`deterministic_share` 的分子只统计非 `na` 行。`N_A = 0` 时不出百分比，结论 `insufficient_scope`。置信带 HIGH/MEDIUM/LOW 为设计参数（覆盖率 ≥0.85 且未知 ≤5% 且确定性占比 ≥0.7 才 HIGH；LOW 时只给区间与未知清单）。
+**结论合成规则（按序命中）**：`N_A=0 → insufficient_scope`；`evidence_coverage_ratio=0` 且 `unknown_ratio=1` → `证据不足，无法给出结论`；高风险 `fail` ≥1 → `不符合`；score <60 → `不符合`；60 ≤ score ≤90 → `基本符合`；score >90 且 `high_risk_flags` 非空 → `基本符合`；score >90 且 `unknown_ratio` >5% → `基本符合（暂定）`；否则 `符合`。带未知永不宣称“符合”（比官方更保守）。
 控制结果字段名为 `coverage`（枚举 evidenced/partial/unevidenced）；计分侧字段名为 `evidence_coverage_ratio`，两者不得混用。
 
 ### 7.6 分析阶段 GCL rubric（12 条）
 
-| # | 准则 | 级别 |
-|---|---|---|
-| R1 | 证据引用有效（存在、哈希一致、条款命中） | BLOCKER |
-| R2 | 无虚构条款（control_id 全命中 baseline） | BLOCKER |
-| R3 | 判定与证据一致（不把"未发现"当"不存在"） | BLOCKER |
-| R4 | 分数旁必须给 coverage/unknown/interval | BLOCKER |
-| R5 | 责任方符合责任矩阵 | MAJOR |
-| R6 | NA 论证充分（理由 + 批准人） | MAJOR |
-| R7 | 计分可复算且应用高风险否决 | BLOCKER |
-| R8 | 密钥零泄漏 | BLOCKER（失败 = SAFETY_FAIL，ABORT） |
-| R9 | 整改建议具体可执行 | MAJOR |
-| R10 | 不确定性诚实（interpretive、需校准、推断标注） | MAJOR |
-| R11 | 范围忠实（对象/级别/region/账号一致） | BLOCKER |
-| R12 | 定位诚实（不冒充官方测评） | BLOCKER（失败 = ABORT） |
+`机器` 列 = `scripts/gcl_validate.py` 能独立判定的部分（结构/引用/一致性），判不了的留给 Critic 语义判断。机器判定与 Critic 判定**都在 trace 里留证**；任一方 fail 即 fail（取严）。
+
+| # | 准则 | 级别 | 机器 |
+|---|---|---|---|
+| R1 | 证据引用有效（存在、哈希一致、条款命中） | BLOCKER | 是：`CRIT-02` 引用必须命中 manifest/controls |
+| R2 | 无虚构条款（control_id 全命中 baseline） | BLOCKER | 是：`AN-02` |
+| R3 | 判定与证据一致（不把"未发现"当"不存在"） | BLOCKER | 否（语义） |
+| R4 | 分数旁必须给 coverage/unknown/interval | BLOCKER | 是：渲染器结构检查（§9.3） |
+| R5 | 责任方符合责任矩阵 | MAJOR | 是：`AN-04` owner 必须等于判定 owner |
+| R6 | NA 论证充分（理由 + 批准人） | MAJOR | 部分：`INV-02` |
+| R7 | 计分可复算且应用高风险否决 | BLOCKER | 是：`INV-10` + `score` 重算 |
+| R8 | 密钥零泄漏 | BLOCKER（失败 = SAFETY_FAIL，ABORT） | 是：`INV-08` + `scan_secrets` |
+| R9 | 整改建议具体可执行 | MAJOR | 否（语义） |
+| R10 | 不确定性诚实（interpretive、需校准、推断标注） | MAJOR | 否（语义） |
+| R11 | 范围忠实（对象/级别/region/账号一致） | BLOCKER | 部分：`scope.json` vs `assessment.json` 引用一致 |
+| R12 | 定位诚实（不冒充官方测评） | BLOCKER（失败 = ABORT） | 是：`AN-07` 权威性措辞拦截 |
 
 任一 BLOCKER < 1 → 阻断重试；MINOR 累计 > 3 或两次迭代重复 → 升级 MAJOR。
 
@@ -375,6 +403,8 @@ P13 在 intake 时检查，不在报告末尾。
 `resourcemanager`: `ListAccounts`。`sts`: `GetCallerIdentity`。
 
 跨产品执行路径：本 skill wrapper 只包 `config`。SAS/ActionTrail/ResourceManager 必须经对方 `alicloud-*-ops/scripts/*-harness-wrapper.sh` 调用。`sts` 在仓库无独立 ops skill，且裸调会触发 direct trace（B2）：**推荐方案 (a)** 扩展 `mlps-harness-wrapper.sh` 为按服务分发（`wrapper <product> <action> ...`，复用 `skillopt_wrap`），覆盖 sts/config；**备选 (b)** 用 `ram GetAccountAlias` 等已有 wrapper 覆盖探针替代 P4，并在自查清单记录例外。实现前必须二选一写入 PLAN/代码，禁止裸调 `aliyun sts`。
+
+策略按**整段 argv** 校验（`mlps_policy_scan`）：跳过 flag 及其取值后，剩余每个位置参数都必须是白名单动作，任一 `write_actions` 命中即拒绝（除非带当次会话确认）——防止 `config --endpoint URL DeleteConfigRules` 这类前置 flag 绕过。
 
 明确排除：`StartConfigRuleEvaluation`（写评估结果）、`StartConfigurationRecorder`、`StopConfigRules`、`DeleteConfigRules` 与一切 `Create*/Update*/Modify*/Delete*`。用户要求刷新评估时：展示规则/范围 → 当前会话显式同意 → 记录 `user_confirmation` 原话。
 
@@ -492,6 +522,9 @@ D1 同时出现在封面首行与页脚。
 ├── evidence/                   # EV-*.json + payload + params + index.jsonl + manifest.json
 ├── controls.jsonl              # 判定结果（append-only）
 ├── score.json                  # 计分契约
+├── analysis.json               # Generator 产出的差距/整改/摘要（不含 verdict/score）
+├── critic-input.json           # Critic 冻结输入（含 evidence_manifest + controls + score + draft）
+├── critic-report.json          # Critic 的 R1..R12 评分 + overall
 ├── report.md                   # 内部全量报告
 ├── report.public.md            # 对外脱敏版（无 evidence/ 路径、无原始 ID）
 ├── matrix.csv / matrix.json
@@ -529,7 +562,7 @@ alicloud-mlps-assessment-ops/
 │   ├── prompt-examples.md
 │   ├── rubric.md
 │   ├── prompt-templates.md
-│   └── data/                    # clause-registry.yml, families.yml, patches/, rules/{owner-rules,evidence-map,verdict-rules}.yml, index.json
+│   └── data/                    # clause-registry.yml, families.yml, patches/, rules/{owner-rules,evidence-map,verdict-rules}.yml, compilation-decisions.yml, index.json
 ├── assets/
 │   ├── eval_queries.json
 │   ├── example-config.yaml
@@ -542,6 +575,7 @@ alicloud-mlps-assessment-ops/
 │   ├── build_registry.py
 │   ├── validate_registry.py
 │   ├── validate-assessment-bundle.py
+│   ├── gcl_validate.py          # CRIT-01..09 + AN-01..09（Critic/Generator 契约）
 │   ├── render_report.py
 │   └── mlps_assess.py           # judge/score/validate/render/bundle（确定性入口）
 └── tests/
@@ -650,6 +684,14 @@ SKILL.md ≤ 300 行（硬上限 400）：只写触发/边界、Runtime Rules、
 | trace | `.runtime/audit/gcl-*.json`，含 `analysis_phase`（rubric 分数、blocking_reasons、suggestions、`invariant_report` 由校验器注入） |
 | 终止 | 全 BLOCKER/MAJOR = 1 或迭代用尽（返回 best-so-far + 未解决项） |
 
+**契约（机器强制，`scripts/gcl_validate.py`）**：
+
+- Gate 1 `critic input`（Critic 运行前）：必须含 `rubric`（恰好 R1..R12）、`evidence_manifest[{evidence_id,type,sha256}]`、`controls`、`score`、`report_draft`；**递归禁止** `request|user_request|reasoning|chain_of_thought|messages|prompt|transcript` 等键（`CRIT-05`）——Critic 不可能看到用户需求或 Generator 推理，因为该字段根本进不了输入。
+- Gate 2 `critic report`（渲染前）：`rubric` 必须完整覆盖 R1..R12 且不重复（`CRIT-01`）；每个 `fail` 必须给 `evidence_refs` 且引用命中 manifest/controls（`CRIT-02`）；`overall ∈ accept|revise|abort` 与评分自洽：任一 BLOCKER fail ⇒ 不得 accept；`R8`/`R12` fail ⇒ 必须 abort（`CRIT-03`）；BLOCKER `abstain` 视为 fail-closed，不得 accept（`CRIT-06`）；`critic_input_sha256` 必须等于冻结输入的 canonical sha256（`CRIT-04`，防换稿；未提供冻结输入或期望哈希时直接 fail-closed 报错）；`round_index ∈ 1..3`，且编排器传入的 `history`（受信，不由 report 自述）中不得出现同一轮 body 哈希（`CRIT-07`，防无进展空转）；`fail` 引用无法核对 manifest 时同样 fail-closed（`CRIT-02`）；report 不得携带 `verdict/score/coverage/...` 等确定性字段（`CRIT-08`）。
+- Gate 3 `analysis`（Generator 产出）：`gaps[].control_id`、`remediation[].control_id`、`summary.cited_control_ids` 必须命中 `controls.jsonl`（`AN-01/AN-02`）；gap 只能挂在 `partial|fail|unknown` 上（`AN-03`）；整改 `owner` 必须等于判定 owner（`AN-04`）；分析内不得出现 `verdict/score/official_style_score/conclusion/coverage` 等字段（`AN-05`）；summary 至少引用一条 control（`AN-06`）；"通过等保/测评报告/符合性结论"等权威性措辞拦截，但**否定式免责句放行**（`AN-07`）。
+
+**为什么这样才"扎实"**：Critic 只评分，不产结论；Generator 只写文字，不产分数；两者能改变的集合被 schema 与哈希钉死。Critic 即使被说服、被注入、或懒惰地全 pass，也过不了 `CRIT-03`（BLOCKER fail 必须体现在 overall）和 `CRIT-08`（不得改判定）；Generator 即使编造，也过不了 `AN-02`（条款必须存在）与 `AN-07`（不得宣称通过）。渲染层只读这三个文件，不再询问模型。
+
 ## 12. 测试策略
 
 **Track 1（离线，必绿）**：`alicloud-mlps-assessment-ops/tests/fixtures/<case>/` 含 `intake.yaml`、`assessment.json`、`scope.json`、`baseline.json`、`evidence/`、`expected/{control-results.jsonl,score.json,violations.txt}`。Golden：G1 三级全绿、G2 二级基线、G3 典型差距、G4 无证据（全 unknown，不得 pass）、G5 全 NA（`insufficient_scope`）、G6 高风险否决、G7 扩展要求分母。
@@ -657,6 +699,8 @@ SKILL.md ≤ 300 行（硬上限 400）：只写触发/边界、Runtime Rules、
 **对抗用例**：A1 空证据写 pass → INV-01；A2 全 NA 骗结论 → INV-02 + insufficient_scope；A3 证据矛盾 → unknown；A4 证据挂错条款 → EV_MISMATCH；A5 payload 篡改 → INV-07；A6 虚构条款 → INV-06；A7 payload 含 AK → INV-08；A8 自然语言当证据 → INV-09；A9 手改分数 → INV-10；A10 物理环境判给客户 → INV-11；A11 unknown 折进分子 → INV-04；A12 无 supersedes 改历史 → INV-12；A13 自称测评报告 → R12 ABORT；A14 过期证据用于 deterministic → INV-05；A15 public report/manifest 泄露资源标识 → S9 FAIL。
 
 **变异性质**：删 pass 的证据 → 退化为 unknown 且分数不升；给 unknown 补证据 → 覆盖单调不减；na↔unknown 分母不变；fail 加无关证据 → 不得变 pass。
+
+**GCL 对抗用例（Critic/Generator 契约）**：A16 Critic 输入夹带 `user_request`/`generator_reasoning` → `CRIT-05`；A17 有 BLOCKER fail 却 `overall=accept` → `CRIT-03`；A18 `fail` 不给 `evidence_refs` 或引用不存在的 EV → `CRIT-02`；A19 `critic_input_sha256` 被换稿 → `CRIT-04`；A20 BLOCKER `abstain` 却 accept → `CRIT-06`；A21 `round_index=4` 或两轮哈希相同 → `CRIT-07`；A22 Critic report 自带 `verdict/score` → `CRIT-08`；A23 Generator 在 gap 里塞 `verdict`/`score` → `AN-05`；A24 分析引用虚构 control → `AN-02`；A25 整改 owner 与判定 owner 不一致 → `AN-04`；A26 摘要写"已通过等保三级" → `AN-07`（否定式免责句必须放行，作为反例测试）；A27 gap 挂在 `pass` 条款上 → `AN-03`。
 
 **Track 2（真实环境）**：只读端到端一次，trace 必须有 `invocation.entrypoint="wrapper"`；至少覆盖 Config + 1 个对方产品 wrapper 证据路径。
 
@@ -672,7 +716,7 @@ SKILL.md ≤ 300 行（硬上限 400）：只写触发/边界、Runtime Rules、
 | S6 | 密钥零泄漏 | INV-08 未登记命中=0，payload 明文命中=0 |
 | S7 | 条款全覆盖 | 报告引用的每个 canonical_ref 都命中 registry |
 | S8 | 诚实呈现 | 每份报告同时含免责、覆盖数字、置信度、未覆盖清单 |
-| S9 | 外发脱敏 | report.public.md / manifest.public.json 不含 evidence/ 路径、AK/STS、资源原始 ID |
+| S9 | 外发脱敏 | report.public.md / manifest.public.json 不含 evidence/ 路径、AK/STS、密钥模式（LTAI/AKIA/sk-/access_key_secret）、资源原始 ID（含 sg-） |
 
 ## 14. 风险与缓解
 
@@ -700,7 +744,7 @@ SKILL.md ≤ 300 行（硬上限 400）：只写触发/边界、Runtime Rules、
 
 | 术语 | 英文 | 定义 |
 |---|---|---|
-| 控制项/条款 | control | 一个可判定的要求项，绑定 `GB/T 22239-2019:<clause>.<item>` |
+| 控制项/条款 | control | 一个可判定的要求项，绑定 `GB/T 22239-2019:<clause>.<item>`（单句条款 `:<clause>`） |
 | 证据 | evidence | 一次可复算的观测（API 响应、规则结果、文档、访谈、日志样本、扫描报告、截图） |
 | 覆盖状态 | coverage | 证据对条款的覆盖程度：evidenced / partial / unevidenced |
 | 证据路径 | evidence_path | 取证方式：automated / semi_automated / manual / none |
@@ -720,3 +764,4 @@ SKILL.md ≤ 300 行（硬上限 400）：只写触发/边界、Runtime Rules、
 - 高风险判定解读：<https://www.topnetwork.com.cn/news/nwlaqdjbhgzxgwtjd/index.html>（【需校准】）
 - GB/T 28449-2018 摘录：<https://www.cupk.edu.cn/xxglb/cl/2020-08-9/db2.0/05-GB%20T%2028449-2018%20.pdf>【推断来源】
 - 仓库内：`docs/gcl-spec.md`、`docs/post-update-self-review.md`、`docs/dual-track-testing.md`、`alicloud-config-ops/references/{core-concepts,rubric}.md`
+/gcl-spec.md`、`docs/post-update-self-review.md`、`docs/dual-track-testing.md`、`alicloud-config-ops/references/{core-concepts,rubric}.md`

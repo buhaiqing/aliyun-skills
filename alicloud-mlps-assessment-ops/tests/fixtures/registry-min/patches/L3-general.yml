@@ -1,0 +1,5 @@
+# L3 general delta over the L2 base (seed).
+#
+# Each entry merges onto the base control with the same control_id; later patch
+# files win per field. New entries (control_id absent from the base) are appended.
+controls: []

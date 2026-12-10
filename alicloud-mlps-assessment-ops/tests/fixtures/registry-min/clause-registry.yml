@@ -1,0 +1,21 @@
+# GB/T 22239-2019 clause base entries (seed).
+#
+# The L3 delta over the L2 base lives in patches/L3-*.yml; family defaults
+# (domain, applicability, …) live in families.yml and fill any field a control
+# leaves out. control_id MUST stay canonical: GB/T 22239-2019:<clause>.<item>.
+controls:
+  - control_id: GB/T 22239-2019:8.1.3.2.a
+    level: 3
+    family: boundary-protection
+    summary: 跨越边界的访问和数据流经受控接口通信
+    owner: customer
+    risk_class: medium
+    risk_basis: 附录G-合规性判定
+
+  - control_id: GB/T 22239-2019:8.1.7.1.b
+    level: 3
+    family: security-organization
+    summary: 成立网络安全工作委员会或领导小组并明确职责
+    owner: shared
+    risk_class: medium
+    risk_basis: 附录G-合规性判定

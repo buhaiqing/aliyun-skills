@@ -65,6 +65,8 @@ aliyun-skills/
 ├── alicloud-bailian-ops/              # Bailian (百炼) GenAI Platform — LLM, Agent, RAG, Prompt
 ├── alicloud-billing-ops/              # Billing
 ├── alicloud-cen-ops/                  # Cloud Enterprise Network (CEN)
+├── alicloud-cert-ops/                 # SSL/TLS Certificate Management
+├── alicloud-clickhouse-ops/           # ApsaraDB for ClickHouse
 ├── alicloud-cms-ops/                  # Cloud Monitor Service (CMS)
 ├── alicloud-config-ops/               # Cloud Config (配置审计) — resource inventory, compliance rules
 ├── alicloud-das-ops/                  # Database Autonomy Service (DAS)
@@ -78,13 +80,13 @@ aliyun-skills/
 ├── alicloud-ess-ops/                  # Auto Scaling (ESS)
 ├── alicloud-fc-ops/                   # Function Compute (FC)
 ├── alicloud-kms-ops/                  # Key Management Service (KMS)
+├── alicloud-mlps-assessment-ops/      # MLPS 2.0 / 等保 pre-assessment (read-only, self-assessment)
 ├── alicloud-mongodb-ops/              # ApsaraDB for MongoDB
 ├── alicloud-nas-ops/                  # File Storage NAS
 ├── alicloud-nat-ops/                  # NAT Gateway
 ├── alicloud-oss-ops/                  # Object Storage Service (OSS)
 ├── alicloud-polar-mysql-ops/          # PolarDB for MySQL
 ├── alicloud-polar-oracle-ops/         # PolarDB for Oracle (compatible)
-├── alicloud-polar-pg-ops/             # PolarDB for PostgreSQL (compact)
 ├── alicloud-polar-postgresql-ops/     # PolarDB for PostgreSQL
 ├── alicloud-pts-ops/                  # Performance Testing Service (PTS)
 ├── alicloud-ram-ops/                  # Resource Access Management (RAM)

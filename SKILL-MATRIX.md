@@ -29,7 +29,6 @@
 | `polar-mysql-ops` | PolarDB MySQL | ✅ | ✅ | ✅ | — | 集群部署/配置/排障 |
 | `polar-oracle-ops` | PolarDB Oracle | ✅ | ✅ | ✅ | — | Oracle 兼容集群 |
 | `polar-postgresql-ops` | PolarDB PG | ✅ | ✅ | ✅ | — | PostgreSQL 集群（规范命名） |
-| `polar-pg-ops` | PolarDB PG | ✅ | ✅ | ✅ | — | PostgreSQL 集群（compact，与上并存） |
 | `ack-ops` | ACK Kubernetes | ✅ | ✅ | ✅ | — | 托管 K8s 集群生命周期与排障 |
 | `ask-ops` | ASK Serverless K8s | ✅ | ✅ | ✅ | — | 无服务器 K8s |
 | `eci-ops` | ECI 弹性容器 | ✅ | — | ✅ | — | 弹性容器实例 |
@@ -51,6 +50,7 @@
 | `waf-ops` | Web 应用防火墙 | — | — | ✅ | ✅ | 网站防护、规则配置 |
 | `cms-ops` | 云监控 CMS | — | ✅ | — | — | 指标/告警/大盘/健康巡检 |
 | `config-ops` | 配置审计 Cloud Config | ✅ | ✅ | ✅ | ✅ | 资源清单/配置时间线/合规规则（账号组与合规包为 2020-09-07 SDK-only） |
+| `mlps-assessment-ops` | 等保 2.0 / MLPS | ✅ | — | ✅ | ✅ | GB/T 22239-2019 二级/三级预评估：Config 等保预检 + 跨产品只读补证 + 条款矩阵 + 整改建议（只读，自评估非测评报告） |
 | `das-ops` | 数据库自治 DAS | — | ✅ | ✅ | — | 慢 SQL/性能/连接诊断 |
 | `actiontrail-ops` | 操作审计 | — | — | ✅ | ✅ | 账号操作溯源 |
 | `billing-ops` | 费用中心 | — | ✅ | — | — | 账单/成本/订单 |

@@ -1,0 +1,439 @@
+# 判定树实现参数：只有在此登记过的 rule id 才能被 evidence_spec 的 judged_by 引用。
+#
+# 一个 family 一条规则：同一语义控制点在 L2/L3 共用判定参数（TTL、阈值、高风险判例集合）。
+rules:
+  PHY.anti-static:
+    family: anti-static
+    domain: PHY
+    description: "安全物理环境-防静电"
+    evidence_path: "manual+platform_attestation"
+  PHY.anti-theft:
+    family: anti-theft
+    domain: PHY
+    description: "安全物理环境-防盗窃和防破坏"
+    evidence_path: "manual+platform_attestation"
+  OPS.asset-management:
+    family: asset-management
+    domain: OPS
+    description: "安全运维管理-资产管理"
+    evidence_path: "manual_doc+interview"
+  CTR.audit-management:
+    family: audit-management
+    domain: CTR
+    description: "安全管理中心-审计管理"
+    evidence_path: "semi_automated"
+  ORG.authorization-approval:
+    family: authorization-approval
+    domain: ORG
+    description: "安全管理机构-授权和审批"
+    evidence_path: "manual_doc+interview"
+  OPS.backup-recovery-management:
+    family: backup-recovery-management
+    domain: OPS
+    description: "安全运维管理-备份与恢复管理"
+    evidence_path: "manual_doc+interview"
+  BND.boundary-access-control:
+    family: boundary-access-control
+    domain: BND
+    description: "安全区域边界-访问控制"
+    evidence_path: "automated"
+  BND.boundary-audit:
+    family: boundary-audit
+    domain: BND
+    description: "安全区域边界-安全审计"
+    evidence_path: "automated"
+  BND.boundary-protection:
+    family: boundary-protection
+    domain: BND
+    description: "安全区域边界-边界防护"
+    evidence_path: "automated"
+  BND.boundary-trusted-verification:
+    family: boundary-trusted-verification
+    domain: BND
+    description: "安全区域边界-可信验证"
+    evidence_path: "automated"
+  CTR.central-control:
+    family: central-control
+    domain: CTR
+    description: "安全管理中心-集中管控"
+    evidence_path: "semi_automated"
+  OPS.change-management:
+    family: change-management
+    domain: OPS
+    description: "安全运维管理-变更管理"
+    evidence_path: "manual_doc+interview"
+  CLOUD.cloud-audit:
+    family: cloud-audit
+    domain: CLOUD
+    description: "云计算安全扩展要求-安全审计"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-boundary-access-control:
+    family: cloud-boundary-access-control
+    domain: CLOUD
+    description: "云计算安全扩展要求-访问控制"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-central-control:
+    family: cloud-central-control
+    domain: CLOUD
+    description: "云计算安全扩展要求-集中管控"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-compute-access-control:
+    family: cloud-compute-access-control
+    domain: CLOUD
+    description: "云计算安全扩展要求-访问控制"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-compute-intrusion-prevention:
+    family: cloud-compute-intrusion-prevention
+    domain: CLOUD
+    description: "云计算安全扩展要求-入侵防范"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-data-backup:
+    family: cloud-data-backup
+    domain: CLOUD
+    description: "云计算安全扩展要求-数据备份恢复"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-data-integrity-confidentiality:
+    family: cloud-data-integrity-confidentiality
+    domain: CLOUD
+    description: "云计算安全扩展要求-数据完整性和保密性"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-environment-management:
+    family: cloud-environment-management
+    domain: CLOUD
+    description: "云计算安全扩展要求-云计算环境管理"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-identity-authentication:
+    family: cloud-identity-authentication
+    domain: CLOUD
+    description: "云计算安全扩展要求-身份鉴别"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-image-snapshot-protection:
+    family: cloud-image-snapshot-protection
+    domain: CLOUD
+    description: "云计算安全扩展要求-镜像和快照保护"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-infrastructure-location:
+    family: cloud-infrastructure-location
+    domain: CLOUD
+    description: "云计算安全扩展要求-基础设施位置"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-intrusion-prevention:
+    family: cloud-intrusion-prevention
+    domain: CLOUD
+    description: "云计算安全扩展要求-入侵防范"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-network-architecture:
+    family: cloud-network-architecture
+    domain: CLOUD
+    description: "云计算安全扩展要求-网络架构"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-provider-selection:
+    family: cloud-provider-selection
+    domain: CLOUD
+    description: "云计算安全扩展要求-云服务商选择"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-residual-information:
+    family: cloud-residual-information
+    domain: CLOUD
+    description: "云计算安全扩展要求-剩余信息保护"
+    evidence_path: "platform_attestation+manual_doc"
+  CLOUD.cloud-supply-chain:
+    family: cloud-supply-chain
+    domain: CLOUD
+    description: "云计算安全扩展要求-供应链管理"
+    evidence_path: "platform_attestation+manual_doc"
+  ORG.communication-cooperation:
+    family: communication-cooperation
+    domain: ORG
+    description: "安全管理机构-沟通和合作"
+    evidence_path: "manual_doc+interview"
+  NET.communication-transmission:
+    family: communication-transmission
+    domain: NET
+    description: "安全通信网络-通信传输"
+    evidence_path: "automated+semi_automated"
+  CMP.compute-access-control:
+    family: compute-access-control
+    domain: CMP
+    description: "安全计算环境-访问控制"
+    evidence_path: "automated+semi_automated+manual"
+  CMP.compute-audit:
+    family: compute-audit
+    domain: CMP
+    description: "安全计算环境-安全审计"
+    evidence_path: "automated+semi_automated+manual"
+  CMP.compute-intrusion-prevention:
+    family: compute-intrusion-prevention
+    domain: CMP
+    description: "安全计算环境-入侵防范"
+    evidence_path: "automated+semi_automated+manual"
+  CMP.compute-malware-prevention:
+    family: compute-malware-prevention
+    domain: CMP
+    description: "安全计算环境-恶意代码防范"
+    evidence_path: "automated+semi_automated+manual"
+  CMP.compute-trusted-verification:
+    family: compute-trusted-verification
+    domain: CMP
+    description: "安全计算环境-可信验证"
+    evidence_path: "automated+semi_automated+manual"
+  OPS.configuration-management:
+    family: configuration-management
+    domain: OPS
+    description: "安全运维管理-配置管理"
+    evidence_path: "manual_doc+interview"
+  OPS.contingency-plan:
+    family: contingency-plan
+    domain: OPS
+    description: "安全运维管理-应急预案管理"
+    evidence_path: "manual_doc+interview"
+  OPS.crypto-management:
+    family: crypto-management
+    domain: OPS
+    description: "安全运维管理-密码管理"
+    evidence_path: "manual_doc+interview"
+  CMP.data-backup:
+    family: data-backup
+    domain: CMP
+    description: "安全计算环境-数据备份恢复"
+    evidence_path: "automated+semi_automated+manual"
+  CMP.data-confidentiality:
+    family: data-confidentiality
+    domain: CMP
+    description: "安全计算环境-数据保密性"
+    evidence_path: "automated+semi_automated+manual"
+  CMP.data-integrity:
+    family: data-integrity
+    domain: CMP
+    description: "安全计算环境-数据完整性"
+    evidence_path: "automated+semi_automated+manual"
+  OPS.device-maintenance:
+    family: device-maintenance
+    domain: OPS
+    description: "安全运维管理-设备维护管理"
+    evidence_path: "manual_doc+interview"
+  PHY.em-protection:
+    family: em-protection
+    domain: PHY
+    description: "安全物理环境-电磁防护"
+    evidence_path: "manual+platform_attestation"
+  BLD.engineering-implementation:
+    family: engineering-implementation
+    domain: BLD
+    description: "安全建设管理-工程实施"
+    evidence_path: "manual_doc"
+  OPS.environment-management:
+    family: environment-management
+    domain: OPS
+    description: "安全运维管理-环境管理"
+    evidence_path: "manual_doc+interview"
+  PER.external-access:
+    family: external-access
+    domain: PER
+    description: "安全管理人员-外部人员访问管理"
+    evidence_path: "manual_doc+interview"
+  PHY.fire-protection:
+    family: fire-protection
+    domain: PHY
+    description: "安全物理环境-防火"
+    evidence_path: "manual+platform_attestation"
+  BLD.grading-filing:
+    family: grading-filing
+    domain: BLD
+    description: "安全建设管理-定级和备案"
+    evidence_path: "manual_doc"
+  CMP.identity-authentication:
+    family: identity-authentication
+    domain: CMP
+    description: "安全计算环境-身份鉴别"
+    evidence_path: "automated+semi_automated+manual"
+  OPS.incident-response:
+    family: incident-response
+    domain: OPS
+    description: "安全运维管理-安全事件处置"
+    evidence_path: "manual_doc+interview"
+  BND.intrusion-prevention:
+    family: intrusion-prevention
+    domain: BND
+    description: "安全区域边界-入侵防范"
+    evidence_path: "automated"
+  BLD.level-evaluation:
+    family: level-evaluation
+    domain: BLD
+    description: "安全建设管理-等级测评"
+    evidence_path: "manual_doc"
+  PHY.lightning-protection:
+    family: lightning-protection
+    domain: PHY
+    description: "安全物理环境-防雷击"
+    evidence_path: "manual+platform_attestation"
+  BND.malware-prevention:
+    family: malware-prevention
+    domain: BND
+    description: "安全区域边界-恶意代码防范"
+    evidence_path: "automated"
+  POL.management-system:
+    family: management-system
+    domain: POL
+    description: "安全管理制度-管理制度"
+    evidence_path: "manual_doc"
+  OPS.media-management:
+    family: media-management
+    domain: OPS
+    description: "安全运维管理-介质管理"
+    evidence_path: "manual_doc+interview"
+  NET.net-trusted-verification:
+    family: net-trusted-verification
+    domain: NET
+    description: "安全通信网络-可信验证"
+    evidence_path: "automated+semi_automated"
+  NET.network-architecture:
+    family: network-architecture
+    domain: NET
+    description: "安全通信网络-网络架构"
+    evidence_path: "automated+semi_automated"
+  OPS.ops-malware-management:
+    family: ops-malware-management
+    domain: OPS
+    description: "安全运维管理-恶意代码防范管理"
+    evidence_path: "manual_doc+interview"
+  OPS.ops-security-management:
+    family: ops-security-management
+    domain: OPS
+    description: "安全运维管理-网络和系统安全管理"
+    evidence_path: "manual_doc+interview"
+  ORG.org-positions:
+    family: org-positions
+    domain: ORG
+    description: "安全管理机构-岗位设置"
+    evidence_path: "manual_doc+interview"
+  BLD.outsourced-development:
+    family: outsourced-development
+    domain: BLD
+    description: "安全建设管理-外包软件开发"
+    evidence_path: "manual_doc"
+  OPS.outsourced-ops:
+    family: outsourced-ops
+    domain: OPS
+    description: "安全运维管理-外包运维管理"
+    evidence_path: "manual_doc+interview"
+  CMP.personal-information:
+    family: personal-information
+    domain: CMP
+    description: "安全计算环境-个人信息保护"
+    evidence_path: "automated+semi_automated+manual"
+  PER.personnel-offboarding:
+    family: personnel-offboarding
+    domain: PER
+    description: "安全管理人员-人员离岗"
+    evidence_path: "manual_doc+interview"
+  PER.personnel-recruitment:
+    family: personnel-recruitment
+    domain: PER
+    description: "安全管理人员-人员录用"
+    evidence_path: "manual_doc+interview"
+  PHY.physical-access:
+    family: physical-access
+    domain: PHY
+    description: "安全物理环境-物理访问控制"
+    evidence_path: "manual+platform_attestation"
+  PHY.physical-location:
+    family: physical-location
+    domain: PHY
+    description: "安全物理环境-物理位置选择"
+    evidence_path: "manual+platform_attestation"
+  POL.policy-publication:
+    family: policy-publication
+    domain: POL
+    description: "安全管理制度-制定和发布"
+    evidence_path: "manual_doc"
+  POL.policy-review:
+    family: policy-review
+    domain: POL
+    description: "安全管理制度-评审和修订"
+    evidence_path: "manual_doc"
+  PHY.power-supply:
+    family: power-supply
+    domain: PHY
+    description: "安全物理环境-电力供应"
+    evidence_path: "manual+platform_attestation"
+  BLD.product-procurement:
+    family: product-procurement
+    domain: BLD
+    description: "安全建设管理-产品采购和使用"
+    evidence_path: "manual_doc"
+  CMP.residual-information:
+    family: residual-information
+    domain: CMP
+    description: "安全计算环境-剩余信息保护"
+    evidence_path: "automated+semi_automated+manual"
+  ORG.review-inspection:
+    family: review-inspection
+    domain: ORG
+    description: "安全管理机构-审核和检查"
+    evidence_path: "manual_doc+interview"
+  BLD.security-design:
+    family: security-design
+    domain: BLD
+    description: "安全建设管理-安全方案设计"
+    evidence_path: "manual_doc"
+  CTR.security-management:
+    family: security-management
+    domain: CTR
+    description: "安全管理中心-安全管理"
+    evidence_path: "semi_automated"
+  POL.security-policy:
+    family: security-policy
+    domain: POL
+    description: "安全管理制度-安全策略"
+    evidence_path: "manual_doc"
+  PER.security-training:
+    family: security-training
+    domain: PER
+    description: "安全管理人员-安全意识教育和培训"
+    evidence_path: "manual_doc+interview"
+  BLD.self-development:
+    family: self-development
+    domain: BLD
+    description: "安全建设管理-自行软件开发"
+    evidence_path: "manual_doc"
+  BLD.service-provider:
+    family: service-provider
+    domain: BLD
+    description: "安全建设管理-服务供应商选择"
+    evidence_path: "manual_doc"
+  ORG.staffing:
+    family: staffing
+    domain: ORG
+    description: "安全管理机构-人员配备"
+    evidence_path: "manual_doc+interview"
+  BLD.system-delivery:
+    family: system-delivery
+    domain: BLD
+    description: "安全建设管理-系统交付"
+    evidence_path: "manual_doc"
+  CTR.system-management:
+    family: system-management
+    domain: CTR
+    description: "安全管理中心-系统管理"
+    evidence_path: "semi_automated"
+  PHY.temperature-humidity:
+    family: temperature-humidity
+    domain: PHY
+    description: "安全物理环境-温湿度控制"
+    evidence_path: "manual+platform_attestation"
+  BLD.testing-acceptance:
+    family: testing-acceptance
+    domain: BLD
+    description: "安全建设管理-测试验收"
+    evidence_path: "manual_doc"
+  OPS.vulnerability-management:
+    family: vulnerability-management
+    domain: OPS
+    description: "安全运维管理-漏洞和风险管理"
+    evidence_path: "manual_doc+interview"
+  PHY.water-protection:
+    family: water-protection
+    domain: PHY
+    description: "安全物理环境-防水和防潮"
+    evidence_path: "manual+platform_attestation"

@@ -927,7 +927,7 @@ Eleventh rollout of GCL per [`AGENTS.md` §12](../docs/gcl-spec.md#generator-cri
 
 ### Changelog
 
-1.0.0 | 2026-06-04 | Eleventh rollout; canonical for polar-postgresql, polar-oracle, polar-pg.
+1.0.0 | 2026-06-04 | Eleventh rollout; canonical for polar-postgresql and polar-oracle.
 
 ---
 

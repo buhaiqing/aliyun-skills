@@ -16,6 +16,7 @@
 | `cen` | CEN/CBN, 云企业网 | ✅ | ✅ | ✅ | ? | Use when the user needs to deploy, configure, troubleshoot,  |
 | `cert` | ALB/SLB/NLB/CDN/WAF/OSS/APIGateway/FC | ✅ | — | ✅ | ? | Use when the user needs to deploy, configure, troubleshoot,  |
 | `cms` | CMS | ✅ | ✅ | ✅ | ? | Use this skill when users need Alibaba Cloud CloudMonitor/CM |
+| `mlps-assessment` | GB/T 22239-2019 | ✅ | — | ✅ | ? | Use when the user needs a 等保 2.0 / MLPS (GB/T 22239-2019) pre-assessment for a customer-declared 定级对象. |
 | `das` | DAS | ✅ | — | ✅ | ? | Use this skill when a user needs to diagnose why an Alibaba  |
 | `dms` | Data Management Service | ✅ | — | ✅ | ? | Use when the user needs to manage Alibaba Cloud DMS (Data Ma |
 | `dns` | GTM | ✅ | — | ✅ | ? | Use this skill to manage Alibaba Cloud DNS services includin |

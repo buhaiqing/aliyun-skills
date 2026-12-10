@@ -1,0 +1,351 @@
+# 证据规格（evidence_spec）：按 control_id 在 build 时 join 到控制项上。
+#
+# kind             api_response / config_rule / document 等证据类型
+# probe            产生该证据的只读探针（API 名 / Config 规则名 / 文档类型）
+# predicate        可对证据 claims 复算的表达式
+# mapping_strength full = 探针可证明条款；partial = 只覆盖条款的一部分
+# judged_by        rules/verdict-rules.yml 中已登记的 rule id
+#
+# config:rule:<name> 的 <name> 取自阿里云配置审计「等保二级/三级预检合规包」
+# 官方规则名称；规则名需在真实账号内复核（TODO.md）。
+mappings:
+  "GB/T 22239-2019:7.1.2.1.b":
+    - {kind: "config_rule", probe: "config:rule:弹性IP实例带宽满足最低要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:SLB实例满足指定带宽要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:CEN实例中的跨地域连接带宽分配满足指定要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:SNAT条目绑定多个EIP时带宽峰值设置一致", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+  "GB/T 22239-2019:7.1.3.1":
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间不能为匿名账号授予任何权限", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:安全组入网设置有效", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:开启公网IP的RDS实例白名单未对所有来源开放", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:Redis实例开启密码认证", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:容器镜像服务实例白名单检测", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:Elasticsearch实例未开启公网或不允许任意IP访问", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+  "GB/T 22239-2019:7.1.3.2.a":
+    - {kind: "config_rule", probe: "config:rule:安全组指定协议不允许对全部网段开启风险端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:NAT网关不允许映射指定的风险端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:专有网络ACL未开放风险端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:SLB实例所有运行中的监听都设置访问控制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:ALB实例所有运行中的监听都设置访问控制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间授权策略设置IP限制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "api_response", probe: "ecs:DescribeSecurityGroups", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+  "GB/T 22239-2019:7.1.3.2.b":
+    - {kind: "api_response", probe: "ecs:DescribeSecurityGroups", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+  "GB/T 22239-2019:7.1.3.2.c":
+    - {kind: "config_rule", probe: "config:rule:SLB访问控制列表不允许配置所有地址段", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "api_response", probe: "vpc:DescribeNetworkAcls", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+  "GB/T 22239-2019:7.1.3.3":
+    - {kind: "config_rule", probe: "config:rule:使用DDoS防护防止DDoS攻击风险", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:使用云防火墙对网络边界进行安全防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
+  "GB/T 22239-2019:7.1.3.4":
+    - {kind: "config_rule", probe: "config:rule:使用云安全中心企业版", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}
+    - {kind: "config_rule", probe: "config:rule:在云安全中心开启指定类型的主动防御", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}
+    - {kind: "config_rule", probe: "config:rule:WAF3实例开启指定防护规则", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}
+    - {kind: "config_rule", probe: "config:rule:使用Web防火墙对网站或APP进行安全防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}
+  "GB/T 22239-2019:7.1.3.5.a":
+    - {kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+    - {kind: "api_response", probe: "actiontrail:LookupEvents", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+  "GB/T 22239-2019:7.1.3.5.b":
+    - {kind: "config_rule", probe: "config:rule:RDS实例开启SQL审计", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+    - {kind: "config_rule", probe: "config:rule:ADB集群开启SQL审计日志", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+    - {kind: "config_rule", probe: "config:rule:VPC开启流日志记录", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+  "GB/T 22239-2019:7.1.3.5.c":
+    - {kind: "api_response", probe: "sls:GetLogStore", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+  "GB/T 22239-2019:7.1.4.1.a":
+    - {kind: "config_rule", probe: "config:rule:RAM用户密码策略符合要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
+    - {kind: "api_response", probe: "ram:GetPasswordPolicy", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
+  "GB/T 22239-2019:7.1.4.1.b":
+    - {kind: "api_response", probe: "ram:GetSecurityPreference", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
+  "GB/T 22239-2019:7.1.4.10.a":
+    - {kind: "document", probe: "doc:personal-information-inventory", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.personal-information"}
+  "GB/T 22239-2019:7.1.4.10.b":
+    - {kind: "document", probe: "doc:personal-information-authorization", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.personal-information"}
+  "GB/T 22239-2019:7.1.4.2.a":
+    - {kind: "api_response", probe: "ram:ListUsers", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+  "GB/T 22239-2019:7.1.4.2.b":
+    - {kind: "api_response", probe: "ram:ListUsers", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+  "GB/T 22239-2019:7.1.4.2.c":
+    - {kind: "config_rule", probe: "config:rule:RAM用户在指定时间内有登录行为", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:不存在闲置的RAM权限策略", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户组非空", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:不直接授权给RAM用户", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户不存在闲置AccessKey", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户访问设置人员和程序分离", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "api_response", probe: "ram:ListAccessKeys", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+  "GB/T 22239-2019:7.1.4.2.d":
+    - {kind: "config_rule", probe: "config:rule:不存在超级管理员", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户在指定时间内有登录行为", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:不存在闲置的RAM权限策略", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户组非空", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:不直接授权给RAM用户", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户不存在闲置AccessKey", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户访问设置人员和程序分离", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "api_response", probe: "ram:ListPolicies", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+  "GB/T 22239-2019:7.1.4.3.a":
+    - {kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
+    - {kind: "api_response", probe: "actiontrail:DescribeTrails", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
+  "GB/T 22239-2019:7.1.4.3.b":
+    - {kind: "config_rule", probe: "config:rule:RDS实例开启SQL审计", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
+    - {kind: "config_rule", probe: "config:rule:ADB集群开启SQL审计日志", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
+    - {kind: "config_rule", probe: "config:rule:VPC开启流日志记录", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
+    - {kind: "api_response", probe: "actiontrail:LookupEvents", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
+  "GB/T 22239-2019:7.1.4.4.e":
+    - {kind: "config_rule", probe: "config:rule:运行中的ECS实例开启云安全中心防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:运行中的ECS实例无待修复漏洞", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "api_response", probe: "sas:DescribeVulList", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+  "GB/T 22239-2019:7.1.4.8.a":
+    - {kind: "config_rule", probe: "config:rule:ECS磁盘设置自动快照策略", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+  "GB/T 22239-2019:7.1.4.8.b":
+    - {kind: "config_rule", probe: "config:rule:ECS磁盘设置自动快照策略", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+  "GB/T 22239-2019:7.1.4.9":
+    - {kind: "document", probe: "doc:residual-information-procedure", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.residual-information"}
+  "GB/T 22239-2019:8.1.2.1.b":
+    - {kind: "config_rule", probe: "config:rule:弹性IP实例带宽满足最低要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:SLB实例满足指定带宽要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:CEN实例中的跨地域连接带宽分配满足指定要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:SNAT条目绑定多个EIP时带宽峰值设置一致", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:使用专有网络类型的ECS实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:使用专有网络类型的RDS实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:使用专有网络类型的Redis实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+  "GB/T 22239-2019:8.1.2.1.c":
+    - {kind: "config_rule", probe: "config:rule:弹性IP实例带宽满足最低要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:SLB实例满足指定带宽要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:CEN实例中的跨地域连接带宽分配满足指定要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:SNAT条目绑定多个EIP时带宽峰值设置一致", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:使用专有网络类型的ECS实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:使用专有网络类型的RDS实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+    - {kind: "config_rule", probe: "config:rule:使用专有网络类型的Redis实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.network-architecture"}
+  "GB/T 22239-2019:8.1.2.2.b":
+    - {kind: "config_rule", probe: "config:rule:SLB实例的HTTPS监听使用指定的安全策略套件", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.communication-transmission"}
+    - {kind: "config_rule", probe: "config:rule:RDS实例开启SSL并使用指定的TLS版本", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.communication-transmission"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间权限策略设置安全访问", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.communication-transmission"}
+    - {kind: "config_rule", probe: "config:rule:CDN域名开启TLS13版本检测", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.communication-transmission"}
+    - {kind: "config_rule", probe: "config:rule:PolarDB集群设置SSL加密", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.communication-transmission"}
+    - {kind: "config_rule", probe: "config:rule:API网关中API分组的HTTPS安全策略满足要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.communication-transmission"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间不能为匿名账号授予任何权限", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:NET.communication-transmission"}
+  "GB/T 22239-2019:8.1.3.1.a":
+    - {kind: "config_rule", probe: "config:rule:安全组入网设置有效", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:开启公网IP的RDS实例白名单未对所有来源开放", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:容器镜像服务实例白名单检测", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:Elasticsearch实例未开启公网或不允许任意IP访问", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:容器镜像服务实例未打开公网访问入口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:Redis实例未开启公网或安全白名单未设置为允许任意来源访问", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:安全组指定协议不允许对全部网段开启风险端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:NAT网关不允许映射指定的风险端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:NAS文件系统使用的权限组未对所有来源开放", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:Bukect策略组织外授权检测", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间ACL禁止公共读", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:ACK集群未设置公网连接端点", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:运行中的ECS实例未绑定公网地址", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:SLB实例未绑定公网IP", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:Redis实例开启密码认证", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "api_response", probe: "vpc:DescribeNetworkAcls", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+  "GB/T 22239-2019:8.1.3.1.b":
+    - {kind: "config_rule", probe: "config:rule:NAS文件系统使用的权限组未对所有来源开放", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:Bukect策略组织外授权检测", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间ACL禁止公共读", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:ACK集群未设置公网连接端点", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:运行中的ECS实例未绑定公网地址", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:SLB实例未绑定公网IP", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+    - {kind: "config_rule", probe: "config:rule:Redis实例开启密码认证", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-protection"}
+  "GB/T 22239-2019:8.1.3.2.a":
+    - {kind: "config_rule", probe: "config:rule:安全组入网设置有效", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:开启公网IP的RDS实例白名单未对所有来源开放", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:容器镜像服务实例白名单检测", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:Elasticsearch实例未开启公网或不允许任意IP访问", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:容器镜像服务实例未打开公网访问入口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:Redis实例未开启公网或安全白名单未设置为允许任意来源访问", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:安全组指定协议不允许对全部网段开启风险端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:NAT网关不允许映射指定的风险端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:专有网络ACL未开放风险端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:SLB实例所有运行中的监听都设置访问控制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:ALB实例所有运行中的监听都设置访问控制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间授权策略设置IP限制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:SLB实例监听端口不包含指定端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间开启防盗链", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:PolarDB实例未开启公网或IP白名单未设置为全网段", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "api_response", probe: "ecs:DescribeSecurityGroups", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+  "GB/T 22239-2019:8.1.3.2.b":
+    - {kind: "api_response", probe: "ecs:DescribeSecurityGroups", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+  "GB/T 22239-2019:8.1.3.2.c":
+    - {kind: "config_rule", probe: "config:rule:SLB访问控制列表不允许配置所有地址段", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:专有网络ACL未开放风险端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:SLB实例所有运行中的监听都设置访问控制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:ALB实例所有运行中的监听都设置访问控制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间授权策略设置IP限制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:SLB实例监听端口不包含指定端口", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间开启防盗链", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "config_rule", probe: "config:rule:PolarDB实例未开启公网或IP白名单未设置为全网段", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+    - {kind: "api_response", probe: "vpc:DescribeNetworkAcls", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-access-control"}
+  "GB/T 22239-2019:8.1.3.3.a":
+    - {kind: "config_rule", probe: "config:rule:使用Web防火墙对网站或APP进行安全防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:使用云安全中心企业版", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:使用DDoS防护防止DDoS攻击风险", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:使用云防火墙对网络边界进行安全防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:云防火墙中资产开启保护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
+  "GB/T 22239-2019:8.1.3.3.b":
+    - {kind: "config_rule", probe: "config:rule:云防火墙中资产开启保护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
+  "GB/T 22239-2019:8.1.3.3.c":
+    - {kind: "config_rule", probe: "config:rule:云防火墙中资产开启保护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
+  "GB/T 22239-2019:8.1.3.3.d":
+    - {kind: "config_rule", probe: "config:rule:云防火墙中资产开启保护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
+    - {kind: "api_response", probe: "sas:DescribeSuspEvents", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.intrusion-prevention"}
+  "GB/T 22239-2019:8.1.3.4.a":
+    - {kind: "config_rule", probe: "config:rule:使用Web防火墙对网站或APP进行安全防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}
+    - {kind: "config_rule", probe: "config:rule:使用云安全中心企业版", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.malware-prevention"}
+  "GB/T 22239-2019:8.1.3.5.a":
+    - {kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+    - {kind: "api_response", probe: "actiontrail:LookupEvents", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+  "GB/T 22239-2019:8.1.3.5.b":
+    - {kind: "config_rule", probe: "config:rule:在云安全中心开启指定类型的主动防御", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+    - {kind: "config_rule", probe: "config:rule:WAF3实例开启指定防护规则", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+    - {kind: "config_rule", probe: "config:rule:RDS实例开启SQL审计", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+    - {kind: "config_rule", probe: "config:rule:ADB集群开启SQL审计日志", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+    - {kind: "config_rule", probe: "config:rule:VPC开启流日志记录", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+  "GB/T 22239-2019:8.1.3.5.c":
+    - {kind: "api_response", probe: "sls:GetLogStore", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+  "GB/T 22239-2019:8.1.3.5.d":
+    - {kind: "api_response", probe: "sls:GetLogStore", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:BND.boundary-audit"}
+  "GB/T 22239-2019:8.1.4.1.a":
+    - {kind: "config_rule", probe: "config:rule:RAM用户密码策略符合要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
+    - {kind: "api_response", probe: "ram:GetPasswordPolicy", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
+  "GB/T 22239-2019:8.1.4.1.b":
+    - {kind: "config_rule", probe: "config:rule:阿里云账号开启MFA", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户开启MFA", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
+    - {kind: "api_response", probe: "ram:GetSecurityPreference", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
+  "GB/T 22239-2019:8.1.4.1.d":
+    - {kind: "config_rule", probe: "config:rule:阿里云账号开启MFA", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户开启MFA", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
+    - {kind: "api_response", probe: "ram:GetSecurityPreference", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.identity-authentication"}
+  "GB/T 22239-2019:8.1.4.10.a":
+    - {kind: "document", probe: "doc:residual-information-procedure", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.residual-information"}
+  "GB/T 22239-2019:8.1.4.11.a":
+    - {kind: "document", probe: "doc:personal-information-inventory", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.personal-information"}
+  "GB/T 22239-2019:8.1.4.11.b":
+    - {kind: "document", probe: "doc:personal-information-authorization", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.personal-information"}
+  "GB/T 22239-2019:8.1.4.2.a":
+    - {kind: "api_response", probe: "ram:ListUsers", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+  "GB/T 22239-2019:8.1.4.2.b":
+    - {kind: "api_response", probe: "ram:ListUsers", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+  "GB/T 22239-2019:8.1.4.2.c":
+    - {kind: "config_rule", probe: "config:rule:RAM用户在指定时间内有登录行为", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:不存在闲置的RAM权限策略", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户组非空", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:不直接授权给RAM用户", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户不存在闲置AccessKey", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户访问设置人员和程序分离", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "api_response", probe: "ram:ListAccessKeys", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+  "GB/T 22239-2019:8.1.4.2.d":
+    - {kind: "config_rule", probe: "config:rule:不存在超级管理员", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户在指定时间内有登录行为", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:不存在闲置的RAM权限策略", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户组非空", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:不直接授权给RAM用户", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户不存在闲置AccessKey", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "config_rule", probe: "config:rule:RAM用户访问设置人员和程序分离", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+    - {kind: "api_response", probe: "ram:ListPolicies", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+  "GB/T 22239-2019:8.1.4.2.e":
+    - {kind: "api_response", probe: "ram:ListPolicies", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+  "GB/T 22239-2019:8.1.4.2.g":
+    - {kind: "document", probe: "doc:mandatory-access-control", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CMP.compute-access-control"}
+  "GB/T 22239-2019:8.1.4.3.a":
+    - {kind: "api_response", probe: "actiontrail:DescribeTrails", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
+  "GB/T 22239-2019:8.1.4.3.b":
+    - {kind: "api_response", probe: "actiontrail:LookupEvents", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
+  "GB/T 22239-2019:8.1.4.3.d":
+    - {kind: "api_response", probe: "sas:DescribeCheckWarnings", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-audit"}
+  "GB/T 22239-2019:8.1.4.4.e":
+    - {kind: "config_rule", probe: "config:rule:使用Web防火墙对网站或APP进行安全防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:使用云安全中心企业版", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:使用DDoS防护防止DDoS攻击风险", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:使用云防火墙对网络边界进行安全防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:运行中的ECS实例开启云安全中心防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:运行中的ECS实例无待修复漏洞", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:云安全中心通知项目已设置通知方式", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "api_response", probe: "sas:DescribeVulList", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+  "GB/T 22239-2019:8.1.4.4.f":
+    - {kind: "config_rule", probe: "config:rule:运行中的ECS实例开启云安全中心防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:运行中的ECS实例无待修复漏洞", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "config_rule", probe: "config:rule:云安全中心通知项目已设置通知方式", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+    - {kind: "api_response", probe: "sas:DescribeSuspEvents", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.compute-intrusion-prevention"}
+  "GB/T 22239-2019:8.1.4.8.b":
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间开启服务端加密", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-confidentiality"}
+    - {kind: "config_rule", probe: "config:rule:使用中的ECS数据磁盘开启加密", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-confidentiality"}
+    - {kind: "config_rule", probe: "config:rule:ACK集群配置Secret的落盘加密", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-confidentiality"}
+    - {kind: "config_rule", probe: "config:rule:Redis实例开启TDE加密", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-confidentiality"}
+    - {kind: "config_rule", probe: "config:rule:RDS实例开启云盘加密", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-confidentiality"}
+    - {kind: "config_rule", probe: "config:rule:日志服务日志库设置数据加密", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-confidentiality"}
+    - {kind: "config_rule", probe: "config:rule:PolarDB集群开启TDE", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-confidentiality"}
+  "GB/T 22239-2019:8.1.4.9.a":
+    - {kind: "config_rule", probe: "config:rule:ECS磁盘设置自动快照策略", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:PolarDB集群数据二级备份保留周期满足指定要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:为NAS文件系统创建备份计划", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:RDS实例开启日志备份", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间开启版本控制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:Elasticsearch实例开启自动备份", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:MongoDB实例打开日志备份", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:为RDS创建灾备实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间开启同城冗余存储", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区的ALB实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区的RDS实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:为PolarDB集群开启热备集群", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区MongoDB实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用区域级多可用区集群", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:Redis实例为多可用区实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区Elasticsearch实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区SLB实例并为服务器组配置多个可用区资源", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+  "GB/T 22239-2019:8.1.4.9.b":
+    - {kind: "config_rule", probe: "config:rule:ECS磁盘设置自动快照策略", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:PolarDB集群数据二级备份保留周期满足指定要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:为NAS文件系统创建备份计划", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:RDS实例开启日志备份", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间开启版本控制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:Elasticsearch实例开启自动备份", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:MongoDB实例打开日志备份", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:为RDS创建灾备实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间开启同城冗余存储", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区的ALB实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区的RDS实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:为PolarDB集群开启热备集群", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区MongoDB实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用区域级多可用区集群", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:Redis实例为多可用区实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区Elasticsearch实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区SLB实例并为服务器组配置多个可用区资源", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+  "GB/T 22239-2019:8.1.4.9.c":
+    - {kind: "config_rule", probe: "config:rule:ECS磁盘设置自动快照策略", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:PolarDB集群数据二级备份保留周期满足指定要求", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:为NAS文件系统创建备份计划", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:RDS实例开启日志备份", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间开启版本控制", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:Elasticsearch实例开启自动备份", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:MongoDB实例打开日志备份", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:为RDS创建灾备实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:OSS存储空间开启同城冗余存储", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区的ALB实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区的RDS实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:为PolarDB集群开启热备集群", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区MongoDB实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用区域级多可用区集群", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:Redis实例为多可用区实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区Elasticsearch实例", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "config_rule", probe: "config:rule:使用多可用区SLB实例并为服务器组配置多个可用区资源", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+    - {kind: "api_response", probe: "rds:DescribeDBInstanceHAConfig", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CMP.data-backup"}
+  "GB/T 22239-2019:8.1.5.4.c":
+    - {kind: "api_response", probe: "cms:DescribeMetricRuleList", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+  "GB/T 22239-2019:8.1.5.4.d":
+    - {kind: "config_rule", probe: "config:rule:使用Web防火墙对网站或APP进行安全防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+    - {kind: "config_rule", probe: "config:rule:使用云安全中心企业版", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+    - {kind: "config_rule", probe: "config:rule:使用DDoS防护防止DDoS攻击风险", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+    - {kind: "config_rule", probe: "config:rule:使用云防火墙对网络边界进行安全防护", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+    - {kind: "config_rule", probe: "config:rule:在云安全中心开启指定类型的主动防御", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+    - {kind: "config_rule", probe: "config:rule:WAF3实例开启指定防护规则", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+    - {kind: "config_rule", probe: "config:rule:开启操作审计全量日志跟踪", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+    - {kind: "config_rule", probe: "config:rule:RDS实例开启SQL审计", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+    - {kind: "config_rule", probe: "config:rule:ADB集群开启SQL审计日志", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+    - {kind: "config_rule", probe: "config:rule:VPC开启流日志记录", predicate: "$.complianceType == 'COMPLIANT'", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+    - {kind: "api_response", probe: "sls:GetLogStore", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+  "GB/T 22239-2019:8.1.5.4.e":
+    - {kind: "document", probe: "doc:central-security-management", predicate: "$.approved == true", mapping_strength: partial, judged_by: "rule:CTR.central-control"}
+  "GB/T 22239-2019:8.1.5.4.f":
+    - {kind: "api_response", probe: "sas:DescribeSuspEvents", predicate: "$.compliant == true", mapping_strength: partial, judged_by: "rule:CTR.central-control"}

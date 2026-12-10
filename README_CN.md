@@ -52,6 +52,9 @@ aliyun-skills/
 ├── alicloud-das-ops/                  # 数据库自治服务 DAS
 ├── alicloud-kms-ops/                  # 密钥管理服务 KMS
 ├── alicloud-sas-ops/                  # 云安全中心 Security Center (SAS)
+├── alicloud-cert-ops/                 # SSL/TLS 证书服务
+├── alicloud-clickhouse-ops/           # 云数据库 ClickHouse
+├── alicloud-mlps-assessment-ops/      # 等保 2.0 预评估（只读，自评估非测评报告）
 ├── alicloud-polar-mysql-ops/          # PolarDB MySQL版
 ├── alicloud-polar-postgresql-ops/      # PolarDB PostgreSQL版
 ├── alicloud-polar-oracle-ops/         # PolarDB Oracle兼容版

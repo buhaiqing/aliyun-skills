@@ -1,0 +1,32 @@
+{
+  "accounts": [
+    "1234567890123456"
+  ],
+  "as_of": "2026-12-10T02:15:03Z",
+  "assessment_id": "mlps-g5-20261210",
+  "declared_level": 3,
+  "language": "zh-CN",
+  "level": 3,
+  "object_scope": "日志归档系统（全部条款不适用）",
+  "redactions": [],
+  "regions": [
+    "cn-hangzhou"
+  ],
+  "report_format": [
+    "md",
+    "csv"
+  ],
+  "scope_method": "只读证据采集 + 确定性判定 + GCL 解释层。",
+  "scope_summary": "日志归档系统（全部条款不适用）",
+  "system_name": "日志归档系统",
+  "user_confirmation": [
+    {
+      "at": "2026-12-10T02:15:03Z",
+      "by": "customer-ciso",
+      "confirms": [
+        "declared_level",
+        "object_scope"
+      ]
+    }
+  ]
+}

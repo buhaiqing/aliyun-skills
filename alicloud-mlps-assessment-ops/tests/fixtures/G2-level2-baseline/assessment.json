@@ -1,0 +1,32 @@
+{
+  "accounts": [
+    "1234567890123456"
+  ],
+  "as_of": "2026-12-10T02:15:03Z",
+  "assessment_id": "mlps-g2-20261210",
+  "declared_level": 2,
+  "language": "zh-CN",
+  "level": 2,
+  "object_scope": "官网门户生产环境（二级基线）",
+  "redactions": [],
+  "regions": [
+    "cn-hangzhou"
+  ],
+  "report_format": [
+    "md",
+    "csv"
+  ],
+  "scope_method": "只读证据采集 + 确定性判定 + GCL 解释层。",
+  "scope_summary": "官网门户生产环境（二级基线）",
+  "system_name": "官网门户",
+  "user_confirmation": [
+    {
+      "at": "2026-12-10T02:15:03Z",
+      "by": "customer-ciso",
+      "confirms": [
+        "declared_level",
+        "object_scope"
+      ]
+    }
+  ]
+}

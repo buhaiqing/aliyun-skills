@@ -1,0 +1,9 @@
+# L3 cloud-extension delta over the L2 base (seed).
+#
+# Boundary protection on a public cloud carries exposure risk that the generic
+# clause does not: a management port reachable from the internet is a high-risk
+# judgment case.
+controls:
+  - control_id: GB/T 22239-2019:8.1.3.2.a
+    risk_class: high
+    risk_basis: 高风险判例-CLOUD-01（管理端口公网暴露）

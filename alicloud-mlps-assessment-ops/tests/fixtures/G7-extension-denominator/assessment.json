@@ -1,0 +1,32 @@
+{
+  "accounts": [
+    "1234567890123456"
+  ],
+  "as_of": "2026-12-10T02:15:03Z",
+  "assessment_id": "mlps-g7-20261210",
+  "declared_level": 3,
+  "language": "zh-CN",
+  "level": 3,
+  "object_scope": "跨境数据服务平台（扩展要求计入分母）",
+  "redactions": [],
+  "regions": [
+    "cn-hangzhou"
+  ],
+  "report_format": [
+    "md",
+    "csv"
+  ],
+  "scope_method": "只读证据采集 + 确定性判定 + GCL 解释层。",
+  "scope_summary": "跨境数据服务平台（扩展要求计入分母）",
+  "system_name": "跨境数据服务平台",
+  "user_confirmation": [
+    {
+      "at": "2026-12-10T02:15:03Z",
+      "by": "customer-ciso",
+      "confirms": [
+        "declared_level",
+        "object_scope"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# 云部署形态带来的高风险覆盖（公共云暴露面）。
+#
+# 只覆盖二级基线条目（7.x）：build 按文件名字典序合并补丁，L3-cloud.yml 先于
+# L3-general.yml 应用，因此不能在此覆盖 8.x 条目的 risk_class（会被 general 覆盖）。
+# 三级云暴露高风险直接写在 L3-general.yml 的条目上。
+controls:
+  - control_id: "GB/T 22239-2019:7.1.3.2.a"
+    risk_class: high
+    risk_basis: "高风险判例-云上管理端口或高危服务公网暴露"
+  - control_id: "GB/T 22239-2019:7.1.4.1.c"
+    risk_class: high
+    risk_basis: "高风险判例-云上远程管理鉴别信息明文传输"

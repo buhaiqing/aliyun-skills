@@ -1,0 +1,111 @@
+{
+  "baseline_version": "7bc230be3135",
+  "controls": [
+    {
+      "applicability": {
+        "condition": "",
+        "status": "not_applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.2.1.a",
+      "domain": "NET",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:NET.network-architecture",
+          "kind": "api_response",
+          "mapping_strength": "full",
+          "predicate": "$.ok == true",
+          "probe": "fixture:Describe"
+        }
+      ],
+      "family": "network-architecture",
+      "level": 3,
+      "na_justification": {
+        "approved_by": "customer-ciso",
+        "reason_code": "component_absent",
+        "text": "该系统未自建网络设备，网络架构由平台侧统一承载。"
+      },
+      "owner": "customer",
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "网络架构与带宽保障"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "not_applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.3.1.a",
+      "domain": "BND",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:BND.boundary-protection",
+          "kind": "config_rule",
+          "mapping_strength": "full",
+          "predicate": "$.ok == true",
+          "probe": "fixture:Describe"
+        }
+      ],
+      "family": "boundary-protection",
+      "level": 3,
+      "na_justification": {
+        "approved_by": "customer-ciso",
+        "evidence_ref": "intake.yaml#/answers/Q6_boundary_exclude",
+        "reason_code": "scope_excluded",
+        "text": "边界防护设备位于本次评估排除的办公网范围。"
+      },
+      "owner": "customer",
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "边界防护设备部署"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "not_applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.10.1.a",
+      "domain": "CLOUD",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CLOUD.cloud-extension",
+          "kind": "api_response",
+          "mapping_strength": "full",
+          "predicate": "$.ok == true",
+          "probe": "fixture:Describe"
+        }
+      ],
+      "family": "cloud-extension",
+      "level": 3,
+      "na_justification": {
+        "approved_by": "customer-ciso",
+        "evidence_ref": "https://www.aliyun.com/compliance/mlps",
+        "platform_attestation": "attested",
+        "platform_evidence_ref": "attestation/platform-mlps-L3.md",
+        "reason_code": "delegated_to_provider",
+        "text": "平台侧物理与环境责任由阿里云承担，证据以公开合规页为准。"
+      },
+      "owner": "alibaba-cloud",
+      "risk_basis": "附录G-平台侧责任划分",
+      "risk_class": "high",
+      "summary": "云服务扩展要求-平台侧责任"
+    }
+  ],
+  "level": 3,
+  "verdict_rules": {
+    "BND.boundary-protection": {
+      "description": "边界防护设备部署",
+      "family": "boundary-protection",
+      "id": "BND.boundary-protection"
+    },
+    "CLOUD.cloud-extension": {
+      "description": "云服务扩展要求-平台侧责任",
+      "family": "cloud-extension",
+      "id": "CLOUD.cloud-extension"
+    },
+    "NET.network-architecture": {
+      "description": "网络架构与带宽保障",
+      "family": "network-architecture",
+      "id": "NET.network-architecture"
+    }
+  }
+}

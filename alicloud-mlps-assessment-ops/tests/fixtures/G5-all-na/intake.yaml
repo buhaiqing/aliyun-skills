@@ -1,0 +1,17 @@
+# G5-all-na intake 原始回答（合成夹具，非真实账号运行）
+intake_version: "1.0"
+session_id: "mlps-fixture-g5"
+answers:
+  Q1_declared_level: 3
+  Q2_object_scope: "日志归档系统（生产）"
+  Q3_accounts: ["1234567890123456"]
+  Q4_regions: ["cn-hangzhou"]
+  Q5_boundary_include: ["vpc-synthetic0001"]
+  Q6_boundary_exclude: []
+  Q7_business_criticality: "审计留档"
+  Q8_platform_resources: ["oss", "sls"]
+  Q9_offline_assets: false
+  Q10_report_format: ["md", "csv"]
+  Q11_language: "zh-CN"
+  Q12_evidence_ttl_policy: "api_response:7d/config_rule:24h"
+confirmation: "用户已回显确认 assessment.json（合成）"

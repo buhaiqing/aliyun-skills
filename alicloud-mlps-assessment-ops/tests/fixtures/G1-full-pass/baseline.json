@@ -1,0 +1,96 @@
+{
+  "baseline_version": "a9a9f2921329",
+  "controls": [
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.4.3.b",
+      "domain": "CTR",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CTR.audit-retention",
+          "kind": "api_response",
+          "mapping_strength": "full",
+          "predicate": "sub_items.all_satisfied",
+          "probe": "sls:DescribeLogStore"
+        }
+      ],
+      "family": "audit-retention",
+      "level": 3,
+      "owner": "customer",
+      "required_sub_items": [
+        "a",
+        "b"
+      ],
+      "risk_basis": "高风险判例-CTR-02（审计关闭）",
+      "risk_class": "high",
+      "summary": "审计记录保护"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.3.2.a",
+      "domain": "BND",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:BND.boundary-communication",
+          "kind": "config_rule",
+          "mapping_strength": "full",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:mlps-boundary-acl"
+        }
+      ],
+      "family": "boundary-protection",
+      "level": 3,
+      "owner": "customer",
+      "risk_basis": "高风险判例-CLOUD-01（管理端口公网暴露）",
+      "risk_class": "high",
+      "summary": "跨边界访问经授控接口"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.5.4.a",
+      "domain": "CMP",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.intrusion-prevention",
+          "kind": "api_response",
+          "mapping_strength": "full",
+          "predicate": "$.minimal_install == true",
+          "probe": "ecs:DescribeInstances"
+        }
+      ],
+      "family": "intrusion-prevention",
+      "level": 3,
+      "owner": "customer",
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "最小安装与入侵防范"
+    }
+  ],
+  "level": 3,
+  "verdict_rules": {
+    "BND.boundary-communication": {
+      "description": "跨边界访问经授控接口",
+      "family": "boundary-protection",
+      "id": "BND.boundary-communication"
+    },
+    "CMP.intrusion-prevention": {
+      "description": "最小安装与入侵防范",
+      "family": "intrusion-prevention",
+      "id": "CMP.intrusion-prevention"
+    },
+    "CTR.audit-retention": {
+      "description": "审计记录保护",
+      "family": "audit-retention",
+      "id": "CTR.audit-retention"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "baseline_version": "445287235fad",
+  "controls": [
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.4.3.b",
+      "domain": "CTR",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CTR.audit-retention",
+          "kind": "api_response",
+          "mapping_strength": "full",
+          "predicate": "$.retention_days >= 180",
+          "probe": "sls:DescribeLogStore"
+        }
+      ],
+      "family": "audit-retention",
+      "level": 3,
+      "owner": "customer",
+      "risk_basis": "高风险判例-CTR-02（审计关闭）",
+      "risk_class": "high",
+      "summary": "审计记录留存"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.10.1.a",
+      "domain": "CLOUD",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CLOUD.cross-border",
+          "kind": "api_response",
+          "mapping_strength": "full",
+          "predicate": "$.cross_border_evaluated == true",
+          "probe": "fixture:Describe"
+        }
+      ],
+      "family": "cloud-extension",
+      "level": 3,
+      "owner": "shared",
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "云服务扩展要求-数据跨境"
+    }
+  ],
+  "level": 3,
+  "verdict_rules": {
+    "CLOUD.cross-border": {
+      "description": "云服务扩展要求-数据跨境",
+      "family": "cloud-extension",
+      "id": "CLOUD.cross-border"
+    },
+    "CTR.audit-retention": {
+      "description": "审计记录留存",
+      "family": "audit-retention",
+      "id": "CTR.audit-retention"
+    }
+  }
+}

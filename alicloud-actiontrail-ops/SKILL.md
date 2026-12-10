@@ -812,7 +812,7 @@ aliyun actiontrail LookupInsightEvents \
 | Check | Method | Expected | On Failure |
 |-------|--------|----------|------------|
 | Credentials | Env vars set | Non-empty | HALT |
-| Insight enabled | `aliyun actiontrail GetInsightTypes` | `InsightTypes.<type>` == `Enable` |
+| Insight enabled | `aliyun actiontrail GetInsightTypes` | `InsightTypes.<type>` == `Enable` | HALT — disable Insight before retrying |
 
 #### CLI Execution (Disable Insight)
 

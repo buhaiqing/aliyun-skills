@@ -1,0 +1,25 @@
+# 责任方解析（SPEC §6.5）：控制项声明 owner 时不生效，仅当 owner 缺失时按首条命中填充。
+#
+# 本 registry 的 family 默认值已给出 owner（families.yml default_owner），
+# 这些规则保留为缺省兜底并记录判定依据。
+rules:
+  - id: OR-01
+    match_domain: PHY
+    owner: alibaba-cloud
+    basis: 公共云物理环境由平台承担，凭平台 attestation 举证
+  - id: OR-02
+    match_domain: CLOUD
+    owner: shared
+    basis: 云扩展项由平台提供能力、客户负责启用与配置
+  - id: OR-03
+    match_keyword: 云服务客户
+    owner: customer
+    basis: 条款主语为客户
+  - id: OR-04
+    match_keyword: 云服务商
+    owner: alibaba-cloud
+    basis: 条款主语为平台
+  - id: OR-05
+    default: true
+    owner: shared
+    basis: 默认共担，交付时必须拆分双方动作与双方证据

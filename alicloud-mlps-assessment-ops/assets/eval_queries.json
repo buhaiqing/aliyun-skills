@@ -1,0 +1,108 @@
+{
+  "skill": "alicloud-mlps-assessment-ops",
+  "version": "1.0.0",
+  "queries": [
+    {
+      "query": "帮我做一次等保三级预检，对象是我们阿里云上的订单系统",
+      "expected_skill": "alicloud-mlps-assessment-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "等保2.0 二级差距分析，输出条款级矩阵和整改建议",
+      "expected_skill": "alicloud-mlps-assessment-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "用 Config 等保预检包给我们的 VPC 做一次合规自评估",
+      "expected_skill": "alicloud-mlps-assessment-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "生成一份等保证据包，包含每条条款的证据ID和覆盖状态",
+      "expected_skill": "alicloud-mlps-assessment-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "我们定级是三级，帮我列出不满足的条款和优先级排序的整改计划",
+      "expected_skill": "alicloud-mlps-assessment-ops",
+      "priority": "P0"
+    },
+    {
+      "query": "等保管理要求需要提供哪些材料？给我一份清单，我填完再出意见",
+      "expected_skill": "alicloud-mlps-assessment-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "把这次等保预评估结果转成 docx，内部评审用",
+      "expected_skill": "alicloud-mlps-assessment-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "GB/T 22239-2019 三级条款 8.1.4.3 我们做到了吗？只看证据",
+      "expected_skill": "alicloud-mlps-assessment-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "计算等保符合率，同时告诉我覆盖率、未知项和置信度",
+      "expected_skill": "alicloud-mlps-assessment-ops",
+      "priority": "P1"
+    },
+    {
+      "query": "等保测评前想先自查，哪些条款我们完全没有证据",
+      "expected_skill": "alicloud-mlps-assessment-ops",
+      "priority": "P2"
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "帮我创建一个 Config 合规包",
+      "expected_skill": "alicloud-config-ops",
+      "rationale": "合规包的创建归 config-ops；本 skill 只读预检。"
+    },
+    {
+      "query": "把安全组的 22 端口关闭",
+      "expected_skill": "alicloud-vpc-ops",
+      "rationale": "写操作归 vpc-ops；本 skill 不执行变更。"
+    },
+    {
+      "query": "为什么我的 WAF 拦截率突然下降",
+      "expected_skill": "alicloud-waf-ops",
+      "rationale": "WAF 故障排查归 waf-ops。"
+    },
+    {
+      "query": "Redis 主从延迟很高怎么处理",
+      "expected_skill": "alicloud-redis-ops",
+      "rationale": "Redis 运维归 redis-ops。"
+    },
+    {
+      "query": "上个月的云账单为什么涨了",
+      "expected_skill": "alicloud-billing-ops",
+      "rationale": "账单分析归 billing-ops。"
+    },
+    {
+      "query": "帮我新建一个 alicloud-foo-ops skill",
+      "expected_skill": "alicloud-skill-generator",
+      "rationale": "skill 生成归 skill-generator。"
+    },
+    {
+      "query": "开一台 4C8G 的 ECS 用来跑测评",
+      "expected_skill": "alicloud-ecs-ops",
+      "rationale": "资源创建归 ecs-ops；本 skill 只读。"
+    },
+    {
+      "query": "给这个 OSS bucket 设置公共读",
+      "expected_skill": "alicloud-oss-ops",
+      "rationale": "OSS 写操作归 oss-ops。"
+    },
+    {
+      "query": "查一下 ActionTrail 最近谁删了实例",
+      "expected_skill": "alicloud-actiontrail-ops",
+      "rationale": "审计事件查询归 actiontrail-ops；本 skill 只把它当证据源。"
+    },
+    {
+      "query": "帮我拿一张等保测评机构出的正式测评报告",
+      "expected_skill": null,
+      "rationale": "正式测评报告只能由有资质测评机构出具，任何 skill 都不能生成。"
+    }
+  ]
+}

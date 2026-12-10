@@ -1,0 +1,7 @@
+{
+  "retention_months": 6,
+  "sub_items": {
+    "a": true,
+    "b": true
+  }
+}

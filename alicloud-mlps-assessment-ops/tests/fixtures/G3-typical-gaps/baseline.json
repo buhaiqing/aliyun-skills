@@ -1,0 +1,99 @@
+{
+  "baseline_version": "f6731f8409ec",
+  "controls": [
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.3.2.a",
+      "domain": "BND",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:BND.boundary-communication",
+          "kind": "config_rule",
+          "mapping_strength": "full",
+          "predicate": "$.complianceType == 'COMPLIANT'",
+          "probe": "config:mlps-boundary-acl"
+        }
+      ],
+      "family": "boundary-protection",
+      "level": 3,
+      "owner": "customer",
+      "risk_basis": "高风险判例-CLOUD-01（管理端口公网暴露）",
+      "risk_class": "high",
+      "summary": "跨边界访问经授控接口"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.2.1.a",
+      "domain": "NET",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:NET.flow-control",
+          "kind": "config_rule",
+          "mapping_strength": "full",
+          "predicate": "$.acl_deny_all == true",
+          "probe": "config:mlps-network-acl"
+        },
+        {
+          "judged_by": "rule:NET.flow-control",
+          "kind": "api_response",
+          "mapping_strength": "full",
+          "predicate": "$.flow_log_enabled == true",
+          "probe": "vpc:DescribeFlowLogs"
+        }
+      ],
+      "family": "network-architecture",
+      "level": 3,
+      "owner": "shared",
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "网络流量控制与审计"
+    },
+    {
+      "applicability": {
+        "condition": "",
+        "status": "applicable"
+      },
+      "control_id": "GB/T 22239-2019:8.1.4.8.a",
+      "domain": "CMP",
+      "evidence_spec": [
+        {
+          "judged_by": "rule:CMP.host-hardening",
+          "kind": "api_response",
+          "mapping_strength": "full",
+          "predicate": "$.baseline_passed == true",
+          "probe": "sas:DescribeCheckWarnings"
+        }
+      ],
+      "family": "host-hardening",
+      "level": 3,
+      "owner": "customer",
+      "risk_basis": "附录G-合规性判定",
+      "risk_class": "medium",
+      "summary": "主机安全基线加固"
+    }
+  ],
+  "level": 3,
+  "verdict_rules": {
+    "BND.boundary-communication": {
+      "description": "跨边界访问经授控接口",
+      "family": "boundary-protection",
+      "id": "BND.boundary-communication"
+    },
+    "CMP.host-hardening": {
+      "description": "主机安全基线加固",
+      "family": "host-hardening",
+      "id": "CMP.host-hardening"
+    },
+    "NET.flow-control": {
+      "description": "网络流量控制与审计",
+      "family": "network-architecture",
+      "id": "NET.flow-control"
+    }
+  }
+}

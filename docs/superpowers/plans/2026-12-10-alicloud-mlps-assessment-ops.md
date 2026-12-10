@@ -284,8 +284,10 @@ git commit -m "feat(mlps): add clause registry contract and validators"
 - Consumes: Control fields from Task 2.
 - Produces: `VERDICT_RANK = {"unknown": 0, "fail": 1, "partial": 2, "pass": 3}`, `MACHINE_EVIDENCE_TYPES = frozenset({"api_response", "config_rule", "scan_report"})`, `TTL_HOURS` (`api_response` 168, `config_rule` 24, `document` 4320, `interview` 2160, `scan_report` 168, `screenshot` 168, `log_sample` 168).
 - Produces: `cap_verdict(raw: str, mapping_strength: str, evidence_types: set[str], semantic_justified: bool = False) -> str`.
-- Produces: `judge_control(control: dict, evidence: dict[str, dict], rules: dict) -> dict` (fields `control_id, level, applicability, owner, coverage, verdict, evidence_ids, gap, remediation, confidence, sub_items, judged_by, judged_at`).
-- Produces: `judge_bundle(bundle_dir: Path) -> list[dict]`; CLI `mlps_assess.py judge --bundle <dir>` writes `controls.jsonl`.
+- Produces: `judge_control(control: dict, evidence: dict[str, dict], rules: dict, now_utc: str | None = None) -> dict` (fields `control_id, level, applicability, owner, coverage, verdict, evidence_ids, gap, remediation, confidence, sub_items, judged_by, judged_at`). `now_utc=None` uses the module constant `NOW_UTC`.
+- Produces: sub-item denominator gate (spec §6.9/§7.4 step 5c): when a control declares `required_sub_items` and any required key is absent from all matched evidence `sub_items`, the verdict is `unknown` with a gap naming the missing keys — the declared clause items are the denominator, never the reported ones.
+- Produces: document-class span gate (spec §7.1/§7.4 step 5b): when the `pass` basis includes `document|interview|screenshot` evidence whose `span_ref` is missing or structurally invalid (`source_id/source_ref/source_sha256` empty, `char_start >= char_end`, non-int offsets), that evidence cannot support `pass` — cap the verdict at `partial` with a gap naming the evidence. The judge checks structure only; content hashing is INV-14 in Task 5.
+- Produces: `judge_bundle(bundle_dir: Path, now_utc: str | None = None) -> list[dict]`; CLI `mlps_assess.py judge --bundle <dir>` writes `controls.jsonl`.
 - Produces: fixture helper `make_bundle(tmp_path, controls=None, evidence=None, score=None, mutate=None, evidence_age_hours=None, orphan_control=None, secret_in_payload=None) -> Path` (writes a valid bundle; `mutate` applies the named adversarial mutation; account id `1234567890123456`, instance id `i-bp1example123`).
 
 - [ ] **Step 1: Write the failing tests**
@@ -432,7 +434,7 @@ git commit -m "feat(mlps): dual-scope scoring with conservative conclusions"
 
 ---
 
-### Task 5: Bundle validation (INV-01 … INV-13)
+### Task 5: Bundle validation (INV-01 … INV-15)
 
 **Files:**
 - Create: `alicloud-mlps-assessment-ops/scripts/validate-assessment-bundle.py`
@@ -459,6 +461,8 @@ from mlps_fixtures import make_bundle
     ("edited_score", "INV-10"),
     ("missing_supersedes", "INV-12"),
     ("config_rule_pass_without_justification", "INV-13"),
+    ("doc_pass_with_broken_span", "INV-14"),
+    ("pass_without_required_sub_item", "INV-15"),
 ])
 def test_adversarial_invariants(tmp_path, mutate, expected_inv):
     bundle = make_bundle(tmp_path, mutate=mutate)
@@ -507,6 +511,8 @@ Implement each exactly as spec §7.3:
 - INV-11: partial/fail ⇒ gap, remediation action, owner non-empty; result owner equals the baseline owner (physical-environment controls are `alibaba-cloud`).
 - INV-12: a superseding record's `supersedes` points to an earlier line with the same control id.
 - INV-13: config_rule evidence with `mapping_strength=partial` ⇒ verdict rank ≤ partial; pass requires `semantic_equivalence_justified: true` and `approved_by`.
+- INV-14: a `pass` whose basis includes `document|interview|screenshot` evidence ⇒ that evidence has a complete `span_ref` (`source_id`, `source_ref`, `source_sha256`, `char_start`, `char_end`, `excerpt`, `excerpt_sha256`), the source file resolves inside the bundle, `char_start < char_end <= len(source)`, `sha256(source[char_start:char_end]) == excerpt_sha256`, and `excerpt` equals the slice verbatim. Mirror the `sha256`/path-containment helpers INV-07 already uses; do not re-declare them.
+- INV-15: a control that declares `required_sub_items` may only carry `pass|partial|fail` when the result's `sub_items` cover every required key; otherwise only `unknown|na`. Recomputed from the baseline control, not from the result's own list (otherwise the check is tautological).
 
 - [ ] **Step 4: Run tests**
 
@@ -594,6 +600,49 @@ Run: `python3 -m pytest alicloud-mlps-assessment-ops/tests/test_mlps_assess.py -
 ```bash
 git add alicloud-mlps-assessment-ops
 git commit -m "feat(mlps): render internal/public reports with redaction"
+```
+
+---
+
+### Task 6b: GCL critic and generator contracts (spec §7.6, §11)
+
+**Files:**
+- Create: `alicloud-mlps-assessment-ops/scripts/gcl_validate.py`
+- Create: `alicloud-mlps-assessment-ops/tests/test_gcl_validate.py`
+
+**Interfaces:**
+- Produces: `validate_critic_input(payload) -> list[dict]` (`{"crit","detail"}`; empty list = pass). Rejects forbidden keys recursively (`request|user_request|reasoning|chain_of_thought|messages|prompt|transcript`) and requires `rubric == [R1..R12]`, `evidence_manifest[{evidence_id,type,sha256}]`, `controls`, `score`, `report_draft`.
+- Produces: `validate_critic_report(report, critic_input=None, expected_input_sha256=None, history=None) -> list[dict]`. `CRIT-01` rubric exactly covers R1..R12; `CRIT-02` every `fail` cites an existing `EV-*`/control, and an unverifiable ref fails closed; `CRIT-03` BLOCKER fail ⇒ overall ≠ accept, `R8|R12` fail ⇒ abort; `CRIT-04` `critic_input_sha256` equals `_canonical_sha256(critic_input)` (or the expected sha), and no binding source is an error; `CRIT-06` BLOCKER `abstain` ⇒ overall ≠ accept; `CRIT-07` `round_index ∈ 1..3` and the orchestrator-supplied `history` contains no repeated report-body hash; `CRIT-08` report carries no deterministic fields outside rubric rows.
+- Produces: `validate_analysis(analysis, controls) -> list[dict]`. `AN-01` evidence ids exist; `AN-02` control ids exist; `AN-03` gaps only on `partial|fail|unknown`; `AN-04` remediation owner equals result owner; `AN-05` no `verdict|score|official_style_score|conclusion|coverage` keys; `AN-06` summary cites ≥1 control; `AN-07` authoritative phrasing blocked unless negated.
+- Produces: CLI `gcl_validate.py input|report|analysis <json...>` — exit 0 clean, 1 with `CRIT-xx`/`AN-xx` lines on stderr.
+
+**Steps:**
+
+- [ ] **Step 1: Write the failing tests**
+
+Cover spec §12 A16–A27 one test each; assert exact codes (`CRIT-03`, `AN-07`, ...). Include the negative-disclaimer case: `本报告为预评估，不是等保测评报告` must pass `AN-07`.
+
+- [ ] **Step 2: Run and confirm failure**
+
+Run: `python3 -m pytest alicloud-mlps-assessment-ops/tests/test_gcl_validate.py -q`
+Expected: FAIL — `ModuleNotFoundError: gcl_validate`.
+
+- [ ] **Step 3: Implement**
+
+- Pure functions, stdlib only, Python 3.10.
+- Keep `RUBRIC_LEVELS` (R1–R12 → BLOCKER/MAJOR) and `ABORT_RULES = {"R8","R12"}` as module constants; `RUBRIC_IDS` is numeric order (`R1`…`R12`), never sorted lexicographically.
+- `_canonical_sha256` = sha256 of `json.dumps(..., sort_keys=True, ensure_ascii=False, separators=(",",":"))`.
+- Authority check skips a match immediately preceded by a negation (`不|非|不是|并非|不构成`) within 6 chars.
+
+- [ ] **Step 4: Run tests**
+
+Run: `python3 -m pytest alicloud-mlps-assessment-ops/tests/test_gcl_validate.py -q` → all pass.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add alicloud-mlps-assessment-ops/scripts/gcl_validate.py alicloud-mlps-assessment-ops/tests/test_gcl_validate.py
+git commit -m "feat(mlps): machine-enforce the GCL critic and generator contracts"
 ```
 
 ---
@@ -714,11 +763,14 @@ git commit -m "test(mlps): add golden bundles G1-G7"
 - Modify: `alicloud-mlps-assessment-ops/references/data/patches/L3-general.yml`, `patches/L3-cloud.yml`
 - Modify: `alicloud-mlps-assessment-ops/references/data/rules/owner-rules.yml`, `rules/evidence-map.yml`, `rules/verdict-rules.yml`
 - Modify: `alicloud-mlps-assessment-ops/references/data/index.json` (rebuild)
+- Create: `alicloud-mlps-assessment-ops/references/data/compilation-decisions.yml`
+- Modify: `alicloud-mlps-assessment-ops/scripts/validate_registry.py`
 - Modify: `alicloud-mlps-assessment-ops/tests/test_mlps_assess.py`
 
 **Interfaces:**
 - Consumes: the Task 2 schema.
 - Produces: the production `index.json` used by every L2/L3 run.
+- Produces: `extractor_version` on every control (spec §6.9), `required_sub_items` on every control whose `evidence_spec` uses a `sub_items.*` predicate (spec §6.9: the clause's sub-item denominator, transcribed from GB/T, never derived from evidence), and `compilation-decisions.yml` (spec §6.9: `decision_id`, decision, rationale, amortization assumption `Q`/`p_h`, re-evaluation triggers). `validate_index` must require non-empty `extractor_version` and, for `sub_items` predicates, a non-empty duplicate-free `required_sub_items`; `compilation-decisions.yml` stays out of `baseline_version`.
 
 - [ ] **Step 1: Write the failing registry tests**
 
@@ -745,6 +797,16 @@ def test_physical_environment_owner_is_alibaba_cloud():
 def test_every_control_has_owner_evidence_and_risk():
     index = build_index(DATA)
     assert all(c["owner"] and c["evidence_spec"] and c["risk_class"] for c in index["controls"])
+
+def test_every_control_has_extractor_version():
+    index = build_index(DATA)
+    assert all(str(c.get("extractor_version") or "").strip() for c in index["controls"])
+
+def test_compilation_decisions_recorded():
+    doc = yaml.safe_load((DATA / "compilation-decisions.yml").read_text(encoding="utf-8"))
+    decisions = doc["decisions"]
+    assert decisions and all(d.get("decision_id") and d.get("decision") and d.get("rationale") for d in decisions)
+    assert {"compile", "no_dense_retrieval"} <= {d["decision"] for d in decisions}
 ```
 
 - [ ] **Step 2: Run and confirm failure**
@@ -795,7 +857,7 @@ git commit -m "feat(mlps): populate L2/L3 clause registry and evidence map"
 
 - `core-concepts.md` content: 定级对象/边界/级别声明/控制项/证据/覆盖/判定/差距/整改/责任方 glossary with the fixed EN terms; what the skill is and is not (N1–N7).
 - `mlps-control-model.md`: requirement sets, L2/L3 domains, family table, NA rules (4 reasons), owner model, platform attestation.
-- `evidence-mapping.md`: evidence schema, TTL table, mapping_strength rules, Config rule ≠ verdict, EV_MISMATCH.
+- `evidence-mapping.md`: evidence schema, TTL table, mapping_strength rules, Config rule ≠ verdict, EV_MISMATCH, document-class `span_ref` provenance (verbatim excerpt + offsets + `excerpt_sha256`, INV-14) and `extractor_version`.
 - `coverage-scoring.md`: three orthogonal dimensions, the two score scopes, formula block, conclusion order, confidence band, worked boundary examples (60/90, all-NA).
 - `assessment-workflow.md`: the five stages with pre-flight P1–P13, intake Q1–Q12, boundary resolution, evidence collection via owning wrappers, judgment, GCL analysis, report. Each stage: preconditions → execute → validate → recover.
 
@@ -837,9 +899,9 @@ git commit -m "docs(mlps): control model, evidence mapping, scoring, workflow"
 - `management-requirements-checklist.md`: columns and fixed wording from spec §9.5 (已提供-充分 / 已提供-不充分 / 未提供 / 不适用 / 未评估; never 符合), the L2 vs L3 staffing example (`7.1.7.1 b`/`7.1.7.2` vs `8.1.7.2 b`), and the doc-generation flow (customer chooses format → template → 材料初审意见).
 - `report-templates.md`: sections 0–8, D1–D5 verbatim, summary sentence template, matrix column mapping, sharing classification (report.public.md external; report.md/matrix/evidence/internal).
 - `prompt-examples.md`: ≥ 6 copy-paste user prompts (L3 pre-assessment, L2 gap analysis, evidence pack, management checklist, report format conversion, negative example) and the delegation rule to peer skills.
-- `rubric.md`: the 12 GCL criteria from spec §7.6 with pass/fail anchors.
-- `prompt-templates.md`: Generator/Critic/Orchestrator templates with variables, critic isolation rules, trace schema.
-- `troubleshooting.md`: ≥ 10 error codes (e.g. `InvalidAccessKeyId.NotFound`, `Forbidden.RAM`, `Throttling.User`, `ConfigNotEnabled`, `NotApplicable`, `EV_MISMATCH`, `INV-01`, `INV-08`, `INV-13`, conversion tool missing) with cause/next action, HALT vs DEGRADED vs retry.
+- `rubric.md`: the 12 GCL criteria from spec §7.6 with pass/fail anchors **and a 机器 column** marking which rows `gcl_validate.py` decides (R1/R2/R4/R5/R7/R8/R12) vs which stay semantic (R3/R9/R10), plus the tie-break rule "machine fail OR critic fail = fail".
+- `prompt-templates.md`: Generator/Critic/Orchestrator templates with variables and the **exact JSON schemas** from spec §11 — critic input (`rubric`, `evidence_manifest`, `controls`, `score`, `report_draft`, no forbidden keys), critic report (`critic_input_sha256`, `round_index`, `rubric[{id,verdict,evidence_refs}]`, `overall`), generator analysis (`gaps[{control_id,gap,evidence_ids}]`, `remediation[{control_id,action,owner}]`, `summary{text,cited_control_ids}`). Every template ends with "run `gcl_validate.py <gate> <file>`; non-zero = do not proceed".
+- `troubleshooting.md`: ≥ 10 error codes (e.g. `InvalidAccessKeyId.NotFound`, `Forbidden.RAM`, `Throttling.User`, `ConfigNotEnabled`, `NotApplicable`, `EV_MISMATCH`, `INV-01`, `INV-08`, `INV-13`, `INV-14`, conversion tool missing) with cause/next action, HALT vs DEGRADED vs retry.
 - `cli-usage.md`: wrapper commands and the JSON path block at the top; `api-sdk-usage.md`: operation map for config/sas/actiontrail/resourcemanager/sts; `integration.md`: env vars, `.runtime/` layout, trace fields; `well-architected-assessment.md`: the six pillars applied to this skill.
 
 - [ ] **Step 2: Verify docs gates**
@@ -895,6 +957,7 @@ bash scripts/validate-wrapper-first-docs.sh
 npx markdownlint-cli2 "alicloud-mlps-assessment-ops/SKILL.md"
 python3 scripts/check_py310_compat.py
 python3 -m pytest alicloud-mlps-assessment-ops/tests/test_mlps_assess.py -q
+python3 -m pytest alicloud-mlps-assessment-ops/tests/test_gcl_validate.py -q
 python3 alicloud-mlps-assessment-ops/scripts/mlps_assess.py bundle --from-bundle alicloud-mlps-assessment-ops/tests/fixtures/G1-full-pass
 ```
 
@@ -911,7 +974,8 @@ git commit -m "feat(mlps): complete skill docs, assets, and matrix entry"
 
 ## Self-Review Notes
 
-- Spec coverage: every §10.1 file is created by a task; every §7.3 invariant has a Task 5 test; every §7.5 output has a Task 4 test; §9.4 disclaimers are Task 6; §10.6 gates are Task 12.
-- Type consistency: `cap_verdict(raw, mapping_strength, evidence_types, semantic_justified)` is used unchanged by judge and INV-13; `validate_bundle` returns `{"inv","target","detail"}` everywhere.
+- Spec coverage: every §10.1 file is created by a task; every §7.3 invariant (INV-01…INV-15) has a Task 5 test; every §7.5 output has a Task 4 test; §9.4 disclaimers are Task 6; §10.6 gates are Task 12; §11 CRIT-01…08/AN-01…07 are Task 6b tests and §12 A16–A27 are Task 6b cases.
+- Knowledge compilation (spec §6.9/§7.1): `compilation-decisions.yml` is created by Task 9; `extractor_version` is enforced by Task 9's registry test; document-class `span_ref` is enforced structurally by Task 3 and by content in Task 5 (INV-14); `evidence-mapping.md` (Task 10) documents it, `troubleshooting.md` (Task 11) carries the INV-14 failure code.
+- Type consistency: `cap_verdict(raw, mapping_strength, evidence_types, semantic_justified)` is used unchanged by judge and INV-13; `validate_bundle` returns `{"inv","target","detail"}` everywhere; `judge_control`/`judge_bundle` take `now_utc=None`.
 - Review Focus lines 1–5 map to Task 3/5 (TTL), Task 3 (null sub-item), Task 4 (all-NA), Task 5 (EV_MISMATCH), Task 6 (public redaction).
 - Deliberate non-goals: no L4, no write actions, no official score reproduction, no memory/reflexion workflows (platform-owned).

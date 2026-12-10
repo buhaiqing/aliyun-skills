@@ -43,7 +43,19 @@ class GoldenIntegrationTests(unittest.TestCase):
 
     def _touch_recent(self, path: Path) -> None:
         import os
-        now = datetime.now(tz=timezone.utc).timestamp()
+        now_dt = datetime.now(tz=timezone.utc)
+        # Fixtures carry absolute timestamps; refresh them too, otherwise the
+        # rollup's since_days window marks a freshly copied fixture as stale.
+        if path.suffix == ".json":
+            data = json.loads(path.read_text(encoding="utf-8"))
+            changed = False
+            for key in ("timestamp", "started_at", "start_time", "end_time"):
+                if key in data:
+                    data[key] = now_dt.isoformat()
+                    changed = True
+            if changed:
+                path.write_text(json.dumps(data), encoding="utf-8")
+        now = now_dt.timestamp()
         os.utime(path, (now, now))
 
     def _assert_has_4_metadata(self, record: tr.NormalizedRecord, *,
