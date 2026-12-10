@@ -273,7 +273,8 @@ mlps_policy_scan() {
             continue
         fi
         case "$tok" in
-            -*) expect_value=1; continue ;;
+            --*=*|-?=*) continue ;;  # value is embedded: --key=value
+            -*) expect_value=1; continue ;;  # value is next token
         esac
         if jq -e --arg a "$tok" '(.write_actions // []) | index($a) != null' "$policy" >/dev/null 2>&1; then
             if [[ -n "${MLPS_WRITE_CONFIRMATION:-}" ]]; then

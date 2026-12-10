@@ -135,4 +135,12 @@ assert_rc 0 "sts product dispatch"
 assert_out "sts GetCallerIdentity" "sts product dispatch"
 assert_out "stub-aliyun: sts GetCallerIdentity" "sts product executes through CLI"
 
+capture bash scripts/mlps-harness-wrapper.sh config --endpoint=http://x ListConfigRules
+assert_rc 0 "flag=value read dispatch"
+assert_out "stub-aliyun: config --endpoint=http://x ListConfigRules" "flag=value executes through CLI"
+
+capture bash scripts/mlps-harness-wrapper.sh config --endpoint=http://x DeleteConfigRules
+assert_rc 2 "flag=value smuggled write denied"
+assert_out "write action config DeleteConfigRules requires explicit user confirmation" "flag=value write denied"
+
 echo PASS
