@@ -29,7 +29,6 @@
 | `polar-mysql-ops` | PolarDB MySQL | ✅ | ✅ | ✅ | — | 集群部署/配置/排障 |
 | `polar-oracle-ops` | PolarDB Oracle | ✅ | ✅ | ✅ | — | Oracle 兼容集群 |
 | `polar-postgresql-ops` | PolarDB PG | ✅ | ✅ | ✅ | — | PostgreSQL 集群（规范命名） |
-| `polar-pg-ops` | PolarDB PG | ✅ | ✅ | ✅ | — | PostgreSQL 集群（compact，与上并存） |
 | `ack-ops` | ACK Kubernetes | ✅ | ✅ | ✅ | — | 托管 K8s 集群生命周期与排障 |
 | `ask-ops` | ASK Serverless K8s | ✅ | ✅ | ✅ | — | 无服务器 K8s |
 | `eci-ops` | ECI 弹性容器 | ✅ | — | ✅ | — | 弹性容器实例 |

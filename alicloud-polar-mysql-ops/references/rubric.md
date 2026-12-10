@@ -3,8 +3,8 @@ name: alicloud-polar-mysql-ops-rubric
 description: >-
   GCL rubric for `alicloud-polar-mysql-ops` (PolarDB MySQL — cluster
   lifecycle, accounts, databases, backup, nodes, endpoints, SQL
-  execution). Phase 1, eleventh skill. **Canonical for all 4 PolarDB
-  skills** (polar-mysql, polar-postgresql, polar-oracle, polar-pg).
+  execution). Phase 1, eleventh skill. **Canonical for all 3 PolarDB
+  skills** (polar-mysql, polar-postgresql, polar-oracle).
   Paired with `prompt-templates.md`.
 license: MIT
 metadata:
