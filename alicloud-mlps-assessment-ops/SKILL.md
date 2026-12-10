@@ -50,8 +50,11 @@ downgrades a level.
 > `exec`s the canonical harness wrapper.
 > Cross-product reads MUST use the owning product's
 > `alicloud-<product>-ops/scripts/<product>-harness-wrapper.sh`.
-> Use native `aliyun ...` **only** when the wrapper is missing or broken;
-> state the fallback reason in the task output.
+> **NEVER run a product action through native `aliyun ...`.** If the wrapper is
+> missing, broken, or rejects the call, HALT and report the failing check; a
+> direct product call is a policy-gate bypass and is not allowed, even for
+> read-only actions. Native `aliyun` is permitted only for local, non-API
+> commands that cannot mutate cloud state: `aliyun version` and `--help`.
 > Tests may set `_SKILLOPT_SKIP_WRAPPER_CHECK=1`.
 
 Wrapper contract (arguments pass through unchanged):

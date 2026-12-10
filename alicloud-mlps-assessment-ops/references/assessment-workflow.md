@@ -25,7 +25,7 @@ mkdir -p "$SESSION"/{evidence,audit,logs}
 **前置条件**：无。本阶段必须在任何提问、任何采集之前完成；P13 也在 intake 时检查，不在报告末尾补。
 
 ```bash
-test -x ./scripts/mlps-harness-wrapper.sh || echo "HALT: wrapper missing"
+test -x ./scripts/mlps-harness-wrapper.sh || { echo "HALT: wrapper missing (native aliyun forbidden)"; exit 1; }
 : "${ALIBABA_CLOUD_ACCESS_KEY_ID:?HALT}" "${ALIBABA_CLOUD_ACCESS_KEY_SECRET:?HALT}" \
   "${ALIBABA_CLOUD_REGION_ID:?HALT}"
 ./scripts/mlps-harness-wrapper.sh sts GetCallerIdentity
