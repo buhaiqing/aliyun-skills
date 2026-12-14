@@ -78,13 +78,17 @@
 
 ```bash
 #!/bin/bash
-# 只读基线巡检：输出 PASS / FAIL / BLOCKED 三态计数（BLOCKED 不计入 PASS）
+# 只读基线巡检：输出 PASS / FAIL / BLOCKED / SKIP 计数（BLOCKED 不计入 PASS；证据: 行记 SKIP）
 set -uo pipefail
-ROOT_FOLDER="${ROOT_FOLDER:-r-xxx}"; AGG="${AGG:-ca-xxx}"; DIR="${DIR:-d-xxx}"
+ROOT_FOLDER="${ROOT_FOLDER:-r-xxx}"; AGG="${AGG:-ca-xxx}"; DIR="${DIR:-d-xxx}"; REGION="${REGION:-cn-hangzhou}"
 SSO_EP="${SSO_EP:-cloudsso.cn-shanghai.aliyuncs.com}"
-pass=0; fail=0; blocked=0
+pass=0; fail=0; blocked=0; skipped=0
 run() { # run <id> <cmd...>
   local id="$1"; shift
+  # `证据:` 行不是可执行命令（指向 SDK/控制台），记 SKIP 而非 FAIL
+  case "${1:-}" in
+    证据:*) printf 'SKIP    %s\n' "$id"; skipped=$((skipped+1)); return 0 ;;
+  esac
   if out=$("$@" 2>&1); then
     if printf '%s' "$out" | grep -qiE '(InvalidAccessKeyId|Forbidden|not a valid api|no such host)'; then
       printf 'BLOCKED %s\n' "$id"; blocked=$((blocked+1))
@@ -102,7 +106,7 @@ run() { # run <id> <cmd...>
 run R-01 aliyun resourcemanager GetResourceDirectory
 run R-02 aliyun resourcemanager ListFoldersForParent --ParentFolderId "$ROOT_FOLDER"
 run R-03 aliyun resourcemanager ListAccounts --PageNumber 1 --PageSize 50
-run C-01 aliyun governance get-governance-service-status --biz-region-id <region>
+run C-01 aliyun governance get-governance-service-status --biz-region-id "${REGION:-cn-hangzhou}"
 run C-02 aliyun governance list-account-factory-baseline-items --max-results 50
 run C-03 aliyun governance list-account-factory-baselines --max-results 50
 run C-04 aliyun governance list-enrolled-accounts --max-results 50
@@ -113,7 +117,7 @@ run I-01 aliyun cloudsso GetServiceStatus --endpoint "$SSO_EP"
 run I-02 aliyun cloudsso ListDirectories --endpoint "$SSO_EP"
 run I-03 aliyun cloudsso ListAccessConfigurations --DirectoryId "$DIR" --endpoint "$SSO_EP"
 run N-04 aliyun governance list-evaluation-results
-echo "SUMMARY PASS=$pass FAIL=$fail BLOCKED=$blocked"
+echo "SUMMARY PASS=$pass FAIL=$fail BLOCKED=$blocked SKIP=$skipped"
 [ "$pass" -gt 0 ] || { echo "NOTE: 0 PASS —— 全部 blocked 说明凭证缺失，不是环境合规"; }
 ```
 
