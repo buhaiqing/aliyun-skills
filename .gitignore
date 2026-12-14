@@ -107,6 +107,7 @@ gcl.log
 .runtime/
 # ===== AI Agent runtime (pi / orchestrator) =====
 .pi/
+.unipi/
 .pi-subagents/
 .deepeval/
 audit-results/
