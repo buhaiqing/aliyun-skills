@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _doclib import bad_cli_calls, load_cli_surface  # noqa: E402
+from _doclib import bad_cli_calls, iter_doc_files, load_cli_surface  # noqa: E402
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 GOV_ASSET = SKILL_ROOT / "assets" / "governance-cli-surface.json"
@@ -162,14 +162,12 @@ def main() -> int:
     bad: list[str] = []
     files = 0
     for root in map(Path, args.paths):
-        for f in root.rglob("*"):
-            # 跳过运行时产物与依赖目录：.runtime 下的 trace 记录的是**历史**命令，不是当前文档
-            if any(x in str(f) for x in (".runtime/", "node_modules/", "/.git/")) or f.suffix not in {".md", ".sh", ".yaml", ".json"}:
+        for f in iter_doc_files(root):
+            if "assets/" in str(f):
                 continue
-            if "assets/" not in str(f):
-                files += 1
-                bad.extend(check(f, surf, root))
-                bad.extend(check_gov_params(f, gov, root))
+            files += 1
+            bad.extend(check(f, surf, root))
+            bad.extend(check_gov_params(f, gov, root))
     print(f"FILES={files} BAD_COMMANDS={len(bad)}")
     for b in sorted(set(bad))[:25]:
         print(f"  {b}")

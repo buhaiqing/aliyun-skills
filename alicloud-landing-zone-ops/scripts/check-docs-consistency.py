@@ -103,6 +103,58 @@ def check_rubric(skill: Path) -> list[str]:
     return bad
 
 
+# 只认本 skill 的脚本引用：裸 `scripts/x.py` 或 `./scripts/x.py`。
+# 带其它路径前缀的是跨 skill 委托（AGENTS.md DL-R4，如 alicloud-ram-ops/scripts/ram-harness-wrapper.sh），
+# 不能按本 skill 的 scripts/ 解析，否则必然误报悬空。
+SCRIPT_REF = re.compile(
+    r"(?:(?<![A-Za-z0-9_./\\-])|(?<=\./))scripts/([A-Za-z0-9_.-]+\.(?:py|sh))")
+
+# 总量型数量断言的权威值（与各 checker 的常量同源；改这里必须同时改对应 checker）
+QTY_TRUTH = {"搭建项": 13, "蓝图": 5, "防护规则": 116, "基线断言": 31}
+# 中文数字（本 skill 实际出现的量级）
+CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10,
+          "十一": 11, "十二": 12, "十三": 13, "十四": 14, "十五": 15, "十六": 16}
+QTY = re.compile(
+    r"(\d{1,3}|十[一二三四五六]?|[一二三四五六七八九])\s*(?:个|条)?\s*(搭建项|蓝图|防护规则|基线断言)")
+
+
+def check_script_refs(skill: Path) -> list[str]:
+    """文档里 `scripts/x.py|sh` 必须真实存在（悬空引用会让人照着跑到 No such file）。"""
+    bad: list[str] = []
+    for f in list(skill.rglob("*.md")) + list(skill.rglob("*.yaml")) + list(skill.rglob("*.json")):
+        for m in SCRIPT_REF.finditer(f.read_text(encoding="utf-8", errors="ignore")):
+            if not (skill / "scripts" / m.group(1)).exists():
+                bad.append(f"{f.relative_to(skill)}: 引用了不存在的脚本 scripts/{m.group(1)}")
+    return bad
+
+
+def check_qty_claims(skill: Path) -> list[str]:
+    """总量型数量断言必须等于权威值（曾被「十二个搭建项」标题绕过全部门禁）。
+
+    口径：只比对**只有一个总量**的名词（搭建项/蓝图/防护规则/基线断言），
+    不比对有分组语义的名词（如 API 有 10/6/3 分组、规则有 7/13/96 档位）。
+    """
+    # 子集语义（必选 7 条 / 选 1 个蓝图 / 任选 N）不是总量断言，跳过
+    SUBSET_HINTS = ("必选", "推荐", "可选", "任选", "择一", "之一", "选 1 个", "选一", "选 1 个", "选 ")
+    bad: list[str] = []
+    for f in skill.rglob("*.md"):
+        rel = f.relative_to(skill)
+        if rel.parts and rel.parts[0] in {"docs", "scripts"}:
+            continue
+        for line in f.read_text(encoding="utf-8", errors="ignore").splitlines():
+            for m in QTY.finditer(line):
+                prefix = line[: m.start()]
+                if any(h in prefix for h in SUBSET_HINTS):
+                    continue
+                raw, noun = m.group(1), m.group(2)
+                n = int(raw) if raw.isdigit() else CN_NUM.get(raw)
+                if n is None or noun not in QTY_TRUTH:
+                    continue
+                if n != QTY_TRUTH[noun]:
+                    bad.append(f"{rel}: 「{m.group(0).strip()}」与权威值 {QTY_TRUTH[noun]} 不一致")
+    return bad
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skill-dir", default=str(DEFAULT_SKILL))
@@ -116,12 +168,15 @@ def main() -> int:
     locals_ = check_local_refs(skill)
     variables = check_variables(skill)
     rubric = check_rubric(skill)
+    scripts_bad = check_script_refs(skill)
+    qty_bad = check_qty_claims(skill)
 
     print(f"ANCHORS_BAD={len(anchors)} LOCAL_REFS_BAD={len(locals_)} "
-          f"VARIABLES_BAD={len(variables)} RUBRIC_BAD={len(rubric)}")
-    for line in anchors + locals_ + variables + rubric:
+          f"VARIABLES_BAD={len(variables)} RUBRIC_BAD={len(rubric)} "
+          f"SCRIPT_REFS_BAD={len(scripts_bad)} QTY_BAD={len(qty_bad)}")
+    for line in anchors + locals_ + variables + rubric + scripts_bad + qty_bad:
         print(f"  FAIL {line}")
-    return 0 if not (anchors or locals_ or variables or rubric) else 1
+    return 0 if not (anchors or locals_ or variables or rubric or scripts_bad or qty_bad) else 1
 
 
 if __name__ == "__main__":

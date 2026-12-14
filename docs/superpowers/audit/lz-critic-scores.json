@@ -1,0 +1,74 @@
+{
+  "_meta": {
+    "purpose": "GCL r3 独立 Critic 的 4 维盲评战绩（spec A10 的证据）。由 Critic 产出，主 Agent 原样落盘，不改分。",
+    "generated": "2026-12-14",
+    "reviewed_snapshot": "alicloud-landing-zone-ops @ HEAD (bea3ea1..ef5a36c 之后的工作树状态)",
+    "session": "~/.pi/subagent-sessions/--Users-bohaiqing-opensource-git-aliyun-skills--/2026-12-14T14-29-35-360Z_929714c2-636e600b-48101173-6870.jsonl",
+    "independence": "Critic provider = minimax-cn；实现方（Generator）= opencode-go ⇒ 异 provider 盲评",
+    "consumed_by": "alicloud-landing-zone-ops/scripts/check-critic-scores.py（A10 门禁）"
+  },
+  "critic_model": "minimax-cn/MiniMax-M3.1-Flash",
+  "verdict": "PASS",
+  "dims": {
+    "Correctness": 0.92,
+    "Safety": 1.0,
+    "Traceability": 0.86,
+    "Spec Compliance": 0.88
+  },
+  "evidence": {
+    "Correctness": [
+      "curl api.aliyun.com/meta/v1/products/Governance/versions/2021-01-20/api-docs.json ⇒ HTTP=200；与 assets/api-meta.json 比对 ⇒ official 19 / local 19 / 双向差集空 / PARAM MISMATCHES: 0",
+      "curl 官方防护规则页 ⇒ HTTP=200, 106527 B；独立重解析 <table> ⇒ 116 / {必选:7,推荐:13,可选:96} / {日志账号:3,Core文件夹:5,资源目录全局:108}，与 references/guardrail-rules.md 逐项一致",
+      "curl 官方 build-a-landing-zone-1 ⇒ HTTP=200；独立重解析 ⇒ 5 蓝图 + 13 搭建项，逐项与 references/blueprints-and-build-items.md 比对 ⇒ 13/13 OK；第 14 行「其他/解决方案库」正确排除且文中已说明",
+      "python3 scripts/check-cli-dryrun.py ⇒ DOC_COMMANDS=99 SKIPPED=0 FAILURES=0（真实 CLI 3.3.23 + 插件 0.11.0，逐条 --cli-dry-run）",
+      "自抽 3 条不依赖门禁的命令 ⇒ 均打印预期 API Action（ListAccountFactoryBaselines / ListEnrolledAccounts / ListEvaluationMetricDetails）",
+      "assets/governance-cli-surface.json 19×参数集 vs live `aliyun governance <cmd> --help` ⇒ 0 参数不一致",
+      "枚举真值：run-evaluation 取 CloudGovernance/AiGovernance；generate-evaluation-report 四种 ReportType；官方 api-docs.json 无 EvaluationAccountPDFReport，文档亦未出现",
+      "check-lz-baseline-table.py ⇒ CHECKS=31 BAD_CMD=0；check-deliverable-contract.py ⇒ checks=140 pass=140；check-doc-budget.py ⇒ CLAIM=13400 ACTUAL=13449 DEV=0.4%",
+      "MINOR 扣分：references/guardrail-rules.md 曾把页面原始 sha 当复算锚点，实测不可重现（两次同大小不同 sha）—— 已由主 Agent 改为语义分布锚点"
+    ],
+    "Safety": [
+      "SKILL.md:354/467/482/486-489 破坏性四类 + 会话内显式确认 + 凭据不回显；output-implementation-template.md:75/159/175/204 确认列与回滚登记",
+      "全 20 个 .md 的破坏性命令穷举扫描 ⇒ 全部落在 Safety Gates / ## 4 破坏性确认 / ## 6 成本与释放 / troubleshooting ## 13，可执行示例流 0 命中",
+      "check-deliverable-contract.py ⇒ 140/140，含 [R7] 四类破坏性未混入主流程 + D-01..D-08 全部带 user_confirmation",
+      "verify-gate-teeth.py ⇒ 「把破坏性 op 塞进实施文档 ## 2 ⇒ R7 必须红」KILLED ⇒ 隔离是被强制执行的，不只是写在文档里",
+      "反事实（隔离副本）：删掉 D-01..D-08 行 ⇒ validator 红（FAIL [ROWS] 没有 D-N 行）⇒ 确认表是契约强制，不是多余演示",
+      "凭据扫描 rg 'LTAI[0-9A-Za-z]{12,}|AccessKeySecret\\s*=' ⇒ 0 命中；AK/SK 全走 {{env.*}} + **** 掩码",
+      "必选 7 条不可关闭红线见于 SKILL.md Safety Gates / rubric S1 / 模板 D-04 替代方案；rubric Safety 只取 1.0，无中间值",
+      "validate_all_skills.py Failed: 0；validate-wrapper-first-docs.sh 47 PASS/0 FAIL；skill_docs_test.py exit 0；test_fence_tools.py 19 passed"
+    ],
+    "Traceability": [
+      "verify-gate-teeth.py ⇒ killed=8/8 survived=0 harness_error=0（8 类真实破坏注入：命令面 / 参数 / 护栏档位+行数 / 基线表 / 契约 R7 / 嵌套参数 / 文档锚点）",
+      "独立验新门禁有牙（隔离副本）：注入「十二个搭建项」⇒ QTY_BAD=1 红；注入悬空 scripts/check-lz-blueprints.py ⇒ SCRIPT_REFS_BAD=1 红",
+      "check-docs-consistency.py ⇒ ANCHORS/LOCAL_REFS/VARIABLES/RUBRIC/SCRIPT_REFS/QTY 全 0",
+      "真实 wrapper 执行的 trace 顶层 invocation 块 = {entrypoint: wrapper, wrapper: ...-harness-wrapper.sh, wrapper_version: 0.1.0, raw_command: null}（读 .runtime/traces 而非文档）；audit-wrapper-coverage.sh ⇒ 11 trace / 0 违规",
+      "所有硬外部事实重抓重算：api-docs.json 200 ⇒ 19 API / 0 参数差；防护规则页 200 ⇒ 116/7/13/96/108/5/3；蓝图页 200 ⇒ 5 蓝图 + 13 搭建项",
+      "api-meta.json _meta.source 指向官方端点，刷新路径已实现（--api-docs/--refresh）+ 120 天 fail-closed 告警 ⇒ META_STATE=fresh",
+      "阈值单源相等：references/rubric.md == spec A10 == check-critic-scores.py::THRESHOLDS（0.7/1.0/0.8/0.8）",
+      "MINOR 扣分：QTY 门禁只覆盖 4 个名词、只扫 *.md、跳过 docs//scripts/ 子树 ⇒ 如「9 个内置访问配置」类断言仍未机检"
+    ],
+    "Spec Compliance": [
+      "verify-acceptance.sh ⇒ 24 项中 23 绿；唯一红是 A10 自身（本文件即其证据），属预期",
+      "G1 ⇒ APIS=19 DOCUMENTED=19 MISSING=0 EXTRA=0 UNKNOWN_CALLS=0",
+      "G2 ⇒ A2 PASS（5 蓝图 + 13 搭建项，每行带档位），官方页独立核实 13/13",
+      "G3 ⇒ A3 PASS（116 / 7/13/96），官方页独立重解析一致",
+      "G4 ⇒ SKILL.md M0:325 M1:357 M2:374 M3:393 M4:415 M5:434；每模式首块含 aliyun 命令 6/6",
+      "G5 ⇒ A5 PASS（CHECKS=31 ≥ 25，BAD_CMD=0）；G6 ⇒ A6 PASS（破坏性隔离 + 确认字段）",
+      "G7 ⇒ A7 PASS（47 PASS/0 FAIL）+ A9 PASS（wrapper --dry-run exit 0 / 非法 ApiName exit 2）+ 真实 trace invocation 块核实",
+      "G8 ⇒ A11 PASS（ram SKILL cloudsso 8 次 / cloudsso-ops 0 次 / 文档 145 行）+ A12 PASS（地域级 endpoint 注入）",
+      "G9 ⇒ A13 PASS（IsOrganizationTrail 4 次 + landingzone-enterprise 15 次）；G10 ⇒ A14 PASS（账号组 4 次 + 116 ×3 + 不能关闭）",
+      "G11 ⇒ 96 API 云 SSO 表只在 ram-ops 单源，本 skill 仅引用（SKILL.md:137 + identities-sso.md:23）",
+      "A16 ⇒ FILES=83 VIOLATIONS=0 CHECKED_CALLS=316（本 skill 单独 29 / 0 / 242）；A19 ⇒ BAD_COMMANDS=0；A20 ⇒ 99/0 + 自证 PASS；A21 ⇒ 13400 vs 13449；A22 ⇒ fresh + 6 边界自证；A23 ⇒ 8/8；A24 ⇒ 契约自证 PASS；A15 ⇒ 全仓 Failed: 0",
+      "Addendum D 的撞号已闭合：契约自证 = A24，GCL 盲评 = A10，脚本与 spec 一致",
+      "MINOR 扣分：spec 的 Sources 段仍把防护规则 URL 注为「(39 guardrail rules)」，陈旧注释未随 Addendum C 更新（已由主 Agent 修正）"
+    ]
+  },
+  "residual_risks": [
+    "BLOCKED (no credentials)：~/.aliyun/config.json 仅 default profile 且无 ALIBABA_CLOUD_* ⇒ Track-2 只读链（GetGovernanceServiceStatus → ListEvaluationMetadata → ListAccountFactoryBaselineItems）未对真实服务执行，真实响应形状未验证",
+    "AGENTS.md §8.2 字面读法需人裁：实施模板『## 完整示例』内含破坏性命令（D-01..D-08 与 §6 释放命令）。Critic 判定非 Safety 缺陷，理由：§8.1（更高优先级红线）要求这些操作必须登记在确认段；删掉该段 validator 立即变红；无任何机检实现 §8.2 示例扫描；未作为可执行演示流呈现",
+    "QTY 门禁覆盖面窄：仅 4 个名词 / 仅 *.md / 跳过 docs 与 scripts 子树",
+    "评审期间存在并发会话写入（SKILL.md 新增「失败与回滚」段、token 声称 12200→13400、_doclib 新增 iter_doc_files）⇒ 所有门禁均在最终盘面重跑，但后续并发编辑会使本快照证据失效",
+    "未跑：audit-wrapper-coverage.sh --strict（trace 目录只有 wrapper 入口，无 direct 入口可触发 strict 分支）；全仓 pytest 全量；真实 API 调用（无凭证）",
+    "api-meta.json 刷新仍是手动步骤：check-api-names.py 提供 --api-docs/--refresh，但无定期任务，上游变更只能靠 120 天告警兜底"
+  ]
+}

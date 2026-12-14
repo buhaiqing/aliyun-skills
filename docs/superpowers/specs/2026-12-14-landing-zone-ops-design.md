@@ -6,7 +6,7 @@
   - `https://www.alibabacloud.com/help/zh/cgc/` (doc tree)
   - `https://www.alibabacloud.com/help/zh/cgc/getting-started/build-a-landing-zone-2`
   - `https://www.alibabacloud.com/help/zh/cgc/user-guide/build-a-landing-zone-1` (blueprints + build items)
-  - `https://www.alibabacloud.com/help/zh/cgc/user-guide/configure-protection-rules-in-a-centralized-manner` (39 guardrail rules)
+  - `https://www.alibabacloud.com/help/zh/cgc/user-guide/configure-protection-rules-in-a-centralized-manner` (116 条防护规则；初版误标 39，见 Addendum C#1)
   - `https://www.alibabacloud.com/help/zh/cgc/user-guide/deliver-audit-logs-in-a-unified-manner`
   - `https://www.alibabacloud.com/help/zh/cgc/user-guide/create-an-account` (account factory)
   - `https://www.alibabacloud.com/help/zh/cgc/user-guide/configure-identities-and-permissions` (CloudSSO templates)
@@ -36,8 +36,10 @@
 
 **验收条件**
 
-- A1 `rg -c '^\| `[A-Z][A-Za-z]+` \|' alicloud-landing-zone-ops/references/api-sdk-usage.md` 统计行数 = 19，且与 `api-docs.json` 的 19 个 apiName 逐一对应（脚本比对，差集为空）。
-- A2 `alicloud-landing-zone-ops/references/blueprints-and-build-items.md` 含 5 个蓝图名 + 12 个搭建项名；`rg -c '必选|推荐|可选'` 覆盖每个搭建项行。
+- A1 治理域 19 个 API 在文档中全部出现、且没有多写的：`python3 alicloud-landing-zone-ops/scripts/check-cgc-api-coverage.py`
+  ⇒ `APIS=19 DOCUMENTED=19 MISSING=0 EXTRA=0 UNKNOWN_CALLS=0`。
+  （原判据写 `rg -c '^\| `[A-Z][A-Za-z]+` \|' … = 19` 是错的：该文件表格首列是参数名，实测得 14；语义判据在脚本里。）
+- A2 `alicloud-landing-zone-ops/references/blueprints-and-build-items.md` 含 5 个蓝图名 + 13 个搭建项名；`rg -c '必选|推荐|可选'` 覆盖每个搭建项行。
 - A3 防护规则表行数 = 116，且三档分布为 `必选=7 / 推荐=13 / 可选=96`；`python3 alicloud-landing-zone-ops/scripts/check-guardrail-rules.py` exit 0 输出这三个数。
 - A4 SKILL.md 含 M1–M5 五段，每段首条为 bash 围栏代码块且含 `aliyun` 或委托 skill 名；`rg -c '^### M[1-5] ' SKILL.md` = 5。
 - A5 `references/lz-baseline-checks.md` 断言条数 ≥25，每条行内含 `` ` `` 包裹的命令；`python3 scripts/check-lz-baseline-table.py` exit 0。
@@ -100,7 +102,8 @@
 - 不实现控制台向导自动化（浏览器自动化不在本仓能力面）。
 - 不覆盖云治理中心的"联系人设置 / 解决方案库 / 专家服务"等纯控制台功能（仅在 SKILL.md 一句指路）。
 - 不做 AI 治理成熟度检测的 AI 工作负载专项编排（只做"两套检测并存 + 分别取数"）。
-- 不修改 `alicloud-config-ops` / `alicloud-actiontrail-ops` 等被委托 skill。
+- 不修改 `alicloud-config-ops` / `alicloud-actiontrail-ops` 等被委托 skill 的**执行语义**；
+  Addendum B 授权的**引用文档补全**（`multi-account-delivery.md`、`aggregator-and-lz-guardrails.md`）不在此限。
 
 ## Further Notes
 
@@ -132,7 +135,7 @@
 - A15 A1–A10 不回归：`scripts/validate-wrapper-first-docs.sh` FAIL=0。
 - A16 文档里出现的所有 `aliyun <product> <Api>` 都真实存在：`python3 alicloud-landing-zone-ops/scripts/check-api-names.py` ⇒ `UNKNOWN=0`。
 - A17 文档内部一致性（跨文件锚点 / GCL 模板变量已声明 / rubric 阈值同值）：`python3 alicloud-landing-zone-ops/scripts/check-docs-consistency.py` ⇒ `ANCHORS_BAD=0 VARIABLES_BAD=0 RUBRIC_BAD=0`。
-- A18 全部验收一次跑完：`bash alicloud-landing-zone-ops/scripts/verify-acceptance.sh` ⇒ `SUMMARY pass=18 fail=0`。
+- A18 全部验收一次跑完：`bash alicloud-landing-zone-ops/scripts/verify-acceptance.sh` ⇒ `SUMMARY pass=24 fail=0`（项数随 Addendum D 递增；以脚本输出为准）。
 
 ## Addendum C — 2026-12-14 实施期事实纠偏（spec↔code 对齐）
 
@@ -149,3 +152,19 @@
 | 7 | — | 配置审计账号组 CRUD 属 2020-09-07 面，CLI 无写覆盖 | cli-usage 增 4.6 节：读用 CLI、写走 Go SDK，禁止编造 `aliyun config CreateAggregator` |
 
 新增交付物（原 spec 未列）：`assets/deliverable-contract.yaml`（交付契约单一事实源）、`assets/intake.yaml`（UX U1 输入表单）、`references/output-assessment-template.md`、`references/output-implementation-template.md`、`references/sdk-integration.md`、`scripts/check-deliverable-contract.py`（R1–R11，自证 5 条注入全 KILLED）、`scripts/check-cgc-api-coverage.py`（19 API 表 + 全 skill 调用点防编造）、`scripts/ensure-aliyun-cli.sh`（版本/能力/插件自检 + `--fix`）、`scripts/check-lz-baseline-table.py`、`scripts/harness-lib.sh` + 两个 wrapper。
+
+## Addendum D — 2026-12-14 r3 加固后 spec↔code 再对齐
+
+r3（门禁有牙自证 + 独立 Critic）新增了验收项与脚本，spec 的 A 面必须同步，否则「spec 说 A18 全绿、脚本跑 A24」就是新的漂移源（Spec 轴评审 2026-12-14 指出）。
+
+| # | 新增 | 为什么必须存在（触发它的真实缺陷） |
+|---|---|---|
+| A19 | `check-cli-surface.py` | OpenAPI 名字 ≠ CLI 命令名：`aliyun governance ListEnrolledAccounts` 报 `not a valid api`，真实命令是 kebab-case；`config` 插件根本没有账号组命令 |
+| A20 | `check-cli-dryrun.py`（**从文档全量抽取**） | 旧版 6 条硬编码样本漏掉全部嵌套参数缺陷；现抽取 99 条逐条 `--cli-dry-run` |
+| A21 | `check-doc-budget.py` | frontmatter 声称 `~9000 tokens`，tiktoken 实测 13049（偏 45%）；无人看守的数字必然漂 |
+| A22 | `api-meta.json` 时效（并入 `check-api-names.py`） | 旧的只打印 `META_GENERATED`，无告警；现超 120 天即 fail-closed |
+| A23 | `verify-gate-teeth.py` | 「门禁全绿」不等于「门禁有牙」：8 例真实破坏注入必须全部 KILLED |
+| A24 | 契约 validator 自证（原**误标为 A10**） | A10 在 spec 里是 GCL 4 维盲评；撞号导致 A10 报 PASS 却与盲评无关 |
+| A10（真） | `check-critic-scores.py` + `docs/superpowers/audit/lz-critic-scores.json` | 4 维分数必须有落盘战绩；缺文件 ⇒ `UNVERIFIED` 而非通过 |
+| M0 | SKILL.md 主入口模式 | 用户诉求原文要求「产出评估结果文档 + 具体实施文档」，spec 原文未单列，实施期补为 M0 |
+| 门禁补强 | `check-docs-consistency.py` 增 `SCRIPT_REFS_BAD` / `QTY_BAD` | 「十二个搭建项」标题与表格 13 行并存，却 `RUBRIC_BAD=0` 全绿；悬空引用 `scripts/check-lz-blueprints.py` 也不存在 |

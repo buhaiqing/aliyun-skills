@@ -9,10 +9,10 @@
 #     · 静态门禁：本脚本 A1（离线比对内置基线与 references/api-sdk-usage.md）。
 #     · 交付前/CI 实时：加 --api-docs <file> 与官方元数据比对；文档 API 表变更后必须重跑。
 #   check-deliverable-contract.py   LZ 评估/实施双文档交付契约 R1–R11。
-#     · 静态门禁：本脚本 A10 只跑 --self-test（反例注入自证）。
+#     · 静态门禁：本脚本 A24 只跑 --self-test（反例注入自证）。
 #     · 生成交付文档后（SKILL.md M6）：对真实产物跑
 #       `python3 scripts/check-deliverable-contract.py --assessment <a> --implementation <i>`
-#       且 exit 0 才可交付；A10 通过不代表真实文档已过契约。
+#       且 exit 0 才可交付；A24 通过不代表真实文档已过契约。
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_DIR="$(dirname "$SCRIPT_DIR")"
@@ -71,8 +71,12 @@ chk A9 "脚本语法与 wrapper 三态退出码" bash -c '
   bash $w --dry-run GetGovernanceServiceStatus >/dev/null 2>&1; [ $? -eq 0 ] || exit 1
   bash $w getStatus >/dev/null 2>&1; [ $? -eq 2 ] || exit 1'
 
-# A10 交付契约 validator 自证（含反例注入）
-chk A10 "交付契约 R1–R11 + 注入反例" bash -c 'python3 alicloud-landing-zone-ops/scripts/check-deliverable-contract.py --self-test 2>&1 | tail -1 | grep -q "PASS"'
+# A24 交付契约 validator 自证（含反例注入）——原误标为 A10，与 spec 的 GCL 4 维 A10 撞号
+chk A24 "交付契约 R1–R11 + 注入反例" bash -c 'python3 alicloud-landing-zone-ops/scripts/check-deliverable-contract.py --self-test 2>&1 | tail -1 | grep -q "PASS"'
+
+# A10 GCL Critic 4 维盲评战绩（Correctness/Safety/Traceability/Spec Compliance）
+#     证据必须是**独立 Critic** 落盘的 JSON；缺文件或缺维度 ⇒ fail-closed（不静默当通过）
+chk A10 "GCL 4 维盲评战绩（critic-scores JSON）" python3 "$SKILL_DIR/scripts/check-critic-scores.py"
 
 # A11 云 SSO 并入 ram-ops
 chk A11 "云 SSO 归 ram-ops（无悬空委派）" bash -c '

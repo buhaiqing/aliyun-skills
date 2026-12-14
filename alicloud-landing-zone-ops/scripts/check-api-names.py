@@ -30,6 +30,8 @@ import sys
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _doclib import iter_doc_files  # noqa: E402
 REPO_ROOT = SKILL_ROOT.parent
 META_ASSET = SKILL_ROOT / "assets" / "api-meta.json"
 
@@ -326,8 +328,7 @@ def main() -> int:
     checked = 0
     checked_calls = 0
     for root in map(Path, args.paths):
-        files = [p for p in root.rglob("*")
-                 if p.suffix in {".md", ".sh", ".yaml", ".json"} and ".runtime" not in str(p) and not p.name.endswith(("-meta.json", "-surface.json"))]
+        files = iter_doc_files(root)
         for f in files:
             viol, n = check_file(f, meta, root, gov_surface)
             bad.extend(viol)

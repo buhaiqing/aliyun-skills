@@ -82,3 +82,30 @@ def bad_cli_calls(text: str, surf: dict[str, set[str]]) -> list[tuple[str, str, 
         if not (candidates & known):
             out.append((dom, cmd, m.group(0)))
     return out
+
+
+# ---------------------------------------------------------------------------
+# 文档遍历 + 排除集：单一实现。此前 5 个 checker 各写一份 rglob + 各自排除
+# （有的排 .runtime、有的还排 *-meta.json/*-surface.json），造成同一份文档
+# 在不同门禁里结论不一致。
+# ---------------------------------------------------------------------------
+DOC_SUFFIXES = {".md", ".sh", ".yaml", ".yml", ".json"}
+EXCLUDE_DIR_PARTS = (".runtime/", "node_modules/", "/.git/")
+EXCLUDE_FILE_SUFFIX = ("-meta.json", "-surface.json")
+
+
+def iter_doc_files(root: _Path, suffixes: set[str] | None = None) -> list[_Path]:
+    """遍历需要被门禁检查的文档文件（相对路径过滤，避免误伤 assets 数据源）。"""
+    wanted = suffixes or DOC_SUFFIXES
+    out: list[_Path] = []
+    root = _Path(root)
+    for f in root.rglob("*"):
+        s = str(f)
+        if any(x in s for x in EXCLUDE_DIR_PARTS):
+            continue
+        if f.suffix not in wanted:
+            continue
+        if f.name.endswith(EXCLUDE_FILE_SUFFIX):
+            continue
+        out.append(f)
+    return sorted(out)

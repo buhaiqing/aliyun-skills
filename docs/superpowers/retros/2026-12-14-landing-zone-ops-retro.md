@@ -385,3 +385,58 @@ python3 alicloud-landing-zone-ops/scripts/check-cli-surface.py      # BAD_COMMAN
 python3 alicloud-landing-zone-ops/scripts/verify-gate-teeth.py      # killed=8/8 survived=0
 bash alicloud-landing-zone-ops/scripts/verify-acceptance.sh         # pass=23 fail=0
 ```
+
+## 16. 两轴 code review（Standards + Spec）与 4 维盲评收口
+
+### 16.1 Spec 轴（独立 reviewer，`opencode-go/deepseek-v4.1-flash`）：5 条全部成立
+
+| # | 发现 | 我的复算 | 处置 |
+|---|---|---|---|
+| 1 | `blueprints-and-build-items.md:22` 标题「**十二**个搭建项」，表格 13 行 | A2 判据统计 13；脚注自相矛盾（先写 12 项，括号里算出 13） | 改「十三个」+ 重写脚注 |
+| 2 | 门禁对中文数字无牙（`RUBRIC_BAD=0` 却放过 12/13） | 注入「十二」⇒ 原门禁全绿 | 新增 `QTY_BAD`（权威常量 13/5/116/31 + 子集语义豁免）；反证改回「十二」⇒ 红 |
+| 3 | 脚注引用 `scripts/check-lz-blueprints.py` —— **文件不存在** | `ls scripts/` 无此文件 | 删悬空引用；新增 `SCRIPT_REFS_BAD` 扫脚本路径引用 |
+| 4 | **A10 撞号**：spec 的 A10 是 GCL 4 维盲评，脚本却用 A10 跑契约自证 | 逐行确认 | 契约自证 → **A24**；真 A10 = `check-critic-scores.py` |
+| 5 | SPEC-WRONG：A1 正则实测 14≠19；A18 pass=18 已过期；正文 12 vs Addendum 13；Out of Scope 与 Addendum B 冲突 | 全部复算 | 追加 **Addendum D**（A19–A24 + M0 + 门禁补强），改正 A1/A2/A18/Out-of-Scope/Sources 的 `(39 guardrail rules)` |
+
+### 16.2 Standards 轴（原派 subagent 被打断无产出 ⇒ 主 Agent 接手自审）
+
+| 条款 | 结果 |
+|---|---|
+| §2.1 R-N1/N2/N3（prompt 文件分离 / ASCII 文件名 / 占位符闭合） | ✅ |
+| §2 内容分层（SKILL=What、refs=How） | ✅ SKILL.md 参数表仅 2 行且属 Safety Gates；9 个 E-* 错误码全在 troubleshooting |
+| §6 凭据 / §8.2 示例无破坏性 op | ✅ 0 命中 |
+| §10 QG1 边界 <1024 | ✅ description 645 字符 |
+| §15.8 wrapper-first | ✅ 声明 6 处 + 两个 wrapper |
+| §3 Operation Pattern 四段 | ❌ **M0–M5 无 Recover 段**（逐段扫描：期望输出 5/6，失败处置 0/6）⇒ 新增 `## 失败与回滚（M0–M5 共用）` 表 |
+| smell: Duplicated Code | ❌ 5 个 checker 各写 `rglob` + **各自不同排除集**（同文档不同结论，Critic 曾被 `.runtime` trace 误报）⇒ 下沉 `_doclib.iter_doc_files()` |
+
+### 16.3 4 维盲评（`minimax-cn`，异 provider）：PASS
+
+```
+Correctness 0.92 / Safety 1.00 / Traceability 0.86 / Spec Compliance 0.88   verdict=PASS
+```
+战绩落盘 `docs/superpowers/audit/lz-critic-scores.json`，由 `check-critic-scores.py` 机检（7 条自证：同 provider / verdict≠PASS / Safety<1.0 / 缺维度 / 缺 evidence 全部 KILLED）。
+
+### 16.4 Critic 的 3 条 MINOR 我全部复算并修
+
+| MINOR | 复算 | 处置 |
+|---|---|---|
+| `guardrail-rules.md` 把页面原始 sha 当复算锚点，**不可重现** | 两次 curl 同 106527 B、不同 sha，`diff` 仅 4 行（traceid/trid/asid）；curl vs urllib 归一化后仍不同 | 锚点改为**解析分布**（116 + 7/13/96 + 108/5/3），并加 `--url` 联网复核入口（实测 `MATCH=yes`） |
+| 战绩文件路径 `skill/docs/...` 不符仓约定（AGENTS.md §1 无 docs/） | `ls alicloud-landing-zone-ops/` 无 docs/ | DEFAULT 改到仓根 `docs/superpowers/audit/` |
+| QTY 门禁只覆盖 4 个名词、只扫 `*.md`、跳过 docs/scripts 子树 | 读代码确认 | 保留窄口径（**宁可窄而真，不要宽而假**），在 retro 与 JSON 的 residual_risks 显式登记覆盖边界 |
+
+### ✅ 新增规则
+
+**锚点必须能在同一客户端里被重新算出来。** 官方页面/接口若每次请求注入追踪标识（`traceid`/`trid`/`asid`），**原始字节 sha 永远不可复现**，把它写成「复算锚点」等于伪造可追溯性。正确做法：只锚定**解析后的语义事实**（数量分布/枚举集合），并把重解析过程做成命令（`--url`）。
+
+**验收编号是契约，不是序号。** A10 被借给别的检查后，`A10 PASS` 与 spec 的「4 维盲评」完全脱钩 —— 一旦序号可以复用，验收表就退化成「有 24 个绿色」这种无信息断言。改编号必须同步 spec（Addendum），否则 spec↔code 漂移必然复发。
+
+### 复算
+
+```bash
+bash alicloud-landing-zone-ops/scripts/verify-acceptance.sh     # SUMMARY pass=24 fail=0
+python3 alicloud-landing-zone-ops/scripts/check-critic-scores.py # DIMS_OK=4/4
+python3 alicloud-landing-zone-ops/scripts/check-docs-consistency.py # 六项全 0（新增 SCRIPT_REFS/QTY）
+python3 alicloud-landing-zone-ops/scripts/verify-gate-teeth.py  # killed=8/8
+python3 alicloud-landing-zone-ops/scripts/check-guardrail-rules.py --url <官方页>  # MATCH=yes
+```

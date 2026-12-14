@@ -1,7 +1,8 @@
 # 防护规则（云治理中心统一配置 / 配置审计执行）
 
 > 源：`https://www.alibabacloud.com/help/zh/cgc/user-guide/configure-protection-rules-in-a-centralized-manner`（2026-12-14 抓表，**116 条**）。
-> 可复算：抓取快照 SHA-256 `d67d0f96a70985dac80304a1679462824b0f7673d1bfb4c49cc3b9d5f490d8b0`（同一 URL 重新抓取后解析 `<table>` 行数即可复核；服务端内容变更时该 sha 会变，届时同步更新 EXPECT_* 基线）。机检：`python3 scripts/check-guardrail-rules.py` 必须输出 `RULES=116 TIERS=7/13/96`。
+> 可复算口径（**不要**用页面字节 sha 当锚点）：官方页面每次请求都会注入埋点标识（`traceid` / `trid` / `asid`），且不同 HTTP 客户端（curl / urllib）返回的字节也不同 —— 2026-12-14 实测三次均不同。稳定的锚点是**解析出的分布**：总量 116 + 三档 7/13/96 + 作用节点 108/5/3。
+> 复核：`python3 scripts/check-guardrail-rules.py --url <页面 URL>`（重新抓取 + 重新解析 + 比对分布）；离线：`python3 scripts/check-guardrail-rules.py` 必须输出 `RULES=116 TIERS=7/13/96`。
 
 ## 1. 三档语义
 

@@ -32,7 +32,7 @@ metadata:
   api_profile: "Governance 2021-01-20 (RPC)"
   gcl_classification: required
   gcl_max_iter: 5
-  token_budget_estimate: "~12200 tokens SKILL.md; ~22100 with core-concepts+rubric+prompt-templates"
+  token_budget_estimate: "~13400 tokens SKILL.md; ~23300 with core-concepts+rubric+prompt-templates"
   references_index:
     - path: "references/core-concepts.md"
       load_condition: "always"
@@ -464,6 +464,21 @@ aliyun governance generate-evaluation-report
 - 幂等探测与只读校验同样走 wrapper，不做例外。
 - 仅测试场景可通过 `_SKILLOPT_SKIP_WRAPPER_CHECK=1` 绕过，且必须在该轮报告里标注。
 
+## 失败与回滚（M0–M5 共用，§3 Recover）
+
+每个模式失败时去哪读、做什么，`SKILL.md` 只给指针，细节在 references（单一事实源）：
+
+| 模式 | 失败表现 | 回滚 / 恢复动作 | 细节来源 |
+|---|---|---|---|
+| M0 交付物 | 契约校验 fail（R1–R11 任一） | 按 `check-deliverable-contract.py` 的 `FAIL [R#]` 定位段落补齐；不重写整篇 | `references/output-*-template.md` + `assets/deliverable-contract.yaml` |
+| M1 资格/蓝图 | Pre-flight P1–P6 非 0 | **HALT**，不进入 M2；按 `troubleshooting.md` 对应 E-* 处置 | `references/troubleshooting.md` |
+| M2 骨架 | 资源夹/账号已存在或创建失败 | 幂等探测命中 ⇒ 记 `reused=true` 跳过；`EntityNotExists.Folder` 复核 ParentFolderId 后重跑单步 | `references/cli-usage.md` |
+| M3 账号工厂 | 开号 `Failed` / 基线应用失败 | 读 `GetEnrolledAccount` 的 `Message`；基线项用 `UpdateAccountFactoryBaseline` 覆盖，不删重建 | `references/account-factory.md` |
+| M4 护栏/审计 | 规则未生效 / 日志未进 Logstore | 只停用非必选档；投递链路按 actiontrail 的跨账号授权逐步复核 | `references/lz-baseline-checks.md` · `alicloud-actiontrail-ops/references/multi-account-delivery.md` |
+| M5 巡检/漂移 | 基线断言 gap | 逐条按断言表的「失败处置」列整改；`blocked` 不计入 `ok` | `references/lz-baseline-checks.md` |
+
+> 破坏性动作一律走 `## Safety Gates`：先会话内显式确认，再执行；回滚命令本身必须可执行（不写「恢复原状」这类无判据措辞）。
+
 ## Safety Gates（§8.1 硬规则）
 
 | 破坏性 op | 风险 | 要求 |
@@ -541,8 +556,9 @@ aliyun governance generate-evaluation-report
 | CLI 命令面（5 产品域） | `python3 scripts/check-cli-surface.py` | `BAD_COMMANDS=0` |
 | 治理命令 dry-run 冒烟 | `python3 scripts/check-cli-dryrun.py --self-test` | 6 条 PASS + 非法参数 KILLED |
 | SKILL.md token 声称值 vs 实测 | `python3 scripts/check-doc-budget.py` | `verdict=ok`（tiktoken 实测，±10%） |
-| 门禁有牙（7 例真实破坏注入） | `python3 scripts/verify-gate-teeth.py` | `killed=7/7` |
-| **一次跑完 23 项验收** | `bash scripts/verify-acceptance.sh` | `SUMMARY pass=23 fail=0` |
+| 门禁有牙（8 例真实破坏注入） | `python3 scripts/verify-gate-teeth.py` | `killed=8/8` |
+| GCL 4 维盲评战绩 | `python3 scripts/check-critic-scores.py` | `DIMS_OK=4/4`（证据 `docs/superpowers/audit/lz-critic-scores.json`） |
+| **一次跑完 24 项验收** | `bash scripts/verify-acceptance.sh` | `SUMMARY pass=24 fail=0` |
 
 > 所有 check 脚本都带反例自证（`--self-test` 或注入说明）：改错一个 API 名/枚举值/锚点必须报红；报绿不代表检查有效，必须能看到对应注入被杀。
 

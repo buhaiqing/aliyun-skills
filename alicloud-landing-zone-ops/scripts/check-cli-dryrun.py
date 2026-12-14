@@ -26,6 +26,8 @@ import sys
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _doclib import iter_doc_files  # noqa: E402
 REGION = "cn-hangzhou"
 SKIP_MARKERS = ("❌", "误写", "错误示例", "反例", "禁止使用", "wrong example")
 SKIP_PATH_HINTS = ("retros", "docs/superpowers", "audit-results", ".runtime")
@@ -126,7 +128,7 @@ def scan(paths: list[Path]) -> tuple[list[str], int, int]:
     failures: list[str] = []
     checked = skipped = 0
     for root in paths:
-        for f in root.rglob("*.md"):
+        for f in iter_doc_files(root, {".md"}):
             if any(h in str(f) for h in SKIP_PATH_HINTS):
                 continue
             for lineno, raw in extract_commands(f):
