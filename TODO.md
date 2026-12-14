@@ -4,6 +4,7 @@
 
 - ✅ Add Alibaba Cloud Cloud Enterprise Network (CEN/云企业网) operations skill: `alicloud-cen-ops`
 - ✅ Add Alibaba Cloud Landing Zone orchestration skill: `alicloud-landing-zone-ops` v1.0.0 (云治理中心 Governance 2021-01-20 全 19 API + 5 蓝图/13 搭建项 + 116 条防护规则 + 账号工厂 + 治理成熟度检测；M0 诉求→评估/实施双文档，契约 `assets/deliverable-contract.yaml` R1–R11 + `check-deliverable-contract.py`；`ensure-aliyun-cli.sh` CLI/插件自检；wrapper-first；云 SSO 并入 ram-ops；GCL required，r1 NO-GO→r2 GO→r3 GO（门禁有牙 8/8 + 文档命令全量 dry-run 99 条）)
+- ✅ Fix (2026-12-14) `alicloud-landing-zone-ops` `check-api-names.py --refresh`: `_meta.generated` 由 `"auto"` 改为 ISO 日期（原值使 meta_age 判 STALE ⇒ 刷新后自家门禁立刻失败）；`--self-test-meta` 加 refresh→meta_age 往返用例（6→7 条），A22 label 同步。TDD RED→GREEN，验收 24/24。
 - ✅ Add Alibaba Cloud Performance Testing Service (PTS/性能测试) operations skill: `alicloud-pts-ops` v1.0.0 (dual-path CLI plugin + SDK, SkillOpt, GCL recommended)
 - ✅ Add Alibaba Cloud DNS (云解析DNS) operations skill: `alicloud-dns-ops` v1.0.0 (dual-path CLI + SDK, SkillOpt, GCL recommended)
 - ✅ Add Alibaba Cloud SSL Certificate (SSL证书) operations skill: `alicloud-cert-ops` v1.0.0

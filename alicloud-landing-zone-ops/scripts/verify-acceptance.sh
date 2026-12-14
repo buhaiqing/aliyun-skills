@@ -110,9 +110,9 @@ chk A17 "锚点 + 模板变量 + rubric 阈值一致性" python3 "$SKILL_DIR/scr
 chk A21 "SKILL.md token 声称值 vs 实测（含 3 次注入自证）" bash -c "python3 $SKILL_DIR/scripts/check-doc-budget.py >/dev/null && python3 $SKILL_DIR/scripts/check-doc-budget.py --self-test | tail -1 | grep -q PASS"
 
 # A22 元数据时效（过期=真失败，非仅打印）+ 边界自证
-chk A22 "api-meta 时效门禁 + 边界自证 6 条" bash -c "python3 $SKILL_DIR/scripts/check-api-names.py >/dev/null && python3 $SKILL_DIR/scripts/check-api-names.py --self-test-meta | tail -1 | grep -q PASS"
+chk A22 "api-meta 时效门禁 + 边界自证 7 条（含 refresh 往返）" bash -c "python3 $SKILL_DIR/scripts/check-api-names.py >/dev/null && python3 $SKILL_DIR/scripts/check-api-names.py --self-test-meta | tail -1 | grep -q PASS"
 
-# A23 门禁有牙：7 例真实破坏注入必须全 KILLED（含 sha 还原校验）
+# A23 门禁有牙：8 例真实破坏注入必须全 KILLED（含 sha 还原校验）
 chk A23 "门禁有牙自证（8 例注入全 KILLED）" bash -c "python3 $SKILL_DIR/scripts/verify-gate-teeth.py | tail -1 | grep -q 'killed=8/8'"
 
 # A19 CLI 命令在插件里真实存在（kebab-case；config 账号组无 CLI）

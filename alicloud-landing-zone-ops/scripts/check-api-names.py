@@ -126,7 +126,8 @@ def load_meta(path: Path) -> dict:
 
 
 def refresh() -> None:
-    slim: dict = {"_meta": {"generated": "auto", "source": "api.aliyun.com/meta/v1"}}
+    # 必须是 meta_age() 可解析的 ISO 日期：写 "auto" 会让刷新后的资产立刻被自家时效门禁判 STALE。
+    slim: dict = {"_meta": {"generated": date.today().isoformat(), "source": "api.aliyun.com/meta/v1"}}
     for key, (prod, ver) in PRODUCTS.items():
         url = f"https://api.aliyun.com/meta/v1/products/{prod}/versions/{ver}/api-docs.json"
         tmp = Path(f"/tmp/_api_meta_{key}.json")
@@ -278,7 +279,7 @@ def self_test(meta: dict) -> int:
 
 
 def self_test_meta() -> int:
-    """meta_age 的边界自证：6 条（含 120/121 边界与两种不可解析）。"""
+    """meta_age 的边界自证：6 条 + refresh→meta_age 往返 1 条。"""
     g = date(2026, 12, 14)
     cases = [
         ("0 天", "2026-12-14", g, ""),
@@ -295,6 +296,26 @@ def self_test_meta() -> int:
         good = got == expect
         ok_all = ok_all and good
         print(f"  {label}: age={age} -> {got or 'fresh'} {'OK' if good else 'FAIL'}")
+
+    # refresh → meta_age 往返：refresh 写出的 generated 必须被自家时效门禁判为新鲜。
+    # 真实回归：refresh 曾写死 "auto"，meta_age 只认 ISO 日期 ⇒ 刷新完立刻自红。
+    import tempfile
+    from unittest.mock import patch
+
+    with tempfile.TemporaryDirectory() as td:
+        fake_asset = Path(td) / "api-meta.json"
+        with patch.object(sys.modules[__name__], "META_ASSET", fake_asset), \
+             patch.object(sys.modules[__name__], "REPO_ROOT", Path(td)), \
+             patch("subprocess.run") as fake_run:
+            fake_run.return_value.returncode = 1  # 抓取全失败，只验写入的 _meta
+            refresh()
+        written = json.loads(fake_asset.read_text(encoding="utf-8"))["_meta"]["generated"]
+        age, rep = meta_age(written, META_MAX_AGE_DAYS, date.today())
+        good = not rep
+        ok_all = ok_all and good
+        print(f"  refresh→meta_age 往返: generated={written!r} age={age} "
+              f"-> {'fresh' if good else rep} {'OK' if good else 'FAIL'}")
+
     print(f"[self-test-meta] {'PASS' if ok_all else 'FAIL'}")
     return 0 if ok_all else 1
 
