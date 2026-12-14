@@ -1,5 +1,7 @@
 #!/bin/bash
-# verify-acceptance.sh — 一次跑完 spec 的 A1–A17 验收项（可复算，供 CI / 交付前自检）
+# verify-acceptance.sh — 一次跑完 spec 的 A1–A17 + A19–A24 验收项（共 24 项；可复算，供 CI / 交付前自检）
+#   注：spec 的 A18 指「全部验收一次跑完」这一元验收本身，不单独对应 chk 行；
+#   A8 拆为 A8a（围栏配对）/ A8b（markdownlint）两个子项，故 chk 行合计 24。
 #
 # 设计：每项只判断"通过/不通过"，不打印中间过程；失败项把复算命令打出来。
 # 退出码：0 全通过 · 1 有失败项
