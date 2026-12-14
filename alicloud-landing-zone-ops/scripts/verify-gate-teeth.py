@@ -5,33 +5,52 @@
 （豁免过宽、判据口径错），所以每次交付前都要问：改坏哪一项该红？改过了吗？真的红了吗？
 
 协议（每例都必须走完 4 步）：
-  ① 记录 sha256 ② 应用变异 ③ 跑门禁，断言 rc!=0 **且** 命中该门禁的特有信号（不是"随便报错"）
-  ④ 还原并断言 sha256 与原文一致 —— 还原失败立即 fail-closed，不继续
+  ① 在私有临时副本中准备一份 pristine 资产 ② 应用变异
+  ③ 跑门禁（cwd=副本），断言 rc!=0 **且** 命中该门禁的特有信号（不是"随便报错"）
+  ④ 丢弃副本 —— 真实仓库文件从未被写入，因此无需还原、无跨实例竞态
 
-⚠ 变异只改文档/资产，不改门禁脚本自身；不写任何形如 `# M4` 的变异标记到仓库。
+⚠ 变异只改副本中的文档/资产，不改门禁脚本自身；不写任何形如 `# M4` 的变异标记到仓库。
+⚠ 每个用例使用独立副本：部分用例共用同一目标文件且锚点重叠，复用副本会让后例锚点命中 0 次。
 
 用法：python3 scripts/verify-gate-teeth.py [--list]
-退出码：0 全部 KILLED · 1 有 SURVIVED/还原失败 · 2 目标文件缺失
+退出码：0 全部 KILLED · 1 有 SURVIVED/harness_error · 2 目标文件缺失
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
+import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = SKILL_ROOT / "scripts"
+IGNORE = shutil.ignore_patterns("__pycache__", ".runtime", ".git")
+CROSS_SKILL_REF = re.compile(r"\.\./\.\./([A-Za-z0-9_-]+)/")
 
 
-def sha(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+def make_work(tmp_root: Path, index: int) -> Path:
+    """创建第 index 个用例的私有工作副本，保留跨 skill 相对链接可解析的目录布局。"""
+    parent = tmp_root / f"case-{index}"
+    work = parent / SKILL_ROOT.name
+    shutil.copytree(SKILL_ROOT, work, ignore=IGNORE)
+    # identities-sso.md 含 ../../alicloud-ram-ops/... 链接。缺兄弟目录时 docs-consistency
+    # 门禁在 pristine 副本上即红，case 8 会变成恒真假绿。只复制被引用的兄弟 skill，
+    # 不用符号链接——避免未来门禁经 REPO_ROOT 相对路径写穿回真实仓库。
+    refs: set[str] = set()
+    for md in work.rglob("*.md"):
+        refs.update(CROSS_SKILL_REF.findall(md.read_text(encoding="utf-8", errors="ignore")))
+    for name in refs:
+        sibling = SKILL_ROOT.parent / name
+        if sibling.is_dir() and sibling != SKILL_ROOT:
+            shutil.copytree(sibling, parent / name, ignore=IGNORE)
+    return work
 
 
-def run_gate(args: list[str]) -> tuple[int, str]:
-    r = subprocess.run([sys.executable, *args], capture_output=True, text=True, cwd=SKILL_ROOT)
+def run_gate(args: list[str], cwd: Path = SKILL_ROOT) -> tuple[int, str]:
+    r = subprocess.run([sys.executable, *args], capture_output=True, text=True, cwd=cwd)
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
@@ -74,7 +93,8 @@ CASES = [
     Case(
         "护栏表格：删掉第 116 行 ⇒ RULES 116→115",
         "references/guardrail-rules.md",
-        "| 116 | PolarDB实例IP白名单禁止设置为全网段 | 可选 | 资源目录全局 | PolarDB实例IP白名单未设置为0.0.0.0/0，视为“合规”。 |",
+        "| 116 | PolarDB实例IP白名单禁止设置为全网段 | 可选 | 资源目录全局 | "
+        "PolarDB实例IP白名单未设置为0.0.0.0/0，视为“合规”。 |",
         "",
         ["scripts/check-guardrail-rules.py"],
         "RULES=",
@@ -125,34 +145,27 @@ def main() -> int:
         return 0
 
     results = []
-    for c in CASES:
-        target = SKILL_ROOT / c.target
-        if not target.exists():
-            print(f"HARNESS_ERROR {c.name}: 目标不存在 {c.target}")
-            return 2
-        original = target.read_bytes()
-        before = hashlib.sha256(original).hexdigest()
-        text = original.decode("utf-8")
-        hits = text.count(c.old)
-        if hits != 1:
-            # 不是"被杀"，是变异点没建模对 —— 必须单独区分（否则会假绿）
-            print(f"HARNESS_ERROR {c.name}: 变异锚点在 {c.target} 命中 {hits} 次（需恰好 1 次）")
-            results.append((c.name, "harness_error", ""))
-            continue
-        try:
-            target.write_text(text.replace(c.old, c.new, 1), encoding="utf-8")
-            rc, out = run_gate(c.gate)
+    with tempfile.TemporaryDirectory(prefix="lz-teeth-") as td:
+        for index, c in enumerate(CASES):
+            work = make_work(Path(td), index)
+            target = work / c.target
+            if not target.exists():
+                print(f"HARNESS_ERROR {c.name}: 目标不存在 {c.target}")
+                return 2
+            text = target.read_bytes().decode("utf-8")
+            hits = text.count(c.old)
+            if hits != 1:
+                # 不是"被杀"，是变异点没建模对 —— 必须单独区分（否则会假绿）
+                print(f"HARNESS_ERROR {c.name}: 变异锚点在 {c.target} 命中 {hits} 次（需恰好 1 次）")
+                results.append((c.name, "harness_error", ""))
+                continue
+            target.write_bytes(text.replace(c.old, c.new, 1).encode("utf-8"))
+            rc, out = run_gate(c.gate, cwd=work)
             killed = rc != 0 and c.signal in out
             results.append((c.name, "killed" if killed else "survived", out.splitlines()[0] if out else ""))
             print(f"{'KILLED  ' if killed else 'SURVIVED'} {c.name}  => rc={rc} signal={c.signal!r}")
             if not killed:
                 print(f"         实际输出首行: {out.splitlines()[0] if out else '<empty>'}")
-        finally:
-            target.write_bytes(original)
-            after = sha(target)
-            if after != before:
-                print(f"RESTORE_FAIL {c.target}: {before[:12]} -> {after[:12]}")
-                return 1
 
     killed_n = sum(1 for _, s, _ in results if s == "killed")
     survived = [n for n, s, _ in results if s == "survived"]
@@ -163,3 +176,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

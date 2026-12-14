@@ -1,7 +1,7 @@
 #!/bin/bash
-# verify-acceptance.sh — 一次跑完 spec 的 A1–A17 + A19–A24 验收项（共 24 项；可复算，供 CI / 交付前自检）
+# verify-acceptance.sh — 一次跑完 spec 的 A1–A17 + A19–A25 验收项（共 25 项；可复算，供 CI / 交付前自检）
 #   注：spec 的 A18 指「全部验收一次跑完」这一元验收本身，不单独对应 chk 行；
-#   A8 拆为 A8a（围栏配对）/ A8b（markdownlint）两个子项，故 chk 行合计 24。
+#   A8 拆为 A8a（围栏配对）/ A8b（markdownlint）两个子项，故 chk 行合计 25。
 #
 # 设计：每项只判断"通过/不通过"，不打印中间过程；失败项把复算命令打出来。
 # 退出码：0 全通过 · 1 有失败项
@@ -114,8 +114,11 @@ chk A21 "SKILL.md token 声称值 vs 实测（含 3 次注入自证）" bash -c 
 # A22 元数据时效（过期=真失败，非仅打印）+ 边界自证
 chk A22 "api-meta 时效门禁 + 边界自证 7 条（含 refresh 往返）" bash -c "python3 $SKILL_DIR/scripts/check-api-names.py >/dev/null && python3 $SKILL_DIR/scripts/check-api-names.py --self-test-meta | tail -1 | grep -q PASS"
 
-# A23 门禁有牙：8 例真实破坏注入必须全 KILLED（含 sha 还原校验）
+# A23 门禁有牙：8 例真实破坏注入必须全 KILLED（副本隔离，真实文件零写入）
 chk A23 "门禁有牙自证（8 例注入全 KILLED）" bash -c "python3 $SKILL_DIR/scripts/verify-gate-teeth.py | tail -1 | grep -q 'killed=8/8'"
+
+# A25 teeth harness 并发安全回归：两实例并发 / 真实目录零写入 / 门禁保真
+chk A25 "verify-gate-teeth 并发安全回归（4 例）" python3 "$SKILL_DIR/scripts/verify-gate-teeth_concurrency_test.py"
 
 # A19 CLI 命令在插件里真实存在（kebab-case；config 账号组无 CLI）
 chk A19 "CLI 命令面（5 个产品域）" python3 "$SKILL_DIR/scripts/check-cli-surface.py"

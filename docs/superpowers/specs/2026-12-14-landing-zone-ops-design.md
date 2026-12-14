@@ -135,7 +135,7 @@
 - A15 A1–A10 不回归：`scripts/validate-wrapper-first-docs.sh` FAIL=0。
 - A16 文档里出现的所有 `aliyun <product> <Api>` 都真实存在：`python3 alicloud-landing-zone-ops/scripts/check-api-names.py` ⇒ `UNKNOWN=0`。
 - A17 文档内部一致性（跨文件锚点 / GCL 模板变量已声明 / rubric 阈值同值）：`python3 alicloud-landing-zone-ops/scripts/check-docs-consistency.py` ⇒ `ANCHORS_BAD=0 VARIABLES_BAD=0 RUBRIC_BAD=0`。
-- A18 全部验收一次跑完：`bash alicloud-landing-zone-ops/scripts/verify-acceptance.sh` ⇒ `SUMMARY pass=24 fail=0`（项数随 Addendum D 递增；以脚本输出为准）。
+- A18 全部验收一次跑完：`bash alicloud-landing-zone-ops/scripts/verify-acceptance.sh` ⇒ `SUMMARY pass=25 fail=0`（项数随 Addendum D 递增；以脚本输出为准）。
 
 ## Addendum C — 2026-12-14 实施期事实纠偏（spec↔code 对齐）
 
@@ -165,6 +165,7 @@ r3（门禁有牙自证 + 独立 Critic）新增了验收项与脚本，spec 的
 | A22 | `api-meta.json` 时效（并入 `check-api-names.py`） | 旧的只打印 `META_GENERATED`，无告警；现超 120 天即 fail-closed |
 | A23 | `verify-gate-teeth.py` | 「门禁全绿」不等于「门禁有牙」：8 例真实破坏注入必须全部 KILLED |
 | A24 | 契约 validator 自证（原**误标为 A10**） | A10 在 spec 里是 GCL 4 维盲评；撞号导致 A10 报 PASS 却与盲评无关 |
+| A25 | `verify-gate-teeth_concurrency_test.py` | teeth harness 原地变异→还原：两实例交叠时命中 0 次、注入累积、`RESTORE_FAIL` 脏工作区；改为私有副本执行并接入验收 |
 | A10（真） | `check-critic-scores.py` + `docs/superpowers/audit/lz-critic-scores.json` | 4 维分数必须有落盘战绩；缺文件 ⇒ `UNVERIFIED` 而非通过 |
 | M0 | SKILL.md 主入口模式 | 用户诉求原文要求「产出评估结果文档 + 具体实施文档」，spec 原文未单列，实施期补为 M0 |
 | 门禁补强 | `check-docs-consistency.py` 增 `SCRIPT_REFS_BAD` / `QTY_BAD` | 「十二个搭建项」标题与表格 13 行并存，却 `RUBRIC_BAD=0` 全绿；悬空引用 `scripts/check-lz-blueprints.py` 也不存在 |

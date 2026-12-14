@@ -558,7 +558,7 @@ aliyun governance generate-evaluation-report
 | SKILL.md token 声称值 vs 实测 | `python3 scripts/check-doc-budget.py` | `verdict=ok`（tiktoken 实测，±10%） |
 | 门禁有牙（8 例真实破坏注入） | `python3 scripts/verify-gate-teeth.py` | `killed=8/8` |
 | GCL 4 维盲评战绩 | `python3 scripts/check-critic-scores.py` | `DIMS_OK=4/4`（证据 `docs/superpowers/audit/lz-critic-scores.json`） |
-| **一次跑完 24 项验收** | `bash scripts/verify-acceptance.sh` | `SUMMARY pass=24 fail=0` |
+| **一次跑完 25 项验收** | `bash scripts/verify-acceptance.sh` | `SUMMARY pass=25 fail=0` |
 
 > 所有 check 脚本都带反例自证（`--self-test` 或注入说明）：改错一个 API 名/枚举值/锚点必须报红；报绿不代表检查有效，必须能看到对应注入被杀。
 
