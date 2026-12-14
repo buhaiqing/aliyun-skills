@@ -1,0 +1,23 @@
+{
+  "runbook_id": "rds-disk-cleanup",
+  "version": "1.0.0",
+  "steps": [
+    {
+      "id": "check_disk",
+      "type": "describe",
+      "cli": "aliyun rds DescribeBinlogFiles",
+      "deps": [],
+      "whitelist_id": null
+    },
+    {
+      "id": "clean_binlog",
+      "type": "exec",
+      "cli": "CALL mysql.rds_cycle_binlog()",
+      "deps": ["check_disk"],
+      "whitelist_id": "W-02",
+      "undo": "N/A (业务无感重新生成)"
+    }
+  ],
+  "verify": "aliyun rds DescribeBinlogFiles --check-cleaned",
+  "lock_key": "rds-disk-cleanup"
+}
