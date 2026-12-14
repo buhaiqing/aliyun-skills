@@ -17,9 +17,25 @@ else
 fi
 PRODUCT="ram"
 
-if [[ ${#} -gt 0 && ("$1" == "$PRODUCT" || "$1" == "${PRODUCT}2") ]]; then
-    PRODUCT="$1"
-    shift
+# cloudssso 已并入本 skill（2026-12-14）：首位参数可覆盖 product，
+# 合法值 = ram（默认）/ ram2（兼容）/ cloudsso（多账号身份）。
+case "${1:-}" in
+    ram|ram2|cloudsso)
+        PRODUCT="$1"
+        shift
+        ;;
+esac
+
+# 实测（2026-12-14）：cloudsso 的 endpoint 不能按地域解析（SDK.CanNotResolveEndpoint），
+# 且不存在全局端点 cloudsso.aliyuncs.com（DNS NXDOMAIN）；真实端点是地域级，
+# 例如 cloudsso.cn-shanghai.aliyuncs.com。命令未给 --endpoint 时按地域补一个。
+if [[ "$PRODUCT" == "cloudsso" ]]; then
+    _has_endpoint=false
+    for _a in "$@"; do [[ "$_a" == "--endpoint" || "$_a" == --endpoint=* ]] && _has_endpoint=true; done
+    if ! $_has_endpoint; then
+        _sso_region="${ALIBABA_CLOUD_REGION_ID:-${REGION_ID:-cn-shanghai}}"
+        set -- "$@" --endpoint "cloudsso.${_sso_region}.aliyuncs.com"
+    fi
 fi
 
 if [[ "${#}" -lt 1 ]]; then

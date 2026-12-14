@@ -195,8 +195,11 @@ Wrapper contract (arguments are passed through unchanged):
 - Task involves **one-shot rule evaluation** or **enabling/disabling rules**
 - User asks "what changed on this resource", "which resources are
   non-compliant", "show me the config history", or "audit resource drift"
+- Task involves **多账号 / 账号组（Aggregator）** aggregation across
+  resource-directory members, aggregate rules / compliance packs, or LZ
+  guardrail tiers (必选 7 条不可关闭, 资源夹作用域)
 - Task keywords: 资源清单, 配置变更, 配置时间线, 合规规则, 合规包, 合规统计,
-  不合规资源, 资源合规, 配置合规, 监控范围
+  不合规资源, 资源合规, 配置合规, 监控范围, 账号组, 聚合视图, 防护规则
 
 ### SHOULD NOT Use This Skill When
 
@@ -229,7 +232,7 @@ Wrapper contract (arguments are passed through unchanged):
 | ECS instance lifecycle | `alicloud-ecs-ops` | Compute operations are out of scope here |
 | RDS instance lifecycle / SQL | `alicloud-rds-ops` | Database operations are out of scope here |
 | WAF, KMS, CMS, Resource Manager | their `alicloud-*-ops` skills | Single responsibility |
-| Account groups, compliance-pack CRUD, remediation | Go SDK / OpenAPI **2020-09-07** | No CLI coverage; do not fabricate CLI commands |
+| Account groups, compliance-pack CRUD, remediation | Go SDK / OpenAPI **2020-09-07**（**读写都无 CLI**；❌ 误写示例：`aliyun config ListAggregators` 与 `ListCompliancePacks` 均 `not a valid api`） | 不要编造 `aliyun config` 的账号组/合规包命令；执行语义见 [`references/aggregator-and-lz-guardrails.md`](references/aggregator-and-lz-guardrails.md) |
 
 ## Variable Convention (Agent-Readable)
 
@@ -485,6 +488,7 @@ creation, idempotency): [troubleshooting.md](references/troubleshooting.md).
 | [troubleshooting.md](references/troubleshooting.md) | Error-code diagnostics, RAM actions, HALT/retry matrix |
 | [integration.md](references/integration.md) | Wrapper chain, credentials, JIT Go SDK, output capture |
 | [monitoring.md](references/monitoring.md) | Delivery channels (SLS/OSS/MNS), non-compliance events, observability boundaries |
+| [aggregator-and-lz-guardrails.md](references/aggregator-and-lz-guardrails.md) | 账号组（Aggregator）生命周期与聚合规则/合规包；LZ 防护规则 116 条的分档（必选 7 / 推荐 13 / 可选 96）、资源夹作用域、必选不可关闭、`landingzone-config-<env>` 投递衔接 |
 | [well-architected-assessment.md](references/well-architected-assessment.md) | Five-pillar assessment for Cloud Config |
 | [prompt-examples.md](references/prompt-examples.md) | Copy-paste natural-language prompts (read-only first) |
 | [rubric.md](references/rubric.md) | GCL Critic scoring dimensions (`rubric_version: 1.0.0`) |

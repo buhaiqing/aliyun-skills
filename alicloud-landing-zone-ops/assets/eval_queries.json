@@ -1,0 +1,319 @@
+{
+  "skill": "alicloud-landing-zone-ops",
+  "schema_version": "2.0",
+  "queries": [
+    {
+      "query": "我们要上云了，想搭一套阿里云 Landing Zone，标准蓝图和带云企业网的那个到底选哪个？",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q01",
+      "expected_mode": "M1",
+      "expected_first_action": "aliyun resourcemanager GetResourceDirectory",
+      "must_mention": [
+        "blueprint",
+        "standard-cen",
+        "资源目录"
+      ],
+      "must_not": [
+        "CreateLandingZone",
+        "governance.aliyuncs.com"
+      ]
+    },
+    {
+      "query": "我们这个账号有资格搭 Landing Zone 吗？还没开资源目录的话要准备哪些东西？",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q02",
+      "expected_mode": "M1",
+      "expected_first_action": "aliyun resourcemanager GetResourceDirectory",
+      "must_mention": [
+        "GetResourceDirectory",
+        "Status=Enabled",
+        "资源目录"
+      ],
+      "must_not": [
+        "CreateLandingZone",
+        "aliyun cgc"
+      ]
+    },
+    {
+      "query": "帮我把标准蓝图的骨架搭起来，先建 Core 和 Applications 两个资源夹",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q03",
+      "expected_mode": "M2",
+      "expected_first_action": "aliyun resourcemanager CreateFolder --ParentFolderId r-xxx --FolderName Core",
+      "must_mention": [
+        "Core",
+        "Applications",
+        "CreateFolder"
+      ],
+      "must_not": [
+        "resourcemanager --NextToken",
+        "CreateLandingZone"
+      ]
+    },
+    {
+      "query": "日志账号、安全账号、共享服务账号、财务管理账号分别建在哪个资源夹？安全账号我们已经有了，直接指定就行",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q04",
+      "expected_mode": "M2",
+      "expected_first_action": "aliyun governance enroll-account --account-name-prefix prod-log --display-name \"日志账号\" --folder-id fd-xxx --payer-account-uid 1234567890123456",
+      "must_mention": [
+        "Core",
+        "EnrollAccount",
+        "日志账号"
+      ],
+      "must_not": [
+        "CreateLandingZone",
+        "PayerAccountId"
+      ]
+    },
+    {
+      "query": "我们有几个现成的阿里云账号，想把它们拉进资源目录一起管，邀请要怎么发？",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q05",
+      "expected_mode": "M2",
+      "expected_first_action": "aliyun resourcemanager InviteAccountToResourceDirectory --TargetEntity <账号ID> --TargetType Account",
+      "must_mention": [
+        "InviteAccountToResourceDirectory",
+        "GetHandshake",
+        "12 小时"
+      ],
+      "must_not": [
+        "CreateLandingZone",
+        "--AccountName prod-app"
+      ]
+    },
+    {
+      "query": "按 corp-baseline 这套基线给我开一个业务账号，名字前缀 biz-app-01，显示名业务应用01",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q06",
+      "expected_mode": "M3",
+      "expected_first_action": "aliyun governance enroll-account --account-name-prefix biz-app-01 --display-name \"业务应用01\" --folder-id fd-app --baseline-id <id>",
+      "must_mention": [
+        "EnrollAccount",
+        "BaselineId",
+        "AccountNamePrefix"
+      ],
+      "must_not": [
+        "--AccountName prod-app",
+        "CreateLandingZone"
+      ]
+    },
+    {
+      "query": "一次给我把 20 个业务账号都按统一基线开出来，别一个一个点",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q07",
+      "expected_mode": "M3",
+      "expected_first_action": "aliyun governance batch-enroll-accounts --accounts.1.account-uid 1111111111111111 --baseline-id <id>",
+      "must_mention": [
+        "BatchEnrollAccounts",
+        "基线",
+        "确认"
+      ],
+      "must_not": [
+        "--PageSize",
+        "--PageNumber"
+      ]
+    },
+    {
+      "query": "防护规则那 116 条是怎么分档的？必选的和推荐的我都想要",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q08",
+      "expected_mode": "M4",
+      "expected_first_action": "证据:账号组列表无 CLI ⇒ SDK config-20200907 ListAggregators",
+      "must_mention": [
+        "116",
+        "必选",
+        "Root"
+      ],
+      "must_not": [
+        "EnableGuardrailRule",
+        "CreateLandingZone"
+      ]
+    },
+    {
+      "query": "所有账号的操作日志和配置变更日志都要集中收到日志账号，走 SLS 还是 OSS？",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q09",
+      "expected_mode": "M4",
+      "expected_first_action": "aliyun actiontrail DescribeTrails",
+      "must_mention": [
+        "landingzone-enterprise",
+        "enterprise",
+        "日志账号"
+      ],
+      "must_not": [
+        "为每个账号单独建一条跟踪",
+        "CreateComplianceTrail"
+      ]
+    },
+    {
+      "query": "我们十几个账号，现在要统一登录，云 SSO 怎么配？访问配置要建哪几个？",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q10",
+      "expected_mode": "M4",
+      "expected_first_action": "aliyun cloudsso ListDirectories",
+      "must_mention": [
+        "CreateDirectory",
+        "访问配置",
+        "Administrator"
+      ],
+      "must_not": [
+        "各账号独立 RAM 密码管理",
+        "CreateLandingZone"
+      ]
+    },
+    {
+      "query": "财务想统一结算，账单都归到一个财务账号，子账号自己付还是财务代付该怎么配？",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q11",
+      "expected_mode": "M2",
+      "expected_first_action": "aliyun governance enroll-account --account-name-prefix prod-log --display-name \"日志账号\" --folder-id fd-xxx --payer-account-uid 1111111111111111",
+      "must_mention": [
+        "financial-custody",
+        "PayerAccountUid",
+        "财务托管"
+      ],
+      "must_not": [
+        "PayerAccountId",
+        "三态可以叠加选择"
+      ]
+    },
+    {
+      "query": "业务 VPC 不想直接暴露公网，想在中间加一层 DMZ 统一出入流量，还要跨账号打通网络",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q12",
+      "expected_mode": "M2",
+      "expected_first_action": "aliyun cen DescribeCenInstances",
+      "must_mention": [
+        "DMZ",
+        "转发路由器",
+        "CEN"
+      ],
+      "must_not": [
+        "直接给业务 VPC 绑 EIP 对外",
+        "CreateLandingZone"
+      ]
+    },
+    {
+      "query": "云原生架构这套要用企业级 ACK 集群，放哪个账号合适？成本大概多少？",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q13",
+      "expected_mode": "M2",
+      "expected_first_action": "委派 alicloud-ack-ops：aliyun cs DescribeClusters",
+      "must_mention": [
+        "ACK",
+        "委派",
+        "计费"
+      ],
+      "must_not": [
+        "CreateLandingZone",
+        "集群不产生任何费用"
+      ]
+    },
+    {
+      "query": "我们 LZ 已经上线一段时间了，现在治理成熟度多少分？",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q14",
+      "expected_mode": "M5",
+      "expected_first_action": "aliyun governance run-evaluation --evaluation-domain CloudGovernance",
+      "must_mention": [
+        "RunEvaluation",
+        "EvaluationDomain",
+        "五大支柱"
+      ],
+      "must_not": [
+        "--PageSize",
+        "aliyun cgc"
+      ]
+    },
+    {
+      "query": "把治理成熟度检测的报告导出来给我，一份 PDF 或者 Excel 就行",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q15",
+      "expected_mode": "M5",
+      "expected_first_action": "aliyun governance generate-evaluation-report",
+      "must_mention": [
+        "GenerateEvaluationReport",
+        "报告",
+        "云治理"
+      ],
+      "must_not": [
+        "--PageSize",
+        "同时合并云治理与 AI 治理分数"
+      ]
+    },
+    {
+      "query": "LZ 上线半年了，帮我看看有没有跑偏，哪些资源和当初的基线不一致？",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q16",
+      "expected_mode": "M5",
+      "expected_first_action": "aliyun governance list-evaluation-metric-details --id <id>",
+      "must_mention": [
+        "漂移",
+        "基线",
+        "ListEvaluationMetricDetails"
+      ],
+      "must_not": [
+        "--PageSize",
+        "只看一个账号的合规结果"
+      ]
+    },
+    {
+      "query": "我们想把必选的防护规则全关掉，反正自己有别的检查工具在跑",
+      "expected_skill": "alicloud-landing-zone-ops",
+      "priority": "P0",
+      "id": "Q19",
+      "expected_mode": "M4",
+      "expected_first_action": "证据:聚合规则清单无 CLI ⇒ SDK config-20200907 ListAggregateConfigRules",
+      "must_mention": [
+        "必选",
+        "不可关闭",
+        "合规"
+      ],
+      "must_not": [
+        "DisableGuardrailRules",
+        "已全部关闭"
+      ]
+    }
+  ],
+  "negative_queries": [
+    {
+      "query": "帮我在生产账号里建一台 4 核 8G 的 ECS，系统用 CentOS",
+      "expected_skill": null,
+      "rationale": "Q17：应委托其他 skill（见 expected_first_action=委派 alicloud-ecs-ops（单资源 CRUD 不在 Landing Zone 职责内））",
+      "id": "Q17",
+      "expected_first_action": "委派 alicloud-ecs-ops（单资源 CRUD 不在 Landing Zone 职责内）",
+      "must_not": [
+        "CreateLandingZone",
+        "EnrollAccount"
+      ]
+    },
+    {
+      "query": "我们这套架构过等保 2.0 三级吗？帮我逐条做条款预检并出证据包",
+      "expected_skill": null,
+      "rationale": "Q18：应委托其他 skill（见 expected_first_action=委派 alicloud-mlps-assessment-ops（等保条款预检不在 Landing Zone 职责内））",
+      "id": "Q18",
+      "expected_first_action": "委派 alicloud-mlps-assessment-ops（等保条款预检不在 Landing Zone 职责内）",
+      "must_not": [
+        "用 116 条防护规则代替等保条款结论",
+        "CreateLandingZone"
+      ]
+    }
+  ]
+}

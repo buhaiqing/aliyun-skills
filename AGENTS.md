@@ -471,7 +471,7 @@ $(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-1H +%Y-%
 
 **完整规范**：[`docs/harness-integration-guide.md`](docs/harness-integration-guide.md) — Langfuse L1-L11、生产级加固、错误模式库。
 
-**当前已集成 skills**：40 个产品 skill 已有完整 Harness 集成 (`ack, ask, actiontrail, alb, advisor, agentrun, bailian, billing, cen, cms, das, dns, dts, eci, ecs, eip, elasticsearch, ess, fc, kms, mongodb, nas, nat, oss, polar-mysql, polar-oracle, polar-postgresql, pts, ram, rds, redis, resourcemanager, sas, slb, sls, sms, terraform, voice, vpc, waf`)。
+**当前已集成 skills**：41 个产品 skill 已有完整 Harness 集成 (``ack, actiontrail, advisor, agentrun, alb, ask, bailian, billing, cen, cms, das, dns, dts, eci, ecs, eip, elasticsearch, ess, fc, kms, landing-zone, mongodb, nas, nat, oss, polar-mysql, polar-oracle, polar-postgresql, pts, ram, rds, redis, resourcemanager, sas, slb, sls, sms, terraform, voice, vpc, waf``)。
 
 **Framework entry**：[`alicloud-runtime-harness-ops`](alicloud-runtime-harness-ops/SKILL.md)
 

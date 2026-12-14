@@ -80,6 +80,7 @@ exposes. If the CLI covers **only part** of the API, add a **coverage gap** tabl
 - Task involves **trail lifecycle** (create, describe, update, delete, enable/disable logging)
 - Task involves **event lookup/query** (search historical events, filter by time/user/resource)
 - Task involves **delivery configuration** (OSS/SLS/MaxCompute delivery setup)
+- Task involves **multi-account delivery** (org trail / `IsOrganizationTrail=true`): 全目录成员的操作事件投递到日志账号 → [references/multi-account-delivery.md](references/multi-account-delivery.md)
 - Task involves **AccessKey audit** (last used info, events, IPs, products, resources)
 - Task involves **data event selectors** (configure data-level event collection)
 - Task involves **insight events** (enable/disable/query insight analysis)
@@ -1152,6 +1153,7 @@ Destructive trail operations SHOULD run through GCL before returning results.
 - [GCL Prompt Templates](references/prompt-templates.md) — Generator / Critic prompts
 - [Knowledge Base](references/knowledge-base.md) — Fault patterns (5 AT patterns + 2 cross-product scenarios)
 - [Integration](references/integration.md) — JIT Go SDK integration
+- [Multi-Account Delivery](references/multi-account-delivery.md) — 多账号跟踪（`IsOrganizationTrail=true`）执行细节：固定命名 / 关键参数 / 幂等探测 / 校验命令 / 回滚 / 成本 / 常见失败
 - [Advanced Query SDK Runbook](references/advanced-query-sdk.md) — Executable Go client for Advanced Query templates/history, lifecycle events, data event services, governance metrics
 - [Monitoring](references/monitoring.md) — Monitoring and observability
 - [Prompts](references/prompt-examples.md) — 14 categories of copy-paste prompt templates (event lookup, AK audit, Insight triage, trail lifecycle, delivery, data events, org trail, compliance, troubleshooting, reporting, SQL, cross-skill, cost, automation) + capability-boundary table

@@ -1,0 +1,125 @@
+# Landing Zone 交付物契约（单一事实源）
+# 目标：输入用户 LZ 诉求 ⇒ 输出两份 AI 友好、可机检的文档
+# 消费者：scripts/check-deliverable-contract.py（门禁）+ references/output-*-template.md（镜像）
+contract_version: "1.1"
+
+documents:
+  assessment:
+    filename_pattern: "lz-assessment-<slug>.md"
+    purpose: "评估结果：诉求解读 + 蓝图匹配 + 差距 + 风险 + 成本 + 结论"
+    required_sections:
+      - "## 0. 元信息"
+      - "## 1. 诉求解读"
+      - "## 2. 蓝图匹配"
+      - "## 3. 差距评估"
+      - "## 4. 风险"
+      - "## 5. 成本"
+      - "## 6. 结论与路线"
+    section_requirements:
+      "## 0. 元信息":
+        required_fields: [输入摘要, 取证时间, 凭证状态, 契约版本]
+      "## 1. 诉求解读":
+        required_fields: [业务目标, 行业与合规, 账号规模, 网络要求, 审计要求, 身份要求, 约束条件]
+      "## 2. 蓝图匹配":
+        required_fields: [候选蓝图, 匹配理由, 未选项理由, 结论]
+      "## 3. 差距评估":
+        item_prefix: G
+        required_columns: [ID, 差距项, 现状, 期望, 状态, 证据]
+      "## 4. 风险":
+        item_prefix: K
+        required_columns: [ID, 风险, 影响, 可能性, 缓解]
+      "## 5. 成本":
+        item_prefix: C
+        required_columns: [ID, 计费项, 计费方式, 量级估算, 释放方式]
+      "## 6. 结论与路线":
+        required_fields: [总体结论, 阶段划分, 前置条件, 阻塞项]
+
+  implementation:
+    filename_pattern: "lz-implementation-<slug>.md"
+    purpose: "具体实施：前置 + 分阶段步骤 + 每步验收 + 破坏性确认 + 回滚"
+    required_sections:
+      - "## 0. 元信息"
+      - "## 1. 前置条件"
+      - "## 2. 实施步骤"
+      - "## 3. 验收清单"
+      - "## 4. 破坏性操作确认"
+      - "## 5. 回滚方案"
+      - "## 6. 成本与释放"
+    section_requirements:
+      "## 0. 元信息":
+        required_fields: [对应评估文档, 契约版本, 适用蓝图, 执行模式, 凭证状态]
+      "## 1. 前置条件":
+        required_fields: [CLI 版本, 插件, 权限, 凭证, 幂等基线]
+      "## 2. 实施步骤":
+        item_prefix: S
+        required_columns: [ID, 步骤, 命令, 幂等探测, 期望输出, 失败处置, 回滚]
+      "## 3. 验收清单":
+        item_prefix: A
+        required_columns: [ID, 来源差距, 校验命令, 期望值, 状态]
+      "## 4. 破坏性操作确认":
+        item_prefix: D
+        required_columns: [ID, 操作, 影响, user_confirmation, 替代方案]
+      "## 5. 回滚方案":
+        required_fields: [回滚触发条件, 逐阶段回滚命令, 数据保全]
+      "## 6. 成本与释放":
+        required_fields: [计费项, 释放命令, 释放后影响]
+
+vocabularies:
+  # 封闭词表：新增值必须同时改本文件与 validator，否则门禁报 fail
+  status: [ok, gap, blocked, unknown]
+  execution_mode: [console-wizard, api-orchestration, terraform, mixed]
+  blueprint: [standard, standard-cen, cloud-native, finance, medical]
+
+evidence:
+  # 每个 G / A 行的"证据"或"校验命令"列必须满足其一
+  acceptable_forms:
+    - "aliyun ..."                      # 可直接执行的命令
+    - "[BLOCKED:no-credentials]"        # 无凭证时的显式标注
+    - "证据:<文件或字段路径>"           # 引用已落盘产物
+  blocked_marker: "[BLOCKED:no-credentials]"
+
+rules:
+  # 每条规则由 validator 实现；新增规则类型必须同时改 validator
+  - id: R1
+    desc: "差距项必须引用诉求条目（## 1 的字段名）"
+    check: gap_references_requirement
+  - id: R2
+    desc: "每个 gap 状态的差距项必须有证据列，且非空"
+    check: gap_has_evidence
+  - id: R3
+    desc: "blocked 状态的差距项证据列必须含 [BLOCKED:no-credentials]"
+    check: blocked_has_marker
+  - id: R4
+    desc: "每个实施步骤必须有幂等探测与回滚列"
+    check: step_has_idempotent_and_rollback
+  - id: R5
+    desc: "每条验收项必须引用一个差距 ID（G-xx）"
+    check: check_references_gap
+  - id: R6
+    desc: "验收命令必须可直接执行（以 aliyun 开头或显式标注 blocked）"
+    check: check_command_executable
+  - id: R7
+    desc: "破坏性步骤必须单列并带 user_confirmation 字段，且不得出现在 ## 2 主流程"
+    check: destructive_isolated
+  - id: R8
+    desc: "状态词必须来自 status 词表；禁止自造近义值"
+    check: status_from_vocab
+  - id: R9
+    desc: "禁止无信息措辞（更完善/更合理/尽量/等等）"
+    check: no_vague_phrases
+  - id: R10
+    desc: "两份文档的契约版本必须一致且等于 contract_version"
+    check: contract_version_consistent
+  - id: R11
+    desc: "每条差距必须被至少一条验收引用，或在差距项显式标「本轮不做」"
+    check: gap_covered_or_explicitly_deferred
+
+forbidden_phrases:
+  - "更完善"
+  - "更合理"
+  - "更规范"
+  - "尽量"
+  - "适当"
+  - "等等"
+  - "优化一下"
+  - "更好"

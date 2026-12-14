@@ -1,0 +1,40 @@
+# Landing Zone 诉求 intake（UX U1：一次问清，最多 7 项）
+# 用法：把本文件复制给用户填，或 Agent 逐项问一次；用户说"默认"则用 default 列。
+# 规则：能从环境只读取到的不问；已回答的不再问。
+
+requirement:
+  business_goal:
+    ask: "这套 Landing Zone 要支撑什么业务？（一句话）"
+    default: null            # 必填
+  industry_compliance:
+    ask: "所属行业与合规要求（金融/医疗生物/等保/无特殊）"
+    default: "通用部署，无特殊行业合规"
+  account_scale:
+    ask: "预计成员账号数量（含核心账号）"
+    default: 10
+  audit_requirement:
+    ask: "审计日志投到哪里？SLS（实时查询）/ OSS（长期存储）/ 两者"
+    default: "sls"
+  identity_mode:
+    ask: "多账号身份用云 SSO 统一，还是各账号自管 RAM"
+    default: "cloudsso"
+  network_requirement:
+    ask: "是否需要 CEN + DMZ（统一出入口，会产生带宽与 NAT 费用）"
+    default: false
+  constraints:
+    ask: "预算、主要地域、上线时间等约束（没有就说没有）"
+    default: "无特殊约束"
+
+# Agent 必须自己取（不问用户）：
+probe_instead_of_ask:
+  - {item: "地域", source: "{{env.ALIBABA_CLOUD_REGION_ID}} 或 aliyun configure list"}
+  - {item: "是否已开通资源目录", cmd: "aliyun resourcemanager GetResourceDirectory"}
+  - {item: "云治理中心是否开通", cmd: "aliyun governance get-governance-service-status --biz-region-id <region>"}
+  - {item: "已有资源夹", cmd: "aliyun resourcemanager ListFoldersForParent --ParentFolderId <root>"}
+  - {item: "是否已有多账号跟踪", cmd: "aliyun actiontrail DescribeTrails"}
+  - {item: "是否已有全局账号组", cmd: "aliyun config ListAggregators"}
+  - {item: "CLI 与插件是否就绪", cmd: "./scripts/ensure-aliyun-cli.sh"}
+
+# 默认值必须显式回报（UX U1 规则）
+must_echo_defaults: true
+echo_template: "以下按默认处理，如需修改说一声：{item}={value}；……"

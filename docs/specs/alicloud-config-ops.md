@@ -98,7 +98,7 @@ alicloud-config-ops/
 | 产品名 | `config` | `aliyun config --help` |
 | API 版本 | `2019-01-08` | `aliyun config --help` |
 | 插件（可选） | `aliyun-cli-config` | `aliyun config --help` 提示 |
-| 当前 API | `2020-09-07`（账号组/合规包/修正），核心 CLI 不暴露 | `aliyun config ListCompliancePacks --help` → `not a valid api` |
+| 当前 API | `2020-09-07`（账号组/合规包/修正），核心 CLI 不暴露 | ❌ 误写示例：`aliyun config ListCompliancePacks --help` → `not a valid api`（实测该命令不存在） |
 
 ### 3.2 2019-01-08 op 分组（CLI 可调用，25 个，★=Deprecated）
 

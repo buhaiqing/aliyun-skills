@@ -10,7 +10,7 @@ description: >-
   合规检查, 密码策略, 登录设置. Also trigger when the user asks to create or
   manage users/roles/keys, grant permissions, rotate keys, check access, set up
   MFA, audit security, assign or switch roles, or configure password rules —
-  even without saying "RAM". Do NOT use for billing, CloudSSO, or non-RAM
+  even without saying "RAM". Do NOT use for billing or non-RAM
   resource management (ECS, RDS, OSS, etc.).
 license: MIT
 compatibility: >-
@@ -120,9 +120,14 @@ before and after application.
 - Task involves **STS temporary credentials** (AssumeRole, GetCallerIdentity)
 - Task involves **least-privilege audits** (analyze attached policies,
   identify over-permissioned identities, unused access keys)
+- Task involves **multi-account identity** (云 SSO / CloudSSO): directory,
+  users, groups, access configurations, access assignments, SCIM sync,
+  SAML IdP — see
+  [`references/cloudsso-multi-account.md`](references/cloudsso-multi-account.md)
 - Task keywords: user, group, role, policy, permission, AK, AccessKey,
   MFA, login profile, STS, AssumeRole, trust policy, principal, action,
   resource, effect, condition, least privilege, audit, rotation,
+  CloudSSO, 云SSO, 单点登录, SSO, 访问配置, 多账号授权, 目录, 用户同步,
   子账号, 授权, 角色, 策略, 密钥, 登录, 密码, MFA, 权限审计
 
 ### SHOULD NOT Use This Skill When
@@ -131,8 +136,10 @@ before and after application.
   `alicloud-billing-ops` (when present)
 - Task is about creating or managing non-RAM cloud resources (ECS, RDS, etc.)
   → delegate to the product-specific `alicloud-[product]-ops` skill
-- Task is about configuring CloudSSO → delegate to:
-  `alicloud-cloudsso-ops` (when present)
+- Task is about configuring **multi-account** identity via CloudSSO → **in scope
+  here**: read [`references/cloudsso-multi-account.md`](references/cloudsso-multi-account.md).
+  (Historical note: this skill used to delegate to a dedicated cloudsso skill that
+  never existed; CloudSSO was merged into this skill on 2026-12-14.)
 - User insists on **console-only** flows with no API → state limitation;
   do not invent undocumented HTTP steps
 
@@ -162,6 +169,10 @@ started. Each common task below links to the full operation documentation.
 | **STS** | AssumeRole / GetCallerIdentity | [role-operations.md §STS](references/operations/role-operations.md#operation-sts-assumerole) |
 | **Policy** | Create / CreateVersion / Get / Attach / Detach / Delete | [policy-operations.md](references/operations/policy-operations.md) |
 | **Password Policy** | Set / Get | [audit-operations.md](references/operations/audit-operations.md) |
+| **CloudSSO Directory** | Create / List / Get / Update / EnableService | [cloudsso-multi-account.md](references/cloudsso-multi-account.md) |
+| **CloudSSO User / Group** | Create / Add/Remove Member / Disable | [cloudsso-multi-account.md](references/cloudsso-multi-account.md) |
+| **CloudSSO Access Configuration** | Create / List / Add Policy / Assign | [cloudsso-multi-account.md](references/cloudsso-multi-account.md) |
+| **CloudSSO Assignment** | Create / List / Delete (RD account 或资源夹) | [cloudsso-multi-account.md](references/cloudsso-multi-account.md) |
 | **Audit** | Least-Privilege Audit (multi-step) | [audit-operations.md §Audit](references/operations/audit-operations.md#operation-least-privilege-audit) |
 | **Key Rotation** | Multi-step supervised flow | [user-operations.md §Rotation](references/operations/user-operations.md#operation-access-key-rotation) |
 
@@ -246,6 +257,7 @@ underlying rubric and prompt templates live in
 | File | Purpose |
 |------|---------|
 | [core-concepts.md](references/core-concepts.md) | RAM architecture, limits, dependencies |
+| [cloudsso-multi-account.md](references/cloudsso-multi-account.md) | **CloudSSO（多账号身份）**：96 API / 10 组 / 9 内置访问配置 / 目录参数 / 执行序列 / 升级判据 |
 | [api-sdk-usage.md](references/api-sdk-usage.md) | OpenAPI spec + SDK Operations Map + Request/Response notes |
 | [cli-usage.md](references/cli-usage.md) | `aliyun ram` / `aliyun sts` CLI conventions |
 | [api-response-reference.md](references/api-response-reference.md) | **JSON paths + Response Field Table + error taxonomy** |

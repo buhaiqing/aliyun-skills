@@ -3,6 +3,7 @@
 ## Skill Development
 
 - ✅ Add Alibaba Cloud Cloud Enterprise Network (CEN/云企业网) operations skill: `alicloud-cen-ops`
+- ✅ Add Alibaba Cloud Landing Zone orchestration skill: `alicloud-landing-zone-ops` v1.0.0 (云治理中心 Governance 2021-01-20 全 19 API + 5 蓝图/13 搭建项 + 116 条防护规则 + 账号工厂 + 治理成熟度检测；M0 诉求→评估/实施双文档，契约 `assets/deliverable-contract.yaml` R1–R11 + `check-deliverable-contract.py`；`ensure-aliyun-cli.sh` CLI/插件自检；wrapper-first；云 SSO 并入 ram-ops；GCL required，r1 NO-GO→r2 GO→r3 GO（门禁有牙 8/8 + 文档命令全量 dry-run 99 条）)
 - ✅ Add Alibaba Cloud Performance Testing Service (PTS/性能测试) operations skill: `alicloud-pts-ops` v1.0.0 (dual-path CLI plugin + SDK, SkillOpt, GCL recommended)
 - ✅ Add Alibaba Cloud DNS (云解析DNS) operations skill: `alicloud-dns-ops` v1.0.0 (dual-path CLI + SDK, SkillOpt, GCL recommended)
 - ✅ Add Alibaba Cloud SSL Certificate (SSL证书) operations skill: `alicloud-cert-ops` v1.0.0

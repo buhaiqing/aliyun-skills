@@ -127,7 +127,7 @@ Resource Manager (资源管理) provides enterprise-grade multi-account manageme
 | `{{output.account_id}}` | From CreateAccount response | Parse per OpenAPI |
 | `{{output.folder_id}}` | From CreateFolder response | Parse per OpenAPI |
 | `{{output.resource_group_id}}` | From CreateResourceGroup response | Parse per OpenAPI |
-| `{{output.handshake_id}}` | From InviteAccount response | Parse per OpenAPI |
+| `{{output.handshake_id}}` | From InviteAccountToResourceDirectory response | Parse per OpenAPI |
 
 > **`{{env.*}}` MUST NOT** be collected from the user. **`{{user.*}}`** MUST be collected interactively when missing.
 

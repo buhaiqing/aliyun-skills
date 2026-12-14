@@ -1,0 +1,111 @@
+# Landing Zone 配置画像模板（alicloud-landing-zone-ops）
+# 用途：M0 intake → 蓝图选型 → M2 骨架编排 → M3 账号工厂 → M4 护栏/审计/身份
+# 解析：yaml.safe_load()（PyYAML，YAML 1.1）；锚点 & / * 与合并键 << 均为标准语法
+# 字段口径来源：SKILL.md §Execution Modes，references/blueprints-and-build-items.md、
+#               references/account-factory.md、references/identities-sso.md、
+#               references/audit-log-delivery.md、references/guardrail-rules.md
+#
+# defaults 区只承载可复用默认值（锚点定义区），不承载业务字段；
+# landing_zone 区是真正的配置画像。
+
+# ===== defaults（锚点定义区）=====
+defaults:
+  region: &region cn-hangzhou              # 区域资源地域；资源目录 / 云SSO 走全局域
+  core_folder: &core_folder Core          # Core 资源夹（管控成员）
+  app_folder: &app_folder Applications     # Applications 资源夹（业务成员）
+  account_defaults: &account_defaults      # 核心账号公共字段
+    mode: new                              # 枚举: new | specified
+    folder: *core_folder
+  settlement_custody: &settlement_custody  # 结算三态之一：财务托管
+    mode: financial-custody                # 枚举: financial-custody | financial-management | self-pay
+    payer_account_uid: 1111111111111111
+  audit_defaults: &audit_defaults          # 审计投递公共字段
+    target: sls                            # 枚举: sls | oss | both
+    region: *region
+  sso_access_configs: &sso_access_configs  # 云 SSO 内置访问配置模板名（9 个中按需取）
+    - Administrator
+    - Iam
+    - AuditAdministrator
+    - LogAudit
+  batch_defaults: &batch_defaults          # 账号工厂批量开号公共字段
+    folder: *app_folder
+    settlement: financial-custody          # 枚举: financial-custody | financial-management | self-pay
+
+landing_zone:
+  blueprint: standard                      # 枚举: standard | standard-cen | cloud-native | finance | medical
+  region: *region
+  folders:
+    root_children: [Core, Applications]
+    nested:
+      Applications: [Dev, Prod]             # 可选；按部门 / 环境加子资源夹
+  core_accounts:
+    log:                                    # 日志账号：默认启用，不可关闭
+      <<: *account_defaults
+      display_name: 日志账号
+    security:                               # 安全账号：默认启用，可关闭
+      <<: *account_defaults
+      mode: specified                       # 枚举: new | specified
+      account_uid: 1111111111111111
+      display_name: 安全账号
+    shared_services:                        # 共享服务账号：默认启用，可关闭
+      <<: *account_defaults
+      display_name: 共享服务账号
+    finance:                                # 财务管理账号：承接财务托管关系
+      <<: *account_defaults
+      display_name: 财务管理账号
+  settlement:
+    <<: *settlement_custody
+  identity:
+    cloudsso:
+      enabled: true                         # 枚举: true | false
+      directory_name: corp                  # 目录名全局唯一
+      region: cn-shanghai                   # 目录所在地域（就近选）
+      session_timeout_seconds: 3600         # 范围 3600-43200，默认 3600
+      access_configs: *sso_access_configs
+  audit:
+    actiontrail:
+      <<: *audit_defaults
+      trail_name: landingzone-enterprise    # 多账号跟踪名（固定命名；已存在则复用，不新建）
+      sls_project: landingzone-actiontrail-prod
+    config:
+      <<: *audit_defaults
+      aggregator_name: enterprise           # 全局账号组名（固定命名；已存在则复用，不新建）
+      sls_project: landingzone-config-prod
+  guardrails:
+    tier: mandatory+recommended             # 枚举: mandatory | mandatory+recommended | all
+    scope: root                             # 枚举: root | [folder names]
+  network:
+    cen_enabled: false                      # 枚举: true | false
+    dmz: false                              # 枚举: true | false
+  account_factory:
+    baseline_name: corp-baseline
+    batch:
+      - <<: *batch_defaults
+        name_prefix: biz-app-01
+        display_name: 业务应用01
+  cost_notes:
+    - item: OSS 存储空间（审计日志长期存储）
+      billing: 按存储量 + 请求数计费
+      release: 删除 Bucket 即停止计费；配合生命周期规则到期自动清理
+    - item: SLS 日志项目（ActionTrail / Config 实时投递）
+      billing: 按日志写入量 + 索引量计费
+      release: 删除 Logstore / Project 即停止计费
+    - item: CEN 云企业网实例 + 转发路由器
+      billing: 实例与转发路由器按规格计费；跨地域带宽按流量计费
+      release: 删除 CEN 实例与转发路由器即停止计费
+    - item: ACK Pro 集群（云原生蓝图）
+      billing: 按节点规格与运行时长计费，附负载均衡 / 云盘等费用
+      release: 释放集群节点后删除集群，不再产生集群级费用
+    - item: 多账号跟踪 / 全局账号组
+      billing: 不额外计费，投递目标侧的存储与索引费用单独计
+      release: 无需释放；停用投递后不再产生写入量
+    - item: 云 SSO 目录与访问配置
+      billing: 不计费
+      release: 无需释放；删除目录需会话内显式确认
+
+plugin_requirements:
+  - aliyun-cli-governance
+  - aliyun-cli-resourcemanager
+  - aliyun-cli-config
+  - aliyun-cli-actiontrail
+  - aliyun-cli-cloudsso

@@ -55,7 +55,7 @@ aliyun-skills/
 ├── alicloud-sandbox-dev/              # Sandbox development (sidecar mode)
 ├── alicloud-aiyun-skills/             # (reserved / migration placeholder)
 │
-├── # ── Product Skills (45 × -ops) ──
+├── # ── Product Skills (49 × -ops) ──
 ├── alicloud-ack-ops/                  # Container Service for Kubernetes (ACK)
 ├── alicloud-actiontrail-ops/          # ActionTrail
 ├── alicloud-advisor-ops/              # Advisor (best-practice recommendations)
@@ -80,6 +80,7 @@ aliyun-skills/
 ├── alicloud-ess-ops/                  # Auto Scaling (ESS)
 ├── alicloud-fc-ops/                   # Function Compute (FC)
 ├── alicloud-kms-ops/                  # Key Management Service (KMS)
+├── alicloud-landing-zone-ops/         # Landing Zone: 蓝图 / 多账号骨架 / 116 条护栏 / 成熟度检测
 ├── alicloud-mlps-assessment-ops/      # MLPS 2.0 / 等保 pre-assessment (read-only, self-assessment)
 ├── alicloud-mongodb-ops/              # ApsaraDB for MongoDB
 ├── alicloud-nas-ops/                  # File Storage NAS

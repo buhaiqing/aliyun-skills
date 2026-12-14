@@ -1,6 +1,6 @@
 # Skill 功能矩阵 (Skill Matrix)
 
-> 速览：本仓库共有 **54 个 `alicloud-*` 技能目录**（全部含 `SKILL.md`，详见下方两个表）。
+> 速览：本仓库共有 **56 个 `alicloud-*` 技能目录**（全部含 `SKILL.md`，详见下方两个表）。
 > 下表按 **能力维度** 标注每个技能能做什么，帮助你快速找到对应技能，而不是逐个翻 `SKILL.md`。
 > 完整触发词与参数见各技能目录下的 `SKILL.md`。
 > 客观列（生命周期/监控告警/诊断排障）可由 `python3 scripts/gen_skill_matrix.py generate` 从 frontmatter 自动生成；CI 通过 `check` 子命令检测漂移。安全合规等主观列仍需人工维护。
@@ -43,6 +43,7 @@
 | `oss-ops` | 对象存储 OSS | ✅ | — | — | — | 存储桶与对象管理 |
 | `nas-ops` | 文件存储 NAS | ✅ | — | — | — | 文件系统创建/挂载/删除 |
 | `elasticsearch-ops` | Elasticsearch | ✅ | ✅ | ✅ | — | 部署/配置/排障，含 AIOps |
+| `landing-zone-ops` | Landing Zone（云治理中心） | ✅ | — | ✅ | ✅ | 蓝图/多账号骨架/116 条护栏/账号工厂/成熟度检测 + 诉求→评估&实施双文档 |
 | `kms-ops` | 密钥管理 KMS | ✅ | ✅ | ✅ | ✅ | 密钥/凭据托管 |
 | `cert-ops` | SSL 证书 Cert | ✅ | ✅ | ✅ | — | 证书部署/上传/替换/吊销 |
 | `ram-ops` | 访问控制 RAM | — | — | — | ✅ | 用户/角色/权限/策略 |

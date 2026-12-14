@@ -1,0 +1,550 @@
+{
+ "_meta": {
+  "generated": "2026-12-14",
+  "source": "aliyun governance <cmd> --help (plugin aliyun-cli-governance 0.11.0)",
+  "note": "这是 CLI 插件真实接口：命令与参数都是 kebab-case；RegionId→--biz-region-id，Language→--biz-language。OpenAPI 的 PascalCase 名无法直接作为命令使用。",
+  "pascal_to_cli": {
+   "EnrollAccount": "enroll-account",
+   "BatchEnrollAccounts": "batch-enroll-accounts",
+   "ListEnrolledAccounts": "list-enrolled-accounts",
+   "GetEnrolledAccount": "get-enrolled-account",
+   "ListAccountFactoryBaselines": "list-account-factory-baselines",
+   "GetAccountFactoryBaseline": "get-account-factory-baseline",
+   "CreateAccountFactoryBaseline": "create-account-factory-baseline",
+   "UpdateAccountFactoryBaseline": "update-account-factory-baseline",
+   "DeleteAccountFactoryBaseline": "delete-account-factory-baseline",
+   "ListAccountFactoryBaselineItems": "list-account-factory-baseline-items",
+   "RunEvaluation": "run-evaluation",
+   "ListEvaluationResults": "list-evaluation-results",
+   "ListEvaluationMetadata": "list-evaluation-metadata",
+   "ListEvaluationMetricDetails": "list-evaluation-metric-details",
+   "ListEvaluationScoreHistory": "list-evaluation-score-history",
+   "GenerateEvaluationReport": "generate-evaluation-report",
+   "OpenGovernanceService": "open-governance-service",
+   "GetGovernanceServiceStatus": "get-governance-service-status",
+   "DecommissionGovernance": "decommission-governance"
+  },
+  "cli_to_pascal": {
+   "enroll-account": "EnrollAccount",
+   "batch-enroll-accounts": "BatchEnrollAccounts",
+   "list-enrolled-accounts": "ListEnrolledAccounts",
+   "get-enrolled-account": "GetEnrolledAccount",
+   "list-account-factory-baselines": "ListAccountFactoryBaselines",
+   "get-account-factory-baseline": "GetAccountFactoryBaseline",
+   "create-account-factory-baseline": "CreateAccountFactoryBaseline",
+   "update-account-factory-baseline": "UpdateAccountFactoryBaseline",
+   "delete-account-factory-baseline": "DeleteAccountFactoryBaseline",
+   "list-account-factory-baseline-items": "ListAccountFactoryBaselineItems",
+   "run-evaluation": "RunEvaluation",
+   "list-evaluation-results": "ListEvaluationResults",
+   "list-evaluation-metadata": "ListEvaluationMetadata",
+   "list-evaluation-metric-details": "ListEvaluationMetricDetails",
+   "list-evaluation-score-history": "ListEvaluationScoreHistory",
+   "generate-evaluation-report": "GenerateEvaluationReport",
+   "open-governance-service": "OpenGovernanceService",
+   "get-governance-service-status": "GetGovernanceServiceStatus",
+   "decommission-governance": "DecommissionGovernance"
+  },
+  "required_source": "help (required) 标注 + `--biz-region-id ... --cli-dry-run` 运行时强制探测"
+ },
+ "enroll-account": {
+  "params": [
+   {
+    "name": "account-name-prefix",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "account-uid",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "baseline-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "baseline-items",
+    "type": "list",
+    "required": false
+   },
+   {
+    "name": "display-name",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "folder-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "payer-account-uid",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "resell-account-type",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "tag",
+    "type": "list",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance enroll-account [parameters]"
+ },
+ "batch-enroll-accounts": {
+  "params": [
+   {
+    "name": "accounts",
+    "type": "list",
+    "required": false
+   },
+   {
+    "name": "baseline-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "baseline-items",
+    "type": "list",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance batch-enroll-accounts [parameters]"
+ },
+ "list-enrolled-accounts": {
+  "params": [
+   {
+    "name": "max-results",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "next-token",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance list-enrolled-accounts [parameters]"
+ },
+ "get-enrolled-account": {
+  "params": [
+   {
+    "name": "account-uid",
+    "type": "int",
+    "required": true
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance get-enrolled-account [parameters]"
+ },
+ "list-account-factory-baselines": {
+  "params": [
+   {
+    "name": "max-results",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "next-token",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance list-account-factory-baselines [parameters]"
+ },
+ "get-account-factory-baseline": {
+  "params": [
+   {
+    "name": "baseline-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance get-account-factory-baseline [parameters]"
+ },
+ "create-account-factory-baseline": {
+  "params": [
+   {
+    "name": "baseline-items",
+    "type": "list",
+    "required": false
+   },
+   {
+    "name": "baseline-name",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "description",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance create-account-factory-baseline [parameters]"
+ },
+ "update-account-factory-baseline": {
+  "params": [
+   {
+    "name": "baseline-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "baseline-items",
+    "type": "list",
+    "required": false
+   },
+   {
+    "name": "baseline-name",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "description",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance update-account-factory-baseline [parameters]"
+ },
+ "delete-account-factory-baseline": {
+  "params": [
+   {
+    "name": "baseline-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance delete-account-factory-baseline [parameters]"
+ },
+ "list-account-factory-baseline-items": {
+  "params": [
+   {
+    "name": "max-results",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "names",
+    "type": "list",
+    "required": false
+   },
+   {
+    "name": "next-token",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "type",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "versions",
+    "type": "list",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance list-account-factory-baseline-items [parameters]"
+ },
+ "run-evaluation": {
+  "params": [
+   {
+    "name": "account-id",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "evaluation-domain",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "metric-ids",
+    "type": "list",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "scope",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance run-evaluation [parameters]"
+ },
+ "list-evaluation-results": {
+  "params": [
+   {
+    "name": "account-id",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "evaluation-domain",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "filters",
+    "type": "list",
+    "required": false
+   },
+   {
+    "name": "lens-code",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "scope",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "snapshot-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "topic-code",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance list-evaluation-results [parameters]"
+ },
+ "list-evaluation-metadata": {
+  "params": [
+   {
+    "name": "evaluation-domain",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-language",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "lens-code",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "topic-code",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance list-evaluation-metadata [parameters]"
+ },
+ "list-evaluation-metric-details": {
+  "params": [
+   {
+    "name": "account-id",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "date",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "evaluation-domain",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "max-results",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "next-token",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "scope",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "snapshot-id",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance list-evaluation-metric-details [parameters]"
+ },
+ "list-evaluation-score-history": {
+  "params": [
+   {
+    "name": "account-id",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "end-date",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "evaluation-domain",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "start-date",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance list-evaluation-score-history [parameters]"
+ },
+ "generate-evaluation-report": {
+  "params": [
+   {
+    "name": "account-id",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "account-ids",
+    "type": "list",
+    "required": false
+   },
+   {
+    "name": "evaluation-domain",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "report-type",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance generate-evaluation-report [parameters]"
+ },
+ "open-governance-service": {
+  "params": [
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance open-governance-service [parameters]"
+ },
+ "get-governance-service-status": {
+  "params": [
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": true
+   }
+  ],
+  "example": "aliyun governance get-governance-service-status [parameters]"
+ },
+ "decommission-governance": {
+  "params": [
+   {
+    "name": "biz-region-id",
+    "type": "string",
+    "required": false
+   }
+  ],
+  "example": "aliyun governance decommission-governance [parameters]"
+ }
+}

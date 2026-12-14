@@ -382,7 +382,7 @@ On each critique, the Critic MUST also evaluate:
 | Assessment | On failure |
 |------------|------------|
 | **Test accuracy** — would existing tests fail if this change broke? | `blocking=true`; concrete test fixes in `suggestions`; **RETRY** |
-| **Regression gate** — is targeted regression ([§11.1](../../AGENTS.md#111-regression-testing-mandatory)) required? | Name smallest accurate suite(s) + require green-run evidence; or document zero-behavioral-delta skip rationale |
+| **Regression gate** — is targeted regression ([§11.1](../../AGENTS.md#11-post-update-self-review-mandatory)) required? | Name smallest accurate suite(s) + require green-run evidence; or document zero-behavioral-delta skip rationale |
 
 **Banned**: padding test count, chasing coverage %, PASSing because suites are green but no test asserts the changed behavior.
 
