@@ -15,7 +15,7 @@
 | `{{user.guardrail_scope}}` | 用户输入 | `root` 或指定资源夹列表 |
 | `{{user.log_delivery}}` | 用户输入 | `sls` / `oss` / `both` + 地域与名称 |
 | `{{user.account_batch}}` | 用户输入 | 待开账号清单（名称 / 显示名 / 资源夹 / 结算 / SSO 访问配置） |
-| `{{user.eval_kind}}` | 用户输入 | `cloud` / `ai` |
+| `{{user.eval_kind}}` | 用户输入 | `CloudGovernance` / `AiGovernance`（即 API 的 `EvaluationDomain` 枚举，CLI 传 `--evaluation-domain`） |
 | `{{user.safety_confirm}}` | 用户输入 | 破坏性操作的会话内显式确认原话 |
 | `{{env.ALIBABA_CLOUD_ACCESS_KEY_ID}}` | 环境变量 | 管理账号 AK ID（NEVER ask，缺失即 HALT） |
 | `{{env.ALIBABA_CLOUD_ACCESS_KEY_SECRET}}` | 环境变量 | AK Secret，永不回显，输出写 `****` |
@@ -122,7 +122,7 @@
   1. 涉及 RD 结构（目录 / 资源夹 / 成员 / 财务托管）→ 委托 resourcemanager-ops
   2. 涉及合规规则 → 委托 config-ops
   3. 涉及审计事件与投递目的地 → 委托 actiontrail-ops / sls-ops / oss-ops
-  4. 涉及统一登录与权限模板 → 委托 cloudsso 域
+  4. 涉及统一登录与权限模板 → 委托 alicloud-ram-ops（云 SSO 已并入 ram-ops，见其 references/cloudsso-multi-account.md）
   5. 涉及 CEN / VPC / ACK → 委托 cen-ops / vpc-ops / ack-ops
   6. 涉及账号工厂与成熟度检测 → 本 skill 直接调用 governance API
   7. 不得越界执行单资源 CRUD；遇到此类请求直接给出委托目标 skill 名

@@ -67,7 +67,7 @@
 | 计分 | 独立分值，不与 AI 治理相互折算 | 独立分值 |
 | 检测频率 | 每日自动检测 | 每日自动检测 |
 | 报告 | `GenerateEvaluationReport` 出 PDF 或 Excel | 各自一份报告 |
-| 取数参数 | `{{user.eval_kind}} = cloud` | `{{user.eval_kind}} = ai` |
+| 取数参数 | `{{user.eval_kind}} = CloudGovernance` | `{{user.eval_kind}} = AiGovernance` |
 | 取数链路 | `RunEvaluation` → `ListEvaluationResults` → `ListEvaluationMetadata` / `ListEvaluationMetricDetails` / `ListEvaluationScoreHistory` → `GenerateEvaluationReport` | 同左 |
 
 检测项明细不硬编码：以 `ListEvaluationMetadata` 返回的指标集合为准。两套分数不合并、不互相代入，报告中必须写明是哪一套。

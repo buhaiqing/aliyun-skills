@@ -1,6 +1,6 @@
 # Landing Zone 基线断言集
 
-> 服务三处：M2 搭建验收 · M5 漂移巡检 · 实施文档 `## 3 验收清单`（A-xx 从这里取命令）。
+> 服务三处：M2 搭建验收 · M5 漂移巡检 · 实施文档 `## 3 验收清单`（C-xx 从这里取命令）。
 > 机检：`python3 scripts/check-lz-baseline-table.py`（行数 / 编号连续 / 命令可执行 / 期望可判定）。
 
 ## 0. 怎么用
@@ -25,16 +25,16 @@
 | R-06 | 不存在游离在资源夹之外的成员 | `aliyun resourcemanager ListAccounts --PageNumber 1 --PageSize 50` | 每个成员的 `FolderId` 非空且属于 RD 树 | 逐个 `MoveAccount` 归位 |
 | R-07 | 邀请类成员已全部接受 | `aliyun resourcemanager ListAccounts --PageNumber 1 --PageSize 50` | 无 `Status=Invited` 残留 | 邀请 12 小时失效 ⇒ 重新 `InviteAccountToResourceDirectory`，不要在列表中反复重试 |
 
-## 2. A 组 — 核心账号与账号工厂
+## 2. C 组 — 核心账号与账号工厂
 
 | ID | 断言 | 命令 | 期望 | 失败处置 |
 |----|------|------|------|----------|
-| A-01 | 云治理中心已开通 | `aliyun governance get-governance-service-status --biz-region-id <region>` | `Status=Opened` | 未开通 ⇒ 提示 `OpenGovernanceService`（写操作，需确认） |
-| A-02 | 账号基线项可见 | `aliyun governance list-account-factory-baseline-items --max-results 50` | 返回非空基线项列表 | 空 ⇒ 检查服务开通状态与权限 |
-| A-03 | 已配置企业基线 | `aliyun governance list-account-factory-baselines --max-results 50` | 含 intake 指定 `baseline_name` | 无 ⇒ `CreateAccountFactoryBaseline`（一次性，非破坏） |
-| A-04 | 账号工厂注册账号数符合预期 | `aliyun governance list-enrolled-accounts --max-results 50` | 注册数 ≥ intake 的批量开号数量 | 不足 ⇒ M3 补开；失败项逐个 `GetEnrolledAccount --account-uid <uid>` 看原因 |
-| A-05 | 新账号状态全部成功 | `aliyun governance get-enrolled-account --account-uid <uid>` | `Status=Success` | `CreateVerifying` 属中间态，退避 30s/60s/120s 复测；`Failed` 读 `Message` |
-| A-06 | 账号标签符合成本归属要求 | `aliyun governance list-enrolled-accounts --max-results 50` | 每个账号带 `env` 与 `owner` 标签 | 缺标签 ⇒ 按 EnrollAccount 的 `Tag[]` 重开或补打标签 |
+| C-01 | 云治理中心已开通 | `aliyun governance get-governance-service-status --biz-region-id <region>` | `Status=Opened` | 未开通 ⇒ 提示 `OpenGovernanceService`（写操作，需确认） |
+| C-02 | 账号基线项可见 | `aliyun governance list-account-factory-baseline-items --max-results 50` | 返回非空基线项列表 | 空 ⇒ 检查服务开通状态与权限 |
+| C-03 | 已配置企业基线 | `aliyun governance list-account-factory-baselines --max-results 50` | 含 intake 指定 `baseline_name` | 无 ⇒ `CreateAccountFactoryBaseline`（一次性，非破坏） |
+| C-04 | 账号工厂注册账号数符合预期 | `aliyun governance list-enrolled-accounts --max-results 50` | 注册数 ≥ intake 的批量开号数量 | 不足 ⇒ M3 补开；失败项逐个 `GetEnrolledAccount --account-uid <uid>` 看原因 |
+| C-05 | 新账号状态全部成功 | `aliyun governance get-enrolled-account --account-uid <uid>` | `Status=Success` | `CreateVerifying` 属中间态，退避 30s/60s/120s 复测；`Failed` 读 `Message` |
+| C-06 | 账号标签符合成本归属要求 | `aliyun governance list-enrolled-accounts --max-results 50` | 每个账号带 `env` 与 `owner` 标签 | 缺标签 ⇒ 按 EnrollAccount 的 `Tag[]` 重开或补打标签 |
 
 ## 3. L 组 — 审计投递
 
@@ -102,10 +102,10 @@ run() { # run <id> <cmd...>
 run R-01 aliyun resourcemanager GetResourceDirectory
 run R-02 aliyun resourcemanager ListFoldersForParent --ParentFolderId "$ROOT_FOLDER"
 run R-03 aliyun resourcemanager ListAccounts --PageNumber 1 --PageSize 50
-run A-01 aliyun governance get-governance-service-status --biz-region-id <region>
-run A-02 aliyun governance list-account-factory-baseline-items --max-results 50
-run A-03 aliyun governance list-account-factory-baselines --max-results 50
-run A-04 aliyun governance list-enrolled-accounts --max-results 50
+run C-01 aliyun governance get-governance-service-status --biz-region-id <region>
+run C-02 aliyun governance list-account-factory-baseline-items --max-results 50
+run C-03 aliyun governance list-account-factory-baselines --max-results 50
+run C-04 aliyun governance list-enrolled-accounts --max-results 50
 run L-01 aliyun actiontrail DescribeTrails
 run L-04 证据:账号组列表无 CLI ⇒ SDK config-20200907 ListAggregators
 run G-01 证据:聚合规则清单无 CLI ⇒ SDK config-20200907 --AggregatorId "$AGG"

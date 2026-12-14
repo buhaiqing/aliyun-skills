@@ -32,7 +32,7 @@ probe_instead_of_ask:
   - {item: "云治理中心是否开通", cmd: "aliyun governance get-governance-service-status --biz-region-id <region>"}
   - {item: "已有资源夹", cmd: "aliyun resourcemanager ListFoldersForParent --ParentFolderId <root>"}
   - {item: "是否已有多账号跟踪", cmd: "aliyun actiontrail DescribeTrails"}
-  - {item: "是否已有全局账号组", cmd: "aliyun config ListAggregators"}
+  - {item: "是否已有全局账号组", cmd: "证据:账号组列表无 CLI ⇒ SDK config-20200907 ListAggregators（见 references/cli-usage.md §4.6）"}
   - {item: "CLI 与插件是否就绪", cmd: "./scripts/ensure-aliyun-cli.sh"}
 
 # 默认值必须显式回报（UX U1 规则）

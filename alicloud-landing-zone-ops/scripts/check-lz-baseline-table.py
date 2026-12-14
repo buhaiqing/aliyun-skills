@@ -24,7 +24,7 @@ from _doclib import bad_cli_calls, clean, load_cli_surface  # noqa: E402
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 DOC = SKILL_ROOT / "references" / "lz-baseline-checks.md"
 
-ROW = re.compile(r"^\|\s*([RALGIN]-\d+)\s*\|(.+)\|\s*$")
+ROW = re.compile(r"^\|\s*([RCALGIN]-\d+)\s*\|(.+)\|\s*$")
 VAGUE = ("配置合理", "符合最佳实践", "配置正常", "运行正常", "无异常")
 BAD_STATUS = ("n-a", "N/A", "不适用")
 REQUIRED_COLS = ["ID", "断言", "命令", "期望", "失败处置"]
@@ -35,7 +35,7 @@ def main() -> int:
     ap.add_argument("--doc", default=str(DOC))
     # 精确基线：删一条断言必须报红（曾经用 --min 25 做下限，删掉 1 条仍 rc=0 ⇒ 假绿）
     ap.add_argument("--expect", type=int, default=31)
-    ap.add_argument("--group-expect", default="R=7,A=6,L=5,G=5,I=4,N=4")
+    ap.add_argument("--group-expect", default="R=7,C=6,L=5,G=5,I=4,N=4")
     args = ap.parse_args()
 
     path = Path(args.doc)
