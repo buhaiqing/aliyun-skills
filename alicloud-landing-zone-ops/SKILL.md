@@ -32,7 +32,7 @@ metadata:
   api_profile: "Governance 2021-01-20 (RPC)"
   gcl_classification: required
   gcl_max_iter: 5
-  token_budget_estimate: "~13000 tokens SKILL.md; ~22900 with core-concepts+rubric+prompt-templates"
+  token_budget_estimate: "~12200 tokens SKILL.md; ~22100 with core-concepts+rubric+prompt-templates"
   references_index:
     - path: "references/core-concepts.md"
       load_condition: "always"
@@ -268,7 +268,6 @@ metadata:
 | 离线验证一条命令 | 加 `--cli-dry-run`：打印 `API Action:` / `Endpoint:` / 参数映射，**不发网络** |
 | config 账号组无 CLI | config 插件 v0.11.0 只有 28 条规则类命令；账号组走 Go SDK `config-20200907` 或控制台（`references/cli-usage.md` §4.6） |
 
-> 以下命令为**裸 CLI 形式（便于阅读与单独验证）**；实际执行必须经 wrapper：把 `aliyun ` 换成 `./scripts/landing-zone-harness-wrapper.sh `（委托其他产品时首个参数写产品名，如 `… resourcemanager ListAccounts`）。
 ```bash
 # 1) 只读自检（默认；不改机器）
 ./scripts/ensure-aliyun-cli.sh
@@ -292,7 +291,6 @@ metadata:
 
 安装示例（逐条可粘贴，幂等：已装则跳过）：
 
-> 以下命令为**裸 CLI 形式（便于阅读与单独验证）**；实际执行必须经 wrapper：把 `aliyun ` 换成 `./scripts/landing-zone-harness-wrapper.sh `（委托其他产品时首个参数写产品名，如 `… resourcemanager ListAccounts`）。
 ```bash
 aliyun plugin install --names aliyun-cli-governance
 aliyun plugin install --names aliyun-cli-resourcemanager
@@ -311,11 +309,12 @@ aliyun plugin list | grep -E 'aliyun-cli-(governance|resourcemanager|config|acti
 
 ## Execution Modes
 
+> 以下 M0–M5 中的 `aliyun ...` 为裸 CLI 示例；实际执行一律经 wrapper（`./scripts/landing-zone-harness-wrapper.sh <ApiName> [params]`，委托其他产品首个参数写产品名），详见 §EXECUTION MANDATORY RULE。
+
 ### M0 — 诉求 → 评估文档 + 实施文档（主入口）
 
 > 用户只管描述诉求，本模式产出两份 AI 友好、可机检的文档。这是本 skill 的默认入口：一句"帮我上 Landing Zone"就进 M0。
 
-> 以下命令为**裸 CLI 形式（便于阅读与单独验证）**；实际执行必须经 wrapper：把 `aliyun ` 换成 `./scripts/landing-zone-harness-wrapper.sh `（委托其他产品时首个参数写产品名，如 `… resourcemanager ListAccounts`）。
 ```bash
 # 0) 环境自检（不做完不产出文档）
 ./scripts/ensure-aliyun-cli.sh
@@ -346,7 +345,6 @@ aliyun actiontrail DescribeTrails
 
 ### M1 — 资格检查与蓝图决策
 
-> 以下命令为**裸 CLI 形式（便于阅读与单独验证）**；实际执行必须经 wrapper：把 `aliyun ` 换成 `./scripts/landing-zone-harness-wrapper.sh `（委托其他产品时首个参数写产品名，如 `… resourcemanager ListAccounts`）。
 ```bash
 # 1) 管理账号资格（只读）
 aliyun resourcemanager GetResourceDirectory
@@ -364,7 +362,6 @@ aliyun governance get-governance-service-status --biz-region-id <region>
 
 ### M2 — 多账号骨架搭建编排
 
-> 以下命令为**裸 CLI 形式（便于阅读与单独验证）**；实际执行必须经 wrapper：把 `aliyun ` 换成 `./scripts/landing-zone-harness-wrapper.sh `（委托其他产品时首个参数写产品名，如 `… resourcemanager ListAccounts`）。
 ```bash
 # 1) 资源夹（默认 Core / Applications）
 aliyun resourcemanager CreateFolder --ParentFolderId r-xxx --FolderName Core
@@ -384,7 +381,6 @@ aliyun resourcemanager ListAccounts --PageSize 50
 
 ### M3 — 账号工厂（持续开号）
 
-> 以下命令为**裸 CLI 形式（便于阅读与单独验证）**；实际执行必须经 wrapper：把 `aliyun ` 换成 `./scripts/landing-zone-harness-wrapper.sh `（委托其他产品时首个参数写产品名，如 `… resourcemanager ListAccounts`）。
 ```bash
 # 1) 看基线项与现有基线
 aliyun governance list-account-factory-baseline-items
@@ -407,7 +403,6 @@ aliyun governance get-enrolled-account --account-uid 1111111111111111
 
 ### M4 — 护栏、审计投递与身份权限
 
-> 以下命令为**裸 CLI 形式（便于阅读与单独验证）**；实际执行必须经 wrapper：把 `aliyun ` 换成 `./scripts/landing-zone-harness-wrapper.sh `（委托其他产品时首个参数写产品名，如 `… resourcemanager ListAccounts`）。
 ```bash
 # 1) 护栏规则（116 条，三档）；规则本体由配置审计执行
 证据:账号组列表无 CLI ⇒ SDK config-20200907 ListAggregators
@@ -427,7 +422,6 @@ aliyun cloudsso ListAccessConfigurations --DirectoryId d-xxx --endpoint cloudsso
 
 ### M5 — 治理成熟度检测与漂移巡检
 
-> 以下命令为**裸 CLI 形式（便于阅读与单独验证）**；实际执行必须经 wrapper：把 `aliyun ` 换成 `./scripts/landing-zone-harness-wrapper.sh `（委托其他产品时首个参数写产品名，如 `… resourcemanager ListAccounts`）。
 ```bash
 # 1) 触发检测（异步）
 aliyun governance run-evaluation
