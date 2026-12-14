@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 DEFAULT_SKILL = Path(__file__).resolve().parents[1]
-VAR = re.compile(r"\{\{(?:user|env|output)\.[A-Za-z0-9_]+\}\}")
+VAR = re.compile(r"\{\{(?:[a-z]+\.[A-Za-z0-9_]+|[a-z_][a-z0-9_]*)\}\}")
 LINK_ANCHOR = re.compile(r"\]\(([^)#\s]*)#([^)\s]+)\)")
 # rubric 四维阈值（与 references/rubric.md 的表格逐字对应）
 RUBRIC = {"Correctness": "0.7", "Safety": "1.0", "Traceability": "0.8", "Spec Compliance": "0.8"}

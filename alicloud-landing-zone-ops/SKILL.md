@@ -244,6 +244,17 @@ metadata:
 | `{{output.maturity_scores}}` | 五支柱分数 + 风险项 | `RunEvaluation` 链路 |
 | `{{output.report_url}}` | 成熟度报告下载地址 | `GenerateEvaluationReport` |
 
+### 引擎变量（GCL 模板内部，非用户/环境输入）
+
+| 变量 | 说明 | 来源 |
+|------|------|------|
+| `{{mode}}` | 本轮命中的执行模式（M0–M5） | Orchestrator 判定后注入 |
+| `{{generator_output}}` | Generator 本轮产物全文（Critic 盲评的唯一输入） | Orchestrator 透传 |
+| `{{recent_executions}}` | 同操作近期执行结果（Layer 1） | R2 `memory_preflight.py` |
+| `{{known_traps}}` | 已知失败模式（Layer 2，不要重复） | R2 `memory_preflight.py` |
+| `{{strategy_hints}}` | 本轮策略提示（Layer 3，只读） | R2 `memory_preflight.py` |
+| `{{success_patterns}}` | 已知奏效做法（Layer 2+，优先复用） | R2 `memory_preflight.py` |
+
 ## Pre-flight Checks（M1–M5 共用）
 
 | # | 检查 | 命令 | 期望 | 失败处置 |
