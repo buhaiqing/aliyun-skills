@@ -17,7 +17,7 @@ import os
 import subprocess
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from _shared import _resolve_runbooks_output_dir, log
@@ -211,7 +211,7 @@ class AgentFallback:
         )
 
         record = {
-            "timestamp": datetime.now(UTC).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "scenario": "emergency",
             "customer": customer,
             "reported_time": reported_time,
@@ -241,7 +241,7 @@ class AgentFallback:
                 reports.append(str(f))
 
         return {
-            "timestamp": datetime.now(UTC).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "scenario": "post_mortem",
             "customer": customer,
             "reports_analyzed": reports,

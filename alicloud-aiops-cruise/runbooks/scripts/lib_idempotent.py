@@ -14,7 +14,7 @@
 
 import os
 import time
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 LOCK_DIR = Path(os.environ.get("AIOPS_LOCK_DIR", "/tmp"))
@@ -32,7 +32,7 @@ __all__ = [
 
 def now_iso() -> str:
     """返回当前时间 ISO 8601 (UTC) 字符串."""
-    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _lock_path(name: str) -> Path:

@@ -27,7 +27,7 @@ import re
 import sys
 import tempfile
 from collections import deque
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -332,7 +332,7 @@ def get_dag(runbook_id: str, cache_dir: str | Path | None = None, refresh: bool 
         )
     meta = {
         "source_sha256": source_sha,
-        "compiled_at": datetime.now(UTC).isoformat(),
+        "compiled_at": datetime.now(timezone.utc).isoformat(),
         "version": dag["version"],
     }
     _write_cache(cache_file, meta, dag)

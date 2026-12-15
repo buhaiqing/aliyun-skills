@@ -11,7 +11,7 @@ import json
 import os
 import sys
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from _shared import *
 
@@ -65,7 +65,7 @@ PRODUCTS = [
 
 
 def stress_test(region, multiplier):
-    now = datetime.now(UTC)
+    now = datetime.now(timezone.utc)
     end = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     d30 = (now - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
     log("DIAG", f"stress_test multiplier={multiplier}x")

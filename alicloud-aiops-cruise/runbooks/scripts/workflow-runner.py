@@ -15,7 +15,7 @@ import os
 import subprocess
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from _shared import _resolve_runbooks_output_dir, log
@@ -151,7 +151,7 @@ class WorkflowRunner:
         total_duration = time.time() - t0
 
         record = {
-            "timestamp": datetime.now(UTC).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "workflow_name": workflow_name,
             "description": wf.description,
             "common_args": common_args,
