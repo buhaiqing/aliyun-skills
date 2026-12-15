@@ -8,6 +8,8 @@
   line1: {"source_sha256", "compiled_at", "version"}
   line2: 编译后的 DAG 对象
 源文件字节 sha256 不匹配即重编译; 写入用 tempfile + os.replace 原子落盘.
+行 2 的内容还必须等于"用当前源重新编译"的结果 (内容绑定): sha 只认证源, 不认证载荷;
+不符即视为未命中并重编译重写 (可写目录中的派生产物一律不可信).
 
 环境变量:
   AIOPS_DAG_SOURCE_DIR  DAG JSON 源目录 (默认 runbooks/dags)
@@ -178,17 +180,11 @@ def _topological_order(steps: list[dict]) -> list[str]:
     return order
 
 
-def compile_dag(source: dict) -> dict:
-    """纯函数: 校验 + 归一化 DAG 源字典, 输出带 execution_order 的编译结果.
+def _compile_core(source: dict) -> dict:
+    """编译内核: 校验 + 归一化 + 拓扑排序 — compile_dag() 与缓存内容绑定共用同一实现.
 
-    校验规则:
-      - 顶层必须含 runbook_id/version/steps/verify; lock_key 缺省回填 runbook_id
-      - steps 非空; 每步含 id/type/cli/deps; id 唯一; deps 引用已存在 id
-      - type 必须在 {describe, exec} 内 (未知类型 fail closed)
-      - type=exec 的步骤必须声明非空 whitelist_id 与 undo (Safety=0 零容忍)
-      - 仅校验"是否声明", 不判定级别 (L0/L1 归 T6)
-
-    纯度: 每个 step 浅拷贝后再归一化 (deps 去重), 输出不与入参共享可变对象.
+    抽成私有 helper 的原因: 缓存命中路径必须"用当前源重新派生 DAG"并与缓存载荷逐字段比对,
+    而冻结契约 (PLAN §4) 要求命中路径不得调用公共 API compile_dag().
     """
     if not isinstance(source, dict):
         raise DagValidationError("DAG 源必须是 dict")
@@ -213,6 +209,21 @@ def compile_dag(source: dict) -> dict:
         "lock_key": lock_key,
         "execution_order": order,
     }
+
+
+def compile_dag(source: dict) -> dict:
+    """纯函数: 校验 + 归一化 DAG 源字典, 输出带 execution_order 的编译结果.
+
+    校验规则:
+      - 顶层必须含 runbook_id/version/steps/verify; lock_key 缺省回填 runbook_id
+      - steps 非空; 每步含 id/type/cli/deps; id 唯一; deps 引用已存在 id
+      - type 必须在 {describe, exec} 内 (未知类型 fail closed)
+      - type=exec 的步骤必须声明非空 whitelist_id 与 undo (Safety=0 零容忍)
+      - 仅校验"是否声明", 不判定级别 (L0/L1 归 T6)
+
+    纯度: 每个 step 浅拷贝后再归一化 (deps 去重), 输出不与入参共享可变对象.
+    """
+    return _compile_core(source)
 
 
 def _validated_cache_payload(dag: dict, meta: dict, expected_runbook_id: str) -> dict:
@@ -247,8 +258,13 @@ def _validated_cache_payload(dag: dict, meta: dict, expected_runbook_id: str) ->
     }
 
 
-def _read_cache(cache_file: Path, expected_sha: str, expected_runbook_id: str) -> dict | None:
-    """命中返回已复验的 DAG; 缺失/损坏/sha 不符/载荷不可信返回 None (触发重编译)."""
+def _read_cache(cache_file: Path, expected_sha: str, expected_runbook_id: str, source: dict) -> dict | None:
+    """命中返回已复验且由源派生的 DAG; 缺失/损坏/sha 不符/载荷不可信/内容非源派生返回 None.
+
+    内容绑定: 行 1 的 sha 只认证源文件, 不认证行 2 的内容; 行 2 必须等于"用当前源重新编译"
+    的结果 (逐字段比对: runbook_id/version/verify/lock_key/steps 全部字段/execution_order),
+    否则视为未命中 —— 可写目录中的派生产物一律不可信.
+    """
     try:
         raw = cache_file.read_text(encoding="utf-8")
     except (OSError, ValueError, TypeError):
@@ -269,9 +285,13 @@ def _read_cache(cache_file: Path, expected_sha: str, expected_runbook_id: str) -
     if not isinstance(dag, dict):
         return None
     try:
-        return _validated_cache_payload(dag, meta, expected_runbook_id)
+        validated = _validated_cache_payload(dag, meta, expected_runbook_id)
+        derived = _compile_core(source)
     except (DagValidationError, ValueError, TypeError, KeyError):
         return None
+    if validated != derived:
+        return None
+    return derived
 
 
 def _write_cache(cache_file: Path, meta: dict, dag: dict) -> None:
@@ -316,15 +336,16 @@ def get_dag(runbook_id: str, cache_dir: str | Path | None = None, refresh: bool 
 
     source_bytes = source_file.read_bytes()
     source_sha = hashlib.sha256(source_bytes).hexdigest()
-
-    if not refresh:
-        cached = _read_cache(cache_file, source_sha, runbook_id)
-        if cached is not None:
-            return cached
-
+    # 源是唯一权威: 缓存命中路径也要解析源 (载荷必须等于"源重新编译"的结果)
     source = json.loads(source_bytes)
     if not isinstance(source, dict):
         raise DagValidationError("DAG 源 JSON 顶层必须是对象")
+
+    if not refresh:
+        cached = _read_cache(cache_file, source_sha, runbook_id, source)
+        if cached is not None:
+            return cached
+
     dag = compile_dag(source)
     if dag["runbook_id"] != runbook_id:
         raise DagValidationError(

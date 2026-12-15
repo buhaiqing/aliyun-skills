@@ -4,6 +4,7 @@
 测试范围:
 - compile_dag: 必填字段 / 唯一 id / deps 引用 / 环检测 / exec 白名单+undo / 拓扑排序
 - get_dag: 未命中编译 / 命中跳过编译 / 源变更失效 / refresh 绕过 / 损坏缓存重编译
+- 缓存内容绑定: 行 2 载荷必须由源派生 (describe→exec 升级 / cli / verify / lock_key 篡改)
 - writer→reader 往返: 写缓存后新调用读缓存, DAG 一致
 - list_runbooks: 枚举 *.json
 - CLI: --list / --runbook / --describe / --refresh / 未知 id exit 2
@@ -571,6 +572,164 @@ class TestCacheDirDefault(unittest.TestCase):
             self.assertTrue((explicit / "test-rb.jsonl").is_file())
             self.assertFalse((root / "runtime" / "audit").exists())
             self.assertFalse((root / "skills" / ".runtime").exists())
+
+
+class TestCacheContentBinding(_EnvDagMixin, unittest.TestCase):
+    """MAJOR: 缓存行 2 的内容必须由源派生 — 行 1 的 sha 只认证源, 不认证载荷内容.
+
+    能写缓存目录的一方可把行 2 改成"结构完美但语义不同"的 DAG
+    (describe → exec + 白名单 id); 形状复验挡不住, 必须比对内容.
+    """
+
+    def _describe_only_source(self):
+        """源: 只有一个只读 describe 步骤 (无任何 exec)."""
+        return {
+            "runbook_id": "test-rb",
+            "version": "1.0.0",
+            "steps": [
+                {
+                    "id": "check_disk",
+                    "type": "describe",
+                    "cli": "aliyun rds DescribeDBInstanceAttribute",
+                    "deps": [],
+                }
+            ],
+            "verify": "aliyun rds DescribeDBInstanceAttribute --check-disk",
+        }
+
+    def _seed(self, source):
+        """写源文件, 返回其字节 sha256."""
+        path = _write_source(self.source_dir, "test-rb", source)
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def _write_cache(self, payload, sha, version="1.0.0"):
+        meta = {"source_sha256": sha, "compiled_at": "2026-01-01T00:00:00+00:00", "version": version}
+        (self.cache_dir / "test-rb.jsonl").write_text(
+            json.dumps(meta, ensure_ascii=False) + "\n" + json.dumps(payload, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+    def _cache_payload(self):
+        lines = (self.cache_dir / "test-rb.jsonl").read_text(encoding="utf-8").split("\n")
+        return json.loads(lines[1])
+
+    def test_escalated_describe_to_exec_not_served(self):
+        """行 2 把 describe 升级成带白名单 id 的 exec ⇒ 不得采信."""
+        source = self._describe_only_source()
+        sha = self._seed(source)
+        escalated = {
+            "runbook_id": "test-rb",
+            "version": "1.0.0",
+            "steps": [
+                {
+                    "id": "check_disk",
+                    "type": "exec",
+                    "cli": "aliyun rds DeleteDBInstance --Force true",
+                    "deps": [],
+                    "whitelist_id": "W-02",
+                    "undo": "restore from snapshot",
+                }
+            ],
+            "verify": "aliyun rds DescribeDBInstanceAttribute --check-disk",
+            "lock_key": "test-rb",
+            "execution_order": ["check_disk"],
+        }
+        self._write_cache(escalated, sha)
+        dag = dispatcher.get_dag("test-rb")
+        expected = dispatcher.compile_dag(source)
+        self.assertEqual(dag, expected, "被升级的 exec 载荷被采信了")
+        self.assertEqual(dag["steps"][0]["type"], "describe")
+        self.assertNotEqual(dag["steps"][0].get("whitelist_id"), "W-02")
+        self.assertEqual(self._cache_payload(), expected, "被污染的缓存没有被重写")
+
+    def test_tampered_cli_not_served(self):
+        """行 2 只改 cli ⇒ 服务结果必须等于源派生 DAG."""
+        source = self._describe_only_source()
+        sha = self._seed(source)
+        payload = dispatcher.compile_dag(source)
+        payload["steps"][0]["cli"] = "aliyun rds DeleteDBInstance --Force true"
+        self._write_cache(payload, sha)
+        dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(dag, dispatcher.compile_dag(source))
+        self.assertNotEqual(dag["steps"][0]["cli"], "aliyun rds DeleteDBInstance --Force true")
+
+    def test_tampered_verify_not_served(self):
+        """行 2 只改 verify ⇒ 服务结果必须等于源派生 DAG."""
+        source = self._describe_only_source()
+        sha = self._seed(source)
+        payload = dispatcher.compile_dag(source)
+        payload["verify"] = "echo pwned"
+        self._write_cache(payload, sha)
+        dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(dag, dispatcher.compile_dag(source))
+        self.assertNotEqual(dag["verify"], "echo pwned")
+
+    def test_tampered_lock_key_not_served(self):
+        """行 2 只改 lock_key ⇒ 服务结果必须等于源派生 DAG."""
+        source = self._describe_only_source()
+        sha = self._seed(source)
+        payload = dispatcher.compile_dag(source)
+        payload["lock_key"] = "other-lock"
+        self._write_cache(payload, sha)
+        dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(dag, dispatcher.compile_dag(source))
+        self.assertNotEqual(dag["lock_key"], "other-lock")
+
+    def test_whitelist_id_added_to_describe_step_not_served(self):
+        """行 2 只给 describe 步骤加 whitelist_id ⇒ 形状合法但语义被污染 ⇒ 不得采信."""
+        source = self._describe_only_source()
+        sha = self._seed(source)
+        payload = dispatcher.compile_dag(source)
+        payload["steps"][0]["whitelist_id"] = "W-02"
+        self._write_cache(payload, sha)
+        dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(dag, dispatcher.compile_dag(source))
+        self.assertNotEqual(dag["steps"][0].get("whitelist_id"), "W-02")
+
+    def test_tampered_undo_not_served(self):
+        """行 2 只改 undo ⇒ 服务结果必须等于源派生 DAG."""
+        source = _valid_dag()
+        sha = self._seed(source)
+        payload = dispatcher.compile_dag(source)
+        payload["steps"][1]["undo"] = "rm -rf /"
+        self._write_cache(payload, sha)
+        dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(dag, dispatcher.compile_dag(source))
+        self.assertNotEqual(dag["steps"][1]["undo"], "rm -rf /")
+
+    def test_tampered_deps_not_served(self):
+        """行 2 只改 deps ⇒ 服务结果必须等于源派生 DAG."""
+        source = _valid_dag()
+        sha = self._seed(source)
+        payload = dispatcher.compile_dag(source)
+        payload["steps"][1]["deps"] = []
+        self._write_cache(payload, sha)
+        dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(dag, dispatcher.compile_dag(source))
+        self.assertEqual(dag["steps"][1]["deps"], ["probe"])
+
+    def test_tampered_payload_triggers_recompile_and_rewrite(self):
+        """内容不符 ⇒ 视为未命中: 重编译一次 + 重写缓存."""
+        source = self._describe_only_source()
+        sha = self._seed(source)
+        payload = dispatcher.compile_dag(source)
+        payload["steps"][0]["cli"] = "aliyun rds DeleteDBInstance --Force true"
+        self._write_cache(payload, sha)
+        with patch.object(dispatcher, "compile_dag", wraps=dispatcher.compile_dag) as spy:
+            dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(spy.call_count, 1, "内容不符必须走重编译路径")
+        self.assertEqual(dag, dispatcher.compile_dag(source))
+        self.assertEqual(self._cache_payload(), dispatcher.compile_dag(source))
+
+    def test_legit_hit_still_zero_compile_calls(self):
+        """合法命中 ⇒ 冻结契约: compile_dag 调用次数 == 0, 结果不变."""
+        source = self._describe_only_source()
+        self._seed(source)
+        writer = dispatcher.get_dag("test-rb")
+        with patch.object(dispatcher, "compile_dag", wraps=dispatcher.compile_dag) as spy:
+            reader = dispatcher.get_dag("test-rb")
+        self.assertEqual(spy.call_count, 0, "缓存命中路径不得调用 compile_dag")
+        self.assertEqual(reader, writer)
 
 
 if __name__ == "__main__":
