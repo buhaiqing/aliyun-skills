@@ -12,6 +12,7 @@
     python3 -m unittest test_runbook_dispatcher -v
 """
 
+import hashlib
 import importlib
 import io
 import json
@@ -231,6 +232,29 @@ class TestCache(_EnvDagMixin, unittest.TestCase):
             dispatcher.get_dag("no-such-runbook")
 
 
+class TestCacheUnicodeRoundTrip(_EnvDagMixin, unittest.TestCase):
+    """F5: U+2028 不得破坏 2 行缓存协议 (按 "\\n" 切分, 不用 splitlines)."""
+
+    def test_line_separator_in_cli_round_trips(self):
+        dag = _valid_dag()
+        dag["steps"][0]["cli"] = "echo a b"
+        _write_source(self.source_dir, "test-rb", dag)
+        writer = dispatcher.get_dag("test-rb")
+        with patch.object(dispatcher, "compile_dag", wraps=dispatcher.compile_dag) as spy:
+            reader = dispatcher.get_dag("test-rb")
+        self.assertEqual(spy.call_count, 0, "含 U+2028 的 DAG 未命中缓存")
+        self.assertEqual(reader, writer)
+        self.assertEqual(reader["steps"][0]["cli"], "echo a b")
+
+    def test_cache_file_stays_two_lines(self):
+        dag = _valid_dag()
+        dag["steps"][0]["cli"] = "echo a b"
+        _write_source(self.source_dir, "test-rb", dag)
+        dispatcher.get_dag("test-rb")
+        raw = (self.cache_dir / "test-rb.jsonl").read_text(encoding="utf-8")
+        self.assertEqual(len(raw.split("\n")) - 1, 2, "缓存文件不是 2 行 JSONL")
+
+
 class TestListRunbooks(_EnvDagMixin, unittest.TestCase):
     def test_lists_only_json_basenames(self):
         for rid in ("alpha", "beta"):
@@ -282,6 +306,39 @@ class TestCLI(_EnvDagMixin, unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("no-such", err)
 
+    def test_cli_describe_on_poisoned_cache_no_traceback(self):
+        source_path = self.source_dir / "test-rb.json"
+        sha = hashlib.sha256(source_path.read_bytes()).hexdigest()
+        payload = dispatcher.compile_dag(_valid_dag())
+        del payload["execution_order"]
+        meta = {"source_sha256": sha, "compiled_at": "2026-01-01T00:00:00+00:00", "version": "1.0.0"}
+        (self.cache_dir / "test-rb.jsonl").write_text(
+            json.dumps(meta, ensure_ascii=False) + "\n" + json.dumps(payload, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        code, out, err = self._run("--describe", "--runbook", "test-rb")
+        self.assertNotIn("Traceback", err)
+        self.assertNotEqual(code, 1, f"CLI 崩溃退出 1: {err}")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(json.loads(out)["runbook_id"], "test-rb")
+
+    def test_cli_invalid_source_exit_2_no_traceback(self):
+        bad = _valid_dag()
+        del bad["steps"][1]["whitelist_id"]
+        _write_source(self.source_dir, "test-rb", bad)
+        code, out, err = self._run("--describe", "--runbook", "test-rb")
+        self.assertEqual(code, 2)
+        self.assertNotIn("Traceback", err)
+        self.assertIn("ERROR", err)
+
+    def test_cli_unexpected_keyerror_exits_2_without_traceback(self):
+        # 防线: 任何 KeyError (如损坏 DAG 缺 execution_order) 都必须 stderr + exit 2, 不得裸 traceback
+        with patch.object(dispatcher, "_describe", side_effect=KeyError("execution_order")):
+            code, out, err = self._run("--describe", "--runbook", "test-rb")
+        self.assertEqual(code, 2)
+        self.assertNotIn("Traceback", err)
+        self.assertIn("ERROR", err)
+
 
 class TestCacheLatency(unittest.TestCase):
     """性能门禁: 100 次缓存命中均值 < 10ms (SPEC §2.3 绝对上界)."""
@@ -305,6 +362,215 @@ class TestCacheLatency(unittest.TestCase):
         mean_ms = statistics.fmean(samples_ms)
         print(f"\n[PERF] 100 cache hits mean = {mean_ms:.4f} ms (limit < 10ms)")
         self.assertLess(mean_ms, 10.0, f"缓存命中均值 {mean_ms:.4f}ms 超过 10ms")
+
+
+class TestStepTypeAllowlist(unittest.TestCase):
+    """F1: step.type 白名单 — 只有 describe/exec 合法, 未知类型必须 fail closed."""
+
+    def test_unknown_step_type_rejected(self):
+        for bad in ("exec ", "EXEC", "Exec", "exce", "exec\n", "describe ", "read", "verify"):
+            with self.subTest(step_type=bad):
+                dag = _valid_dag()
+                dag["steps"][1]["type"] = bad
+                with self.assertRaises(dispatcher.DagValidationError):
+                    dispatcher.compile_dag(dag)
+
+    def test_unknown_type_on_describe_step_rejected(self):
+        dag = _valid_dag()
+        dag["steps"][0]["type"] = "Describe"
+        with self.assertRaises(dispatcher.DagValidationError):
+            dispatcher.compile_dag(dag)
+
+    def test_known_types_accepted(self):
+        describe_only = _valid_dag()
+        describe_only["steps"][0]["type"] = "describe"
+        dispatcher.compile_dag(describe_only)
+        exec_step = _valid_dag()
+        exec_step["steps"][1]["type"] = "exec"
+        dispatcher.compile_dag(exec_step)
+
+
+class TestCompilePurity(unittest.TestCase):
+    """F6/F7: compile_dag 纯函数 — 不改入参, 输出与入参解耦, deps 去重."""
+
+    def test_compile_does_not_mutate_source(self):
+        dag = _valid_dag()
+        before = json.dumps(dag, sort_keys=True, ensure_ascii=False)
+        dispatcher.compile_dag(dag)
+        self.assertEqual(json.dumps(dag, sort_keys=True, ensure_ascii=False), before)
+
+    def test_compiled_result_independent_of_later_source_mutation(self):
+        dag = _valid_dag()
+        out = dispatcher.compile_dag(dag)
+        dag["steps"][0]["cli"] = "MUTATED"
+        dag["steps"][1]["deps"].append("probe")
+        self.assertNotEqual(out["steps"][0]["cli"], "MUTATED")
+        self.assertEqual(out["steps"][1]["deps"], ["probe"])
+
+    def test_duplicate_deps_deduped(self):
+        dag = _valid_dag()
+        dag["steps"][1]["deps"] = ["probe", "probe"]
+        out = dispatcher.compile_dag(dag)
+        self.assertEqual(out["steps"][1]["deps"], ["probe"])
+        self.assertEqual(out["execution_order"], ["probe", "clean"])
+
+
+class TestCachePayloadValidation(_EnvDagMixin, unittest.TestCase):
+    """F2: 缓存命中必须校验 payload, 校验失败即视为未命中重编译."""
+
+    def _seed_source(self):
+        path = _write_source(self.source_dir, "test-rb", _valid_dag())
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def _poison_cache(self, payload: dict, sha: str, version: str = "1.0.0"):
+        meta = {"source_sha256": sha, "compiled_at": "2026-01-01T00:00:00+00:00", "version": version}
+        (self.cache_dir / "test-rb.jsonl").write_text(
+            json.dumps(meta, ensure_ascii=False) + "\n" + json.dumps(payload, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+    def _clean_payload(self):
+        return dispatcher.compile_dag(_valid_dag())
+
+    def test_poisoned_exec_without_whitelist_recompiles(self):
+        sha = self._seed_source()
+        payload = self._clean_payload()
+        del payload["steps"][1]["whitelist_id"]
+        self._poison_cache(payload, sha)
+        with patch.object(dispatcher, "compile_dag", wraps=dispatcher.compile_dag) as spy:
+            dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(spy.call_count, 1)
+        self.assertEqual(dag["steps"][1]["whitelist_id"], "W-02")
+
+    def test_poisoned_wrong_runbook_id_recompiles(self):
+        sha = self._seed_source()
+        payload = self._clean_payload()
+        payload["runbook_id"] = "totally-other"
+        self._poison_cache(payload, sha)
+        with patch.object(dispatcher, "compile_dag", wraps=dispatcher.compile_dag) as spy:
+            dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(spy.call_count, 1)
+        self.assertEqual(dag["runbook_id"], "test-rb")
+
+    def test_poisoned_missing_execution_order_recompiles(self):
+        sha = self._seed_source()
+        payload = self._clean_payload()
+        del payload["execution_order"]
+        self._poison_cache(payload, sha)
+        with patch.object(dispatcher, "compile_dag", wraps=dispatcher.compile_dag) as spy:
+            dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(spy.call_count, 1)
+        self.assertEqual(dag["execution_order"], ["probe", "clean"])
+
+    def test_poisoned_version_mismatch_recompiles(self):
+        sha = self._seed_source()
+        payload = self._clean_payload()
+        payload["version"] = "9.9.9"
+        self._poison_cache(payload, sha)
+        with patch.object(dispatcher, "compile_dag", wraps=dispatcher.compile_dag) as spy:
+            dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(spy.call_count, 1)
+        self.assertEqual(dag["version"], "1.0.0")
+
+    def test_poisoned_wrong_execution_order_recompiles(self):
+        sha = self._seed_source()
+        payload = self._clean_payload()
+        payload["execution_order"] = ["clean", "probe"]
+        self._poison_cache(payload, sha)
+        with patch.object(dispatcher, "compile_dag", wraps=dispatcher.compile_dag) as spy:
+            dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(spy.call_count, 1)
+        self.assertEqual(dag["execution_order"], ["probe", "clean"])
+
+    def test_valid_cache_still_hits_without_compile(self):
+        sha = self._seed_source()
+        self._poison_cache(self._clean_payload(), sha)
+        with patch.object(dispatcher, "compile_dag", wraps=dispatcher.compile_dag) as spy:
+            dag = dispatcher.get_dag("test-rb")
+        self.assertEqual(spy.call_count, 0)
+        self.assertEqual(dag["runbook_id"], "test-rb")
+
+
+class TestRunbookIdSafety(_EnvDagMixin, unittest.TestCase):
+    """F3: runbook_id 必须是裸 slug, 且源文件声明的 runbook_id 必须与请求一致."""
+
+    def test_traversal_ids_rejected(self):
+        for bad in ("../outside", "/etc/x", "..", ".", "a/b", "a\\b", "a..b", ""):
+            with self.subTest(runbook_id=bad):
+                with self.assertRaises(dispatcher.DagValidationError):
+                    dispatcher.get_dag(bad)
+
+    def test_rejected_id_writes_nothing_outside_cache_dir(self):
+        outside_source = self.root / "outside.json"
+        outside_source.write_text(json.dumps(_valid_dag(runbook_id="outside")), encoding="utf-8")
+        outside_cache = self.root / "outside.jsonl"
+        with self.assertRaises(dispatcher.DagValidationError):
+            dispatcher.get_dag("../outside")
+        self.assertFalse(outside_cache.exists())
+        self.assertEqual(sorted(p.name for p in self.cache_dir.iterdir()), [])
+
+    def test_identity_swap_rejected(self):
+        _write_source(self.source_dir, "alpha", _valid_dag(runbook_id="totally-other"))
+        with self.assertRaises(dispatcher.DagValidationError):
+            dispatcher.get_dag("alpha")
+        self.assertFalse((self.cache_dir / "alpha.jsonl").exists())
+
+    def test_valid_slug_accepted(self):
+        _write_source(self.source_dir, "rds-disk-cleanup", _valid_dag(runbook_id="rds-disk-cleanup"))
+        dag = dispatcher.get_dag("rds-disk-cleanup")
+        self.assertEqual(dag["runbook_id"], "rds-disk-cleanup")
+        self.assertEqual(dag["lock_key"], "rds-disk-cleanup")
+
+
+class TestCacheDirDefault(unittest.TestCase):
+    """F8: 默认缓存目录遵循 ALIYUN_SKILLS_RUNTIME_ROOT → SKILLS_DIR → 推断 fallback."""
+
+    def _prepare(self, td):
+        root = Path(td)
+        source_dir = root / "dags"
+        source_dir.mkdir()
+        _write_source(source_dir, "test-rb", _valid_dag())
+        return root, source_dir
+
+    def test_runtime_root_env_used(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, source_dir = self._prepare(td)
+            runtime_root = root / "runtime"
+            with patch.dict(os.environ):
+                os.environ.pop("AIOPS_DAG_CACHE_DIR", None)
+                os.environ.pop("SKILLS_DIR", None)
+                os.environ["AIOPS_DAG_SOURCE_DIR"] = str(source_dir)
+                os.environ["ALIYUN_SKILLS_RUNTIME_ROOT"] = str(runtime_root)
+                dispatcher.get_dag("test-rb")
+            expected = runtime_root / "audit" / "aiops-cruise" / "runbooks" / "dag-cache" / "test-rb.jsonl"
+            self.assertTrue(expected.is_file(), f"缓存未落到 {expected}")
+
+    def test_skills_dir_env_used(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, source_dir = self._prepare(td)
+            skills_dir = root / "skills"
+            with patch.dict(os.environ):
+                os.environ.pop("AIOPS_DAG_CACHE_DIR", None)
+                os.environ.pop("ALIYUN_SKILLS_RUNTIME_ROOT", None)
+                os.environ["AIOPS_DAG_SOURCE_DIR"] = str(source_dir)
+                os.environ["SKILLS_DIR"] = str(skills_dir)
+                dispatcher.get_dag("test-rb")
+            expected = skills_dir / ".runtime" / "audit" / "aiops-cruise" / "runbooks" / "dag-cache" / "test-rb.jsonl"
+            self.assertTrue(expected.is_file(), f"缓存未落到 {expected}")
+
+    def test_explicit_cache_dir_env_wins(self):
+        with tempfile.TemporaryDirectory() as td:
+            root, source_dir = self._prepare(td)
+            explicit = root / "explicit-cache"
+            with patch.dict(os.environ):
+                os.environ["AIOPS_DAG_CACHE_DIR"] = str(explicit)
+                os.environ["ALIYUN_SKILLS_RUNTIME_ROOT"] = str(root / "runtime")
+                os.environ["SKILLS_DIR"] = str(root / "skills")
+                os.environ["AIOPS_DAG_SOURCE_DIR"] = str(source_dir)
+                dispatcher.get_dag("test-rb")
+            self.assertTrue((explicit / "test-rb.jsonl").is_file())
+            self.assertFalse((root / "runtime" / "audit").exists())
+            self.assertFalse((root / "skills" / ".runtime").exists())
 
 
 if __name__ == "__main__":

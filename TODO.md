@@ -406,7 +406,7 @@ See [docs/harness-integration-guide.md](docs/harness-integration-guide.md) for e
 
 ### P0-1 — 固化工作流引擎组件
 
-- [ ] **P0-1.1** `runbook-dispatcher.py` — DAG 编译 + 缓存（SPEC T1）
+- [x] **P0-1.1** `runbook-dispatcher.py` — DAG 编译 + 缓存（SPEC T1）— 50 测试全绿；缓存命中均值 <10ms；GCL 修复 3 个 BLOCKER（step type 白名单 / 缓存载荷复验 / runbook_id 路径穿越）
 - [ ] **P0-1.2** `workflow-runner.py` — 固化执行 + 白名单校验（SPEC T2）
 - [ ] **P0-1.3** `agent-fallback.py` — 异常 LLM 兜底（SPEC T3）
 - [ ] **P0-1.4** `cruise-orchestrator.py` — 主调度 + Cron 触发（SPEC T4）
