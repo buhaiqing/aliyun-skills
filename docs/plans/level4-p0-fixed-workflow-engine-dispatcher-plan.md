@@ -24,7 +24,7 @@
 | # | 决策 | 备选 | 理由 |
 |---|---|---|---|
 | D1 | DAG 源为 checked-in JSON：`alicloud-aiops-cruise/runbooks/dags/<runbook_id>.json` | 现场跑 runbook `--dry-run` | 零 LLM / 零云调用；DAG 可审计、可回归；符合 ADR「预编译 JSON」 |
-| D2 | 缓存目录 `AIOPS_DAG_CACHE_DIR`，默认 `<runbooks output dir>/dag-cache` | 内存缓存 | 跨进程共享，与 `_shared.q_cached()` 的 `audit-results/cache` 惯例一致 |
+| D2 | 缓存目录优先级：`AIOPS_DAG_CACHE_DIR` → `ALIYUN_SKILLS_RUNTIME_ROOT` → `SKILLS_DIR` → 推断 `.runtime` fallback；默认落点 `<runtime_root>/audit/aiops-cruise/runbooks/dag-cache` | 内存缓存 | 跨进程共享；沿用 Sprint 18/19 `runtime_root.get_runtime_root()` 的运行时根目录约定（stdlib-only 复刻其优先级，不 import `_shared`） |
 | D3 | 缓存文件首行 metadata（`source_sha256`,`compiled_at`,`version`）+ 次行 DAG；源哈希不匹配即重编译 | 按 TTL 过期 | 源变更即刻失效，杜绝陈旧 DAG 导致误执行（Safety） |
 | D4 | 原子写：`tempfile.NamedTemporaryFile(dir=...) + os.replace` | 直接 `write_text` | 防并发读半文件；与最近 P2-11 并发修复同源 |
 | D5 | `compile_dag()` 纯函数：校验 + 归一化 + Kahn 拓扑排序出 `execution_order` | 副作用式编译 | 可单测、可复用；失败不落缓存 |
@@ -38,7 +38,7 @@
 |---|---|---|
 | T1.1 | 写 `runbooks/scripts/test_runbook_dispatcher.py`：RED 用例覆盖校验、拓扑、缓存命中/失效、未知 runbook、CLI | `python3 -m unittest test_runbook_dispatcher -v` → **必须失败** |
 | T1.2 | 新增 `runbooks/dags/rds-disk-cleanup.json`（SPEC §2.2 示例的规范化实例，含 W-02/undo） | 文件存在且 `json.load` 成功 |
-| T1.3 | 实现 `runbook-dispatcher.py`：`DagValidationError`, `RunbookNotFound`, `compile_dag`, `get_dag`, `list_runbooks`, `main()` | GREEN：同套件全过 |
+| T1.3 | 实现 `runbook-dispatcher.py`：`DagValidationError`, `RunbookNotFoundError`, `compile_dag`, `get_dag`, `list_runbooks`, `main()` | GREEN：同套件全过 |
 | T1.4 | 缓存延迟测量：100 次 `get_dag()` 命中取均值 | 均值 < 10ms（SPEC §2.3 绝对上界，不用相对比较） |
 | T1.5 | CLI 烟测：`--list` / `--runbook rds-disk-cleanup` / `--refresh` / 未知 id | 输出合法 JSON；未知 id exit 2 |
 | T1.6 | `TODO.md` P0-1.1 打勾 + 简述 | 与磁盘实现一致 |

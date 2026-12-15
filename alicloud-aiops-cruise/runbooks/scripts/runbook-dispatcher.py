@@ -11,7 +11,10 @@
 
 环境变量:
   AIOPS_DAG_SOURCE_DIR  DAG JSON 源目录 (默认 runbooks/dags)
-  AIOPS_DAG_CACHE_DIR   缓存目录 (默认 <runbooks output dir>/dag-cache)
+  AIOPS_DAG_CACHE_DIR   缓存目录 (最高优先级)
+  ALIYUN_SKILLS_RUNTIME_ROOT / SKILLS_DIR
+                        运行时根目录, 与 runtime_root.get_runtime_root() 同优先级
+                        (Sprint 18/19); 默认落点 <runtime_root>/audit/aiops-cruise/runbooks/dag-cache
 """
 
 from __future__ import annotations
@@ -30,7 +33,7 @@ from typing import Any
 
 __all__ = [
     "DagValidationError",
-    "RunbookNotFound",
+    "RunbookNotFoundError",
     "compile_dag",
     "get_dag",
     "list_runbooks",
@@ -42,7 +45,7 @@ class DagValidationError(ValueError):
     """DAG 结构非法: 缺字段 / 重复 id / 悬空 dep / 环 / exec 缺白名单或 undo."""
 
 
-class RunbookNotFound(FileNotFoundError):
+class RunbookNotFoundError(FileNotFoundError):
     """runbook 源文件不存在."""
 
 
@@ -301,12 +304,12 @@ def get_dag(runbook_id: str, cache_dir: str | Path | None = None, refresh: bool 
     """按 runbook_id 取编译后的 DAG; 缓存命中 <10ms, 未命中现场编译.
 
     缓存以源文件字节 sha256 为键, 源变更即刻失效; refresh=True 强制绕过缓存.
-    runbook_id 必须是裸 slug (防目录穿越); 源文件缺失抛 RunbookNotFound.
+    runbook_id 必须是裸 slug (防目录穿越); 源文件缺失抛 RunbookNotFoundError.
     """
     runbook_id = _validate_runbook_id(runbook_id)
     source_file = _source_dir() / f"{runbook_id}.json"
     if not source_file.is_file():
-        raise RunbookNotFound(f"runbook '{runbook_id}' 源文件不存在: {source_file}")
+        raise RunbookNotFoundError(f"runbook '{runbook_id}' 源文件不存在: {source_file}")
 
     cache_root = Path(cache_dir) if cache_dir is not None else _default_cache_dir()
     cache_file = cache_root / f"{runbook_id}.jsonl"
@@ -393,7 +396,7 @@ def main() -> None:
         # --describe 且无 --runbook: 列出全部 runbook 摘要
         _emit([_describe(get_dag(runbook_id, cache_dir=args.cache_dir, refresh=args.refresh))
                for runbook_id in list_runbooks()])
-    except (RunbookNotFound, DagValidationError, ValueError, TypeError, KeyError, OSError) as exc:
+    except (RunbookNotFoundError, DagValidationError, ValueError, TypeError, KeyError, OSError) as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         sys.exit(2)
 

@@ -228,7 +228,7 @@ class TestCache(_EnvDagMixin, unittest.TestCase):
         self.assertEqual(json.loads(lines[1])["runbook_id"], "test-rb")
 
     def test_unknown_runbook_raises(self):
-        with self.assertRaises(dispatcher.RunbookNotFound):
+        with self.assertRaises(dispatcher.RunbookNotFoundError):
             dispatcher.get_dag("no-such-runbook")
 
 
