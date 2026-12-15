@@ -12,7 +12,7 @@ import os
 import sys
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import _shared
 from _shared import *
@@ -136,7 +136,7 @@ def _trend_one(pname, cli, api, idf, ns, jq_path, mdefs, region, d7, end):
 
 
 def collect_trends(region):
-    now = datetime.now(UTC)
+    now = datetime.now(timezone.utc)
     end = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     d7 = (now - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
     results = {}
@@ -160,8 +160,8 @@ def finops_check(region):
     # Sprint 15: 按 dimension 批量拉取 (q_cms_batch_by_dim)
     # 演化: 串行 (N 次) -> Sprint 14 (N 次并发) -> Sprint 15 (ceil(N/50) 次)
     # 100 ECS: 100 jobs -> 100 并发调用 -> 2 次 API 调用 (-98%)
-    end = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    d7 = (datetime.now(UTC) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    end = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    d7 = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
     valid = []  # (inst, iid, itype)
     rids = []
     for inst in items:

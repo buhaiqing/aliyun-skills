@@ -15,7 +15,7 @@ import subprocess
 import sys
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import _shared
@@ -624,7 +624,7 @@ def _collect_ack(clusters: list, region: str) -> dict:
 
 
 def collect_and_score(selected, region):
-    now = datetime.now(UTC)
+    now = datetime.now(timezone.utc)
     # Sprint 8: 归一化到 5min 桶
     end = normalize_time_to_bucket(now.replace(tzinfo=None), 5)
     h6 = (now - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1098,7 +1098,7 @@ def _main_locked():
     if not selected:
         sys.exit(0)
     # Phase 0.5: 数据可用性预检
-    now = datetime.now(UTC)
+    now = datetime.now(timezone.utc)
     end_ts = normalize_time_to_bucket(now.replace(tzinfo=None), 5)  # already formatted string
     h6_ts = (now - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
     preflight_data = _preflight_check(selected, region, h6_ts, end_ts)

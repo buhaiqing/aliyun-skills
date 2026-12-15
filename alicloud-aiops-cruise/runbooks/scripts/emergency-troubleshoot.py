@@ -14,12 +14,6 @@ import sys
 import uuid
 from datetime import datetime, timedelta, timezone
 
-# Python 3.11+ 直接使用 UTC; 3.10 兼容性处理
-try:
-    from datetime import UTC
-except ImportError:
-    UTC = timezone.utc
-
 import _shared
 from _shared import *
 
@@ -30,7 +24,7 @@ def parse_time(s):
             return datetime.strptime(s, fmt).strftime("%Y-%m-%dT%H:%M:%SZ")
         except Exception:
             pass
-    return (datetime.now(UTC) - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return (datetime.now(timezone.utc) - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def troubleshoot(args):
@@ -39,7 +33,7 @@ def troubleshoot(args):
     reported = parse_time(args.reported_time or "")
     log("DIAG", f"customer={customer} window={reported}")
     findings = {"critical": [], "warning": [], "root_cause": "", "evidence": "", "actiontrail": []}
-    six_h = (datetime.now(UTC) - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    six_h = (datetime.now(timezone.utc) - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     log("DIAG", "S1: ActionTrail")
     events = q(
@@ -49,7 +43,7 @@ def troubleshoot(args):
             "--StartTime",
             six_h,
             "--EndTime",
-            datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "--MaxResults",
             "50",
         ]
@@ -135,7 +129,7 @@ def troubleshoot(args):
                     "--StartTime",
                     reported,
                     "--EndTime",
-                    datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 ]
             )
             if not data:

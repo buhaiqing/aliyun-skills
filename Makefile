@@ -113,6 +113,12 @@ test:
 	@echo "==> Running shared product-skill doc/contract tests..."
 	@python3 -m pytest scripts/skill_docs_test.py -v --tb=short
 	@echo ""
+	@echo "==> Running runbook-dispatcher unit tests..."
+	@cd alicloud-aiops-cruise/runbooks/scripts && python3 -m unittest test_runbook_dispatcher -v
+	@echo ""
+	@echo "==> Running py310-compat gate tests..."
+	@python3 -m pytest scripts/test_py310_compat.py -v --tb=short
+	@echo ""
 	@echo "==> Running wrapper-first integration + doc-compliance gates..."
 	@$(MAKE) test-integration
 

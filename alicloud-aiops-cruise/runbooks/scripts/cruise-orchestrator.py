@@ -25,7 +25,7 @@ import os
 import subprocess
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from _shared import _resolve_runbooks_output_dir, log
@@ -188,7 +188,7 @@ class Orchestrator:
 
         duration = time.time() - t0
         record = {
-            "timestamp": datetime.now(UTC).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "scenario": scenario,
             "source": source,
             "decision": decision.to_dict(),
