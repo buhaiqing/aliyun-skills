@@ -126,6 +126,9 @@ jobs:
       - name: Fence tooling regression tests
         run: python3 -m pytest scripts/test_fence_tools.py -v --tb=short
 
+      - name: py310-compat gate tests
+        run: python3 -m pytest scripts/test_py310_compat.py -v --tb=short
+
   docker-build:
     name: Docker build (non-blocking signal)
     runs-on: ubuntu-latest

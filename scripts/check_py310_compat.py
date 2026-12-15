@@ -19,6 +19,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 FORBIDDEN: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bdatetime\.UTC\b"), "use datetime.timezone.utc"),
     (re.compile(r"\b_dt\.UTC\b"), "use _dt.timezone.utc"),
+    (re.compile(r"\bfrom\s+datetime\s+import\b[^\n]*\bUTC\b"), "datetime.UTC is 3.11+; use datetime.timezone.utc"),
+    (re.compile(r"\bdatetime\.(?:\w+\.)*\w+\([^)\n]*(?<![.\w])UTC\b"), "datetime.UTC is 3.11+; use datetime.timezone.utc"),
     (re.compile(r"\bimport\s+tomllib\b"), "tomllib is 3.11+; use tomli or avoid"),
     (re.compile(r"\bfrom\s+tomllib\b"), "tomllib is 3.11+; use tomli or avoid"),
     (re.compile(r"\bExceptionGroup\b"), "ExceptionGroup is 3.11+"),
@@ -37,6 +39,7 @@ SKIP_DIR_NAMES = {
 
 SKIP_REL_PATHS = {
     "scripts/check_py310_compat.py",  # contains pattern literals for documentation
+    "scripts/test_py310_compat.py",  # contains offending strings as test fixtures
 }
 
 
